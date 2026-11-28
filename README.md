@@ -16,6 +16,8 @@
 - Link directly from the report's next-assay shortlist to the reasoning, measured analogs and limitations for each proposed compound. For a reviewed candidate, the report shows which judgment supplied the final call.
 - Replay the bundled cell-assay example with its original files and recorded responses. Compatible v0.6.0 panel recordings can also be reopened with the matching RDKit version.
 
+The examples below select `adaptive` explicitly. The CLI and Python defaults use `panel`.
+
 [Complete changelog and previous releases](CHANGELOG.md)
 
 <picture>

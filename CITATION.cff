@@ -3,6 +3,7 @@ title: "MolActAgent"
 message: "If MolActAgent contributes to your work, please cite this project."
 type: software
 version: "0.7.0"
+date-released: "2026-11-28"
 license: MIT
 repository-code: https://github.com/studentiz/MolActAgent
 authors:

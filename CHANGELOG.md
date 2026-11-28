@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0
+## 0.7.0 — 2026-11-28
 
 - Added the `adaptive` molecular profile to the SMILES command and Python classifier. It ranks references with Morgan fingerprint weights learned from the supplied assay classes. Conflicting model and similarity directions prompt an independent model review of the same evidence.
 - The molecular report gathers candidates to prioritize for measurement and shows the measured comparisons and limitations behind each call. Reviewed judgments distinguish a final class, an explicit abstention and an unsuccessful request.
