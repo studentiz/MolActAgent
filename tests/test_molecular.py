@@ -61,6 +61,53 @@ def test_molecular_votes_can_disagree_with_nearest_reference(molecules):
     assert result.label == "inactive"
 
 
+@pytest.mark.parametrize(
+    ("review_reply", "expected_label", "status", "selected_view"),
+    [
+        (evidence_reply("inactive"), "inactive", "decided", "review"),
+        (evidence_reply("active"), "active", "decided", "review"),
+        (evidence_reply("Uncertain"), "Inconclusive", "abstained", "review"),
+        ({"choice": "active"}, "inactive", "failed", "panel"),
+    ],
+)
+def test_adaptive_reviews_the_same_evidence_without_copying_the_similarity_vote(
+    molecules, review_reply, expected_label, status, selected_view, tmp_path,
+):
+    reference, query = molecules
+    votes = [(evidence_reply("inactive"), False), (review_reply, False)]
+    if status == "failed":
+        votes.append((review_reply, False))
+    client = Replies(votes)
+    classifier = MolecularClassifier(client, profile="adaptive", repeats=1)
+    classifier.fit(reference, id_column="id")
+    result, = classifier.predict(query, id_column="id", record=True)
+    assert result.decision["retrieval"]["diagnostic_label"] == "active"
+    assert result.decision["review"] == {"initial_label": "inactive", "status": status}
+    assert result.label == expected_label and result.selected_view == selected_view
+    assert [row["reference"] for row in result.references] == ["active-ref", "inactive-ref"]
+    assert all(0 <= row["retrieval_score"] <= 1 for row in result.references)
+    initial, review = [request["messages"][-1]["content"] for request in client.requests[:2]]
+    assert "Sum-of-similarity shares" in initial
+    assert "INDEPENDENT REVIEW" in review and "Sum-of-similarity shares" not in review
+    assert ("inactive" in review)  # Measured reference classes are still visible.
+    assert "A similarity check prompted an independent review." in report_for(result)
+    path = tmp_path / "recorded.json"
+    path.write_text(json.dumps(classifier.recording), encoding="utf-8")
+    replay = ReplayClient(path)
+    offline = MolecularClassifier(replay, **replay.settings).fit(reference, id_column="id")
+    assert offline.predict(query, id_column="id") == [result]
+
+
+def test_adaptive_does_not_review_an_agreeing_panel(molecules):
+    reference, query = molecules
+    client = Replies([(evidence_reply("active"), False)])
+    classifier = MolecularClassifier(client, profile="adaptive", repeats=1)
+    result, = classifier.fit(reference, id_column="id").predict(query)
+    assert result.label == "active" and result.selected_view == "panel"
+    assert "review" not in result.decision
+    assert len(result.calls) == 1
+
+
 def test_written_references_use_lab_ids_from_the_comparison(molecules):
     reference, query = molecules
     rationale = "Compare refs 1 and 2. Ref 0 is absent. The cutoff is 1000 nM."

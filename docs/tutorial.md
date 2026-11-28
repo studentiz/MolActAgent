@@ -24,7 +24,7 @@ Save the files below as plain text in the project folder after installing MolAct
 | `query.csv` | Use the columns `id,smiles` for the compounds you want to review. Give each candidate a unique ID. |
 | `assay.txt` | State what you measured, the relevant assay conditions and units, and the rule you used to assign each label. Record both rules if active and inactive have separate cutoffs. |
 
-Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it helps you recognize compounds in the report. [Molecular input options](tutorial-reference.md#molecular-cli)
+Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it helps you recognize compounds in the report. Keep separate reference tables for distinct endpoints or experimental conditions. Candidate measurements belong in a separate results file for checking the predictions after the run. [Molecular input options](tutorial-reference.md#molecular-cli)
 
 <a name="1-what-you-need-before-you-start"></a>
 <a name="2-getting-molactagent-onto-your-computer"></a>
@@ -35,7 +35,7 @@ Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it
 Install Git and Python 3.12. Open a terminal in the folder where you want to keep the project, then copy these commands. The tag supplies the example files and the version pins for the chemistry environment.
 
 ```bash
-git clone --branch v0.6.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.7.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -68,6 +68,7 @@ molactagent molecular \
   --reference examples/cell-assay/reference.csv \
   --test examples/cell-assay/query.csv \
   --id-column id --endpoint @examples/cell-assay/endpoint.txt \
+  --molecular-profile adaptive \
   --llm-config llm_config.jsonc \
   --record assay-responses.json --output-dir assay-output
 ```
@@ -82,7 +83,8 @@ Set `--reference reference.csv --test query.csv --endpoint @assay.txt` with the 
 
 1. Open `assay-output/report.html` and check the assay definition and the predicted class for a candidate. An `Inconclusive` decision means you should read the reason before deciding what to test.
 2. Select a cited reference and check its structure, recorded label, and any assay measurement. Look at the difference the model cites and whether your reference set contains a measurement that addresses it.
-3. Open the individual judgments to see where the comparisons disagree. Use scores as evidence within the run, and use your lab measurements to assess reliability.
+3. Under **How the final call was reached**, see whether the initial judgments supplied the call or an independent review reassessed the evidence. A review can give a class or leave the prediction inconclusive. An unsuccessful review request keeps the first usable decision and leaves an error record.
+4. Open the shortlist at the top of a multi-compound report. If your objective is to find actives, start with those candidates and use the measured comparisons to choose any necessary controls.
 
 The CLI writes `predictions.json` with the structured decision, comparisons and call records. The response recording saves the model replies and settings for replay. Keep it with the input tables. [Report guide](reports.md#reports-from-smiles)
 
@@ -123,7 +125,7 @@ molactagent molecular \
 
 To replay your own work, reuse the same CSVs and pass the response file you saved with `--record`. The recording supplies the assay description, column names, and settings. The CLI checks the input files, RDKit version, and rebuilt model requests. Choose a fresh output path for another copy of the report.
 
-The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.6.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
+The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 
 ```bash
 molactagent molecular \

@@ -2,9 +2,9 @@
   "schema": 2,
   "model": "group/deepseek-free",
   "versions": {
-    "molactagent": "0.6.0",
+    "molactagent": "0.7.0",
     "rdkit": "2025.09.6",
-    "python": "3.12.12",
+    "python": "3.12.14",
     "pandas": "2.3.3"
   },
   "settings": {
@@ -13,7 +13,7 @@
     "pchembl_threshold": null,
     "labels_from_pchembl": false,
     "task_name": "Molecular activity",
-    "profile": "panel",
+    "profile": "adaptive",
     "neighbors": 8,
     "repeats": 5,
     "temperature": 0.0,
@@ -26,82 +26,16 @@
     "queries": "c87e180bfd309fda058dd81f7596e4d9291eb6ced47bfc48b822c15936cc0d21"
   },
   "calls": {
-    "query:0:panel:r1:a0": {
-      "request_sha256": "491973b66d38147b375bfc35c17177043a7367cf323c8d96002f90b28b8a8da9",
-      "metadata": {
-        "call_id": 2,
-        "tag": "query:0:panel:r1:a0",
-        "elapsed_s": 10.32,
-        "prompt_tokens": 9022,
-        "completion_tokens": 260,
-        "prompt_chars": 10799,
-        "response_chars": 995,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.79,\n  \"class_contrast\": \"Within the shared thiazolidinedione–aryl ether series, actives have a compact para halogen on the terminal phenoxy ring, whereas inactives have a para hydroxyl or a bulkier hydrocarbon substituent.\",\n  \"test_position\": \"The test’s para phenyl group falls on the bulky, nonhalogenated side and gives it nearly the same calculated lipophilicity as the inactive para-cyclopentyl analog.\",\n  \"reference_ids\": [1, 3, 6, 4, 0, 5],\n  \"counter_evidence\": \"No measured reference shares the test’s exact Murcko scaffold, so the effect of the added aromatic ring remains unresolved.\",\n  \"counter_reference_ids\": [],\n  \"rationale\": \"Replacing para chlorine in ref 1 with hydroxyl in ref 4 or isopropyl in ref 0 flips the measured class. The closest property match, para-cyclopentyl ref 5, is also inactive and shares the test’s polar surface area. Ref 2 has a different core and provides little evidence for this terminal substitution.\"\n}"
-    },
-    "query:0:panel:r0:a0": {
-      "request_sha256": "491973b66d38147b375bfc35c17177043a7367cf323c8d96002f90b28b8a8da9",
-      "metadata": {
-        "call_id": 1,
-        "tag": "query:0:panel:r0:a0",
-        "elapsed_s": 10.53,
-        "prompt_tokens": 9022,
-        "completion_tokens": 283,
-        "prompt_chars": 10799,
-        "response_chars": 1141,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.83,\n  \"class_contrast\": \"Within the shared thiazolidinedione series, compact para halogens on the terminal phenoxy ring favor activity, while para hydroxyl and bulkier nonhalogenated groups occur in inactive analogs.\",\n  \"test_position\": \"The test falls on the inactive side because its bulky para phenyl group is nonhalogenated and gives it nearly the same calculated lipophilicity as the inactive para-cyclopentyl analog.\",\n  \"reference_ids\": [1, 3, 6, 4, 0, 5],\n  \"counter_evidence\": \"The closest active analog, ref 1, shares the core and polar descriptors, but its para chlorine leaves the effect of the test's extra aromatic ring untested. No measured reference shares the test's exact Murcko scaffold.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"Replacing para chlorine in ref 1 with hydroxyl in ref 4 or isopropyl in ref 0 flips the measured class. Inactive ref 5 also matches the test closely in size and calculated lipophilicity, supporting the prediction despite the difference in aromaticity. Ref 2 lies outside the local series and carries little weight for this substitution.\"\n}"
-    },
-    "query:0:panel:r2:a0": {
-      "request_sha256": "491973b66d38147b375bfc35c17177043a7367cf323c8d96002f90b28b8a8da9",
-      "metadata": {
-        "call_id": 3,
-        "tag": "query:0:panel:r2:a0",
-        "elapsed_s": 11.2,
-        "prompt_tokens": 9022,
-        "completion_tokens": 276,
-        "prompt_chars": 10799,
-        "response_chars": 1030,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.79,\n  \"class_contrast\": \"Within the shared thiazolidinedione series, active analogs have a terminal para-halogen, whereas inactive analogs have a para-hydroxyl or a bulkier para-alkyl group.\",\n  \"test_position\": \"The test's bulky, nonhalogenated para-phenyl group places it on the inactive side of the local contrast and gives it a calculated logP nearly identical to that of the inactive cyclopentyl analog.\",\n  \"reference_ids\": [1, 4, 0, 5, 3, 6],\n  \"counter_evidence\": \"No measured para-phenyl analog shares the test's exact Murcko scaffold, so the effect of the added aromatic ring remains unresolved.\",\n  \"counter_reference_ids\": [],\n  \"rationale\": \"Replacing para-Cl in ref 1 with OH, isopropyl, or cyclopentyl in refs 4, 0, and 5 flips the measured class on the same core. Ref 5 also matches the test's polar surface area and nearly matches its calculated logP. Ref 2 shares the thiazolidinedione ring but has a different linker and aromatic framework, limiting its relevance.\"\n}"
-    },
     "query:0:panel:r3:a0": {
-      "request_sha256": "491973b66d38147b375bfc35c17177043a7367cf323c8d96002f90b28b8a8da9",
+      "request_sha256": "3375c8dcadedb47bb9586706d792639c8be814cda63c8291b15ce277a5873613",
       "metadata": {
         "call_id": 4,
         "tag": "query:0:panel:r3:a0",
-        "elapsed_s": 12.63,
-        "prompt_tokens": 9022,
-        "completion_tokens": 298,
-        "prompt_chars": 10799,
-        "response_chars": 1092,
+        "elapsed_s": 16.4,
+        "prompt_tokens": 3833,
+        "completion_tokens": 464,
+        "prompt_chars": 11405,
+        "response_chars": 1281,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -112,18 +46,41 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.79,\n  \"class_contrast\": \"Within the shared thiazolidinedione–aryl ether series, the active analogs carry a terminal para-halogen, whereas the inactive analogs carry para-hydroxyl, para-isopropyl, or para-cyclopentyl groups.\",\n  \"test_position\": \"The test compound replaces the para-halogen with a bulkier phenyl group, placing it on the inactive side of the local substituent contrast.\",\n  \"reference_ids\": [1, 0, 4, 5, 3, 6],\n  \"counter_evidence\": \"The test matches the active analogs in TPSA and hydrogen-bond donor and acceptor counts, and the panel lacks a measured para-phenyl analog or an exact Murcko scaffold match.\",\n  \"counter_reference_ids\": [1, 3, 6],\n  \"rationale\": \"Replacing para-chloro in ref 1 with either isopropyl (ref 0) or cyclopentyl (ref 5) flips the class at unchanged TPSA, so the bulky hydrophobic phenyl substitution favors inactivity. Ref 4 shows a separate class flip with para-hydroxyl. The added aromatic ring leaves the phenyl prediction an extrapolation within the series, and ref 2 belongs to a distinct series.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.6,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal phenoxy ring, while inactive references bear non-halogen substituents (OH, isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test has a bulky biphenyl (unsubstituted phenyl) at the terminal position and no halogen, placing it on the inactive side of the halogen-versus-bulky-hydrophobe contrast.\",\n  \"reference_ids\": [0, 5, 4],\n  \"counter_reference_ids\": [1, 3],\n  \"rationale\": \"All three active refs (1, 6, 3) are halogenated analogs; the test lacks any halogen, matching the inactive refs 0, 4, and 5 which substitute OH, i-propyl, or cyclopentyl there. The test's added phenyl ring is a large hydrophobic terminal group, most analogous to the bulky inactive substituents rather than the small halogens. No exact-scaffold or same-formula reference exists, so this rests on the terminal-substituent series contrast, which is consistent but not a matched pair.\",\n  \"counter_evidence\": \"The test's terminal phenyl is not directly matched by any measured reference; the closest inactive analogs differ by 3-5 heavy atoms, and the high similarity (0.825) of halogenated active ref=1 shows the core alone is compatible with activity.\"\n}"
     },
-    "query:0:panel:r4:a0": {
-      "request_sha256": "491973b66d38147b375bfc35c17177043a7367cf323c8d96002f90b28b8a8da9",
+    "query:0:panel:r0:a0": {
+      "request_sha256": "3375c8dcadedb47bb9586706d792639c8be814cda63c8291b15ce277a5873613",
       "metadata": {
-        "call_id": 5,
-        "tag": "query:0:panel:r4:a0",
-        "elapsed_s": 10.57,
-        "prompt_tokens": 9022,
-        "completion_tokens": 289,
-        "prompt_chars": 10799,
-        "response_chars": 1086,
+        "call_id": 1,
+        "tag": "query:0:panel:r0:a0",
+        "elapsed_s": 17.43,
+        "prompt_tokens": 3833,
+        "completion_tokens": 453,
+        "prompt_chars": 11405,
+        "response_chars": 1012,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "invalid_response",
+        "detail": "A non-empty counter_evidence is required."
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.65,\n  \"class_contrast\": \"Active references carry a small halogen (Cl or F) on the terminal phenoxy ring, while inactive references bear non-halogen substituents (hydroxyl, isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test replaces the halogen with a bulky biphenyl (unsubstituted phenyl) group, matching the non-halogen, bulky-substituent pattern of the inactive series and lacking all halogen bits.\",\n  \"reference_ids\": [0, 5, 4],\n  \"counter_reference_ids\": [1, 3],\n  \"rationale\": \"All three active refs (1, 6, 3) have Cl/F on the terminal aryl; all near-scaffold inactives (4, 0, 5) have OH, i-propyl, or cyclopentyl there. The test's phenyl substituent is a large non-halogen group, analogous to the bulky inactive substituents (refs 0, 5) and it fails every halogen-prevalence bit. No exact-scaffold or same-formula reference exists, so this is a series-level terminal-substituent contrast rather than a matched pair, limiting confidence.\"\n}"
+    },
+    "query:0:panel:r2:a0": {
+      "request_sha256": "3375c8dcadedb47bb9586706d792639c8be814cda63c8291b15ce277a5873613",
+      "metadata": {
+        "call_id": 3,
+        "tag": "query:0:panel:r2:a0",
+        "elapsed_s": 19.2,
+        "prompt_tokens": 3833,
+        "completion_tokens": 602,
+        "prompt_chars": 11405,
+        "response_chars": 1268,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -134,127 +91,17 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.8,\n  \"class_contrast\": \"Within the shared thiazolidinedione–aryl ether series, the active analogs have a compact para halogen, while matched replacements with hydroxyl, isopropyl, or cyclopentyl are inactive.\",\n  \"test_position\": \"The test’s bulky, nonhalogenated para phenyl group falls on the inactive side and gives nearly the same calculated logP as the inactive cyclopentyl analog.\",\n  \"reference_ids\": [1, 4, 0, 5, 3, 6],\n  \"counter_evidence\": \"The para chloro analog is active and shares the test’s polar surface area, but the panel lacks a measured terminal phenyl analog or an exact Murcko scaffold match.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"Replacing para chlorine in ref 1 with hydroxyl, isopropyl, or cyclopentyl flips the measured class in refs 4, 0, and 5. Ref 5 is the closest comparison in size and lipophilicity, supporting an inactive prediction. The terminal phenyl adds aromaticity, so its effect remains unmeasured. Ref 2 shares the thiazolidinedione headgroup but belongs to a different scaffold series.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.62,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal phenoxy ring, while inactive references replace it with non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears a bulky non-halogen phenyl (biphenyl ether) at that position, matching the inactive bulky-hydrophobic direction (ref=0, ref=5) rather than the halogenated actives; its high LogP (7.97) also tracks inactive ref=5.\",\n  \"reference_ids\": [0, 5],\n  \"counter_evidence\": \"Closest single neighbor is active ref=1 (similarity 0.825) with the same propyl-phenoxy-propanoxy-thiazolidinedione core, differing only in terminal Cl vs phenyl; no exact-scaffold or same-formula measured pair isolates this substituent change.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"All three actives are halogenated at the terminal ring; all same-core inactives are not, and the two bulky hydrophobic inactives (ref=0 isopropyl, ref=5 cyclopentyl) are the closest analogs to the test's phenyl. The test lacks every halogen bit that perfectly separates the classes. Without a matched pair at the phenyl-for-halogen swap, confidence is moderate, but the local substituent-class trend places the test inactive.\"\n}"
     },
-    "query:1:panel:r0:a0": {
-      "request_sha256": "d8dd79dc955386dbb035a7285d3ddae9baae7303941634664912c2287c65e44d",
+    "query:0:panel:r1:a0": {
+      "request_sha256": "3375c8dcadedb47bb9586706d792639c8be814cda63c8291b15ce277a5873613",
       "metadata": {
-        "call_id": 6,
-        "tag": "query:1:panel:r0:a0",
-        "elapsed_s": 9.04,
-        "prompt_tokens": 10023,
-        "completion_tokens": 286,
-        "prompt_chars": 13502,
-        "response_chars": 1094,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.87,\n  \"class_contrast\": \"On the shared scaffold, a single para halogen on the terminal phenoxy ring distinguishes the active analogs from the inactive para-hydroxy and para-alkyl analogs.\",\n  \"test_position\": \"The test has a single para fluorine in the same position as the chlorine in ref 1 and the fluorine in ref 6, placing it on the active side.\",\n  \"reference_ids\": [1, 6, 3, 4, 0],\n  \"counter_evidence\": \"The closest analog, ref 4, is inactive and differs only by para-OH in place of para-F. Ref 6 carries an additional meta methyl, leaving its contribution to activity unresolved.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"The matched para-OH to para-Cl change from ref 4 to ref 1 flips the measured class. Ref 1 carries the most weight because it shares the scaffold, linker, and substitution position with the test. Refs 6 and 3 reinforce the exact-count pattern, and every inactive reference is halogen-free. Inactive refs 0 and 5 are more lipophilic than the test, and the distinct scaffold of inactive ref 2 limits its relevance.\"\n}"
-    },
-    "query:1:panel:r2:a0": {
-      "request_sha256": "d8dd79dc955386dbb035a7285d3ddae9baae7303941634664912c2287c65e44d",
-      "metadata": {
-        "call_id": 8,
-        "tag": "query:1:panel:r2:a0",
-        "elapsed_s": 9.44,
-        "prompt_tokens": 10023,
-        "completion_tokens": 283,
-        "prompt_chars": 13502,
-        "response_chars": 1086,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.86,\n  \"class_contrast\": \"Within the shared scaffold, active analogs carry a para halogen on the terminal phenoxy ring, while same-scaffold inactive analogs carry a para hydroxyl or isopropyl group.\",\n  \"test_position\": \"The test lies on the active side with a single para fluorine and the same polar surface area and hydrogen-bond donor count as the halogenated actives.\",\n  \"reference_ids\": [1, 6, 3, 4, 0],\n  \"counter_evidence\": \"The closest analog, ref 4, is inactive and carries a para hydroxyl, one fewer halogen, and an extra hydrogen-bond donor. The panel lacks a measured para-fluoro analog without the adjacent methyl.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"The para-OH to para-Cl swap flips the measured class between refs 4 and 1 on the same scaffold. Exact-count actives 1, 6, and 3 favor activity, with ref 1 matching the single para substitution and ref 6 confirming fluorine tolerance with an adjacent methyl. No inactive reference contains a halogen, and the different scaffolds of refs 5 and 2 limit their weight.\"\n}"
-    },
-    "query:1:panel:r3:a0": {
-      "request_sha256": "d8dd79dc955386dbb035a7285d3ddae9baae7303941634664912c2287c65e44d",
-      "metadata": {
-        "call_id": 9,
-        "tag": "query:1:panel:r3:a0",
-        "elapsed_s": 10.05,
-        "prompt_tokens": 10023,
-        "completion_tokens": 279,
-        "prompt_chars": 13502,
-        "response_chars": 1108,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.85,\n  \"class_contrast\": \"Within the shared scaffold, active analogs carry a para halogen on the terminal phenoxy ring, whereas inactive analogs carry para hydroxyl or bulky alkyl groups.\",\n  \"test_position\": \"The test lies on the active side of the contrast because its terminal phenoxy ring carries a single para fluorine.\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"Ref 4 is the closest analog by similarity and is inactive, but its para hydroxyl adds a hydrogen-bond donor and raises polar surface area. The panel does not isolate removal of the meta methyl from the para-fluoro analog in ref 6.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"The same-scaffold para-OH to para-Cl swap from ref 4 to ref 1 flips the measured class. Refs 1, 6, and 3 all match the test’s one-halogen count, with no count-matched inactive reference. Ref 1 preserves the substitution pattern and ref 6 preserves para fluorine, so they outweigh the slightly higher similarity of ref 4. The distinct scaffold of ref 2 limits its relevance to this terminal substitution.\"\n}"
-    },
-    "query:1:panel:r1:a0": {
-      "request_sha256": "d8dd79dc955386dbb035a7285d3ddae9baae7303941634664912c2287c65e44d",
-      "metadata": {
-        "call_id": 7,
-        "tag": "query:1:panel:r1:a0",
-        "elapsed_s": 10.28,
-        "prompt_tokens": 10023,
-        "completion_tokens": 289,
-        "prompt_chars": 13502,
-        "response_chars": 1108,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.87,\n  \"class_contrast\": \"Within the shared series, active analogs carry a single para halogen on the terminal phenoxy ring, whereas inactive analogs carry nonhalogen substituents at that position.\",\n  \"test_position\": \"The test falls on the active side with one para fluorine and the same scaffold and linker as the active analogs.\",\n  \"reference_ids\": [1, 6, 3, 4, 0, 5],\n  \"counter_evidence\": \"Ref 4 is the closest analog by similarity and is inactive, but its para hydroxyl adds polarity and a hydrogen-bond donor; the effect of removing the adjacent methyl from active ref 6 remains unmeasured.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"The para-OH to para-Cl swap from ref 4 to ref 1 flips the measured class on the same scaffold. Ref 1 preserves the test’s substitution pattern, and ref 6 confirms activity with para-F plus an adjacent methyl. Refs 1, 6, and 3 are the only one-halogen references, and the inactive bulky analogs 0 and 5 show that higher lipophilicity alone does not explain activity. Ref 2’s different scaffold limits its relevance.\"\n}"
-    },
-    "query:1:panel:r4:a0": {
-      "request_sha256": "d8dd79dc955386dbb035a7285d3ddae9baae7303941634664912c2287c65e44d",
-      "metadata": {
-        "call_id": 10,
-        "tag": "query:1:panel:r4:a0",
-        "elapsed_s": 8.46,
-        "prompt_tokens": 10023,
-        "completion_tokens": 262,
-        "prompt_chars": 13502,
-        "response_chars": 1017,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.83,\n  \"class_contrast\": \"On the shared scaffold, the active references carry a para halogen on the terminal phenoxy ring, while the inactive analogs carry a para hydroxyl or bulkier alkyl group.\",\n  \"test_position\": \"The test falls on the active side with one fluorine at the same para position and the same linker as the active analogs.\",\n  \"reference_ids\": [1, 6, 3, 4, 0],\n  \"counter_evidence\": \"Ref 4 is the closest analog by fingerprint similarity and is inactive with para-OH. The effect of removing the meta methyl from active ref 6 remains unmeasured.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"The para-OH to para-Cl substitution from ref 4 to ref 1 flips the measured class on the same scaffold. Ref 1 and para-F ref 6 carry the most weight because each differs from the test by one local edit, with ref 3 reinforcing the single-halogen pattern. No inactive reference carries one halogen, and the different scaffolds of refs 5 and 2 limit their relevance.\"\n}"
-    },
-    "query:2:panel:r1:a0": {
-      "request_sha256": "a6767109e02b1b7cc1c3897f75d7690c3ef5270e49eeaeade14ee989a576d343",
-      "metadata": {
-        "call_id": 12,
-        "tag": "query:2:panel:r1:a0",
-        "elapsed_s": 8.72,
-        "prompt_tokens": 9447,
-        "completion_tokens": 268,
-        "prompt_chars": 11670,
+        "call_id": 2,
+        "tag": "query:0:panel:r1:a0",
+        "elapsed_s": 20.25,
+        "prompt_tokens": 3833,
+        "completion_tokens": 505,
+        "prompt_chars": 11405,
         "response_chars": 1057,
         "truncated": false,
         "finish_reason": "stop",
@@ -263,21 +110,22 @@
         "http_attempts": 1,
         "retry_failures": [],
         "error": null,
-        "status": "accepted"
+        "status": "invalid_response",
+        "detail": "A non-empty counter_evidence is required."
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.79,\n  \"class_contrast\": \"Within the shared Murcko scaffold, active analogs carry a terminal para halogen, while inactive analogs carry para hydroxyl or isopropyl groups.\",\n  \"test_position\": \"The test’s para methoxy group lies on the nonhalogenated side and is the O-methyl derivative of the closest inactive phenol.\",\n  \"reference_ids\": [4, 1, 0, 3, 6],\n  \"counter_evidence\": \"O-methylation removes the phenolic hydrogen-bond donor and moves logP and TPSA toward those of the active para-chloro analog, leaving open whether methylation restores activity.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"Refs 4 and 1 differ only at the terminal para position, where replacing hydroxyl with chlorine flips the measured class to active. The test retains a terminal oxygen, favoring the inactive prediction. Ref 0 remains inactive at higher logP than the active analogs, weakening a lipophilicity-only explanation. Ref 5 adds a ring to the scaffold, and ref 2 has a distinct backbone, so both carry less weight.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.62,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal aryl ether, while inactive references carry non-halogen substituents (OH, isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test bears a phenyl (biphenyl) substituent at the same terminal position, lacking any halogen and extending with a bulky hydrophobic aryl group, placing it on the inactive side.\",\n  \"reference_ids\": [0, 5, 4],\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"All three actives (refs 1, 6, 3) are halogenated at the terminal aryl; the test has no halogen (bits 87/107/134 = 0), matching the inactive pattern. Its bulky hydrophobic terminal group is most analogous to the inactive isopropyl (ref 0) and cyclopentyl (ref 5) analogs, and the closest overall neighbor is inactive ref 4 (similarity 0.839). The closest active ref 1 differs by a chloro-to-phenyl swap, a substantial terminal change rather than a matched pair, so it does not override the local substituent-class contrast.\"\n}"
     },
-    "query:2:panel:r3:a0": {
-      "request_sha256": "a6767109e02b1b7cc1c3897f75d7690c3ef5270e49eeaeade14ee989a576d343",
+    "query:0:panel:r4:a0": {
+      "request_sha256": "3375c8dcadedb47bb9586706d792639c8be814cda63c8291b15ce277a5873613",
       "metadata": {
-        "call_id": 14,
-        "tag": "query:2:panel:r3:a0",
-        "elapsed_s": 8.78,
-        "prompt_tokens": 9447,
-        "completion_tokens": 258,
-        "prompt_chars": 11670,
-        "response_chars": 1047,
+        "call_id": 5,
+        "tag": "query:0:panel:r4:a0",
+        "elapsed_s": 15.92,
+        "prompt_tokens": 3833,
+        "completion_tokens": 492,
+        "prompt_chars": 11405,
+        "response_chars": 1320,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -288,18 +136,106 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.8,\n  \"class_contrast\": \"Within the shared Murcko scaffold, active analogs carry a para halogen on the terminal phenoxy ring, whereas inactive analogs carry para hydroxy or isopropyl groups.\",\n  \"test_position\": \"The test’s para methoxy group places it on the inactive side of the terminal-substituent contrast, closest to the inactive para hydroxy analog.\",\n  \"reference_ids\": [4, 1, 0, 3, 6],\n  \"counter_evidence\": \"O-methylation removes the phenolic hydrogen-bond donor and lowers polar surface area toward the active para chloro analog, so the effect of this specific change on activity remains unresolved.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"Replacing para hydroxy in ref 4 with para chlorine in ref 1 flips the measured class on the same scaffold. The inactive para isopropyl analog shows that higher lipophilicity alone is insufficient, so the terminal-group comparison favors an inactive prediction for methoxy. Refs 2 and 5 have different Murcko scaffolds and carry less weight.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.65,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal phenoxy ring, while inactive references replace it with polar or bulky hydrophobic groups (OH, isopropyl, cyclopentyl) or lack halogen entirely.\",\n  \"test_position\": \"The test substitutes a phenyl (biphenyl extension) for the halogen, so it lacks the halogen feature present in all actives and instead resembles the bulky hydrophobic terminal groups of the inactives (refs 0 and 5).\",\n  \"reference_ids\": [0, 5, 4],\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"All three actives (refs 1, 6, 3) share a terminal ring halogen; the test has none, matching the inactive-side substituent pattern. Its biphenyl terminus is a bulky hydrophobic replacement analogous to the isopropyl (ref 0) and cyclopentyl (ref 5) inactives, with similarly high LogP (~7.97). The closest neighbor overall is the inactive phenol ref 4 (similarity 0.839). No exact-scaffold or same-formula comparison is available, so this rests on the terminal-substituent series contrast rather than a matched pair.\",\n  \"counter_evidence\": \"The closest active ref 1 (similarity 0.825) differs only by the terminal ring substituent, and no measured biphenyl analog exists to confirm the bulky-hydrophobe inactivity directly.\"\n}"
     },
-    "query:2:panel:r0:a0": {
-      "request_sha256": "a6767109e02b1b7cc1c3897f75d7690c3ef5270e49eeaeade14ee989a576d343",
+    "query:0:panel:r1:a1": {
+      "request_sha256": "2285500afb0c92f994f25b9e6a87156163b0b955fca0f3571c9f326b74fa13b2",
+      "metadata": {
+        "call_id": 7,
+        "tag": "query:0:panel:r1:a1",
+        "elapsed_s": 17.57,
+        "prompt_tokens": 3868,
+        "completion_tokens": 553,
+        "prompt_chars": 11586,
+        "response_chars": 1149,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.6,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal phenoxy ring, while inactive references replace it with polar OH or bulky hydrophobic groups (isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears a phenyl (biphenyl) substituent, a bulky non-halogen hydrophobic group, placing it on the inactive side of the halogen-vs-bulky-substituent contrast.\",\n  \"reference_ids\": [4, 0, 5],\n  \"counter_evidence\": \"The test is highly similar to active ref=1 (0.825), differing only at the same terminal position, and no exact-scaffold or same-formula measured analog exists to isolate the phenyl-for-halogen swap.\",\n  \"counter_reference_ids\": [1, 6, 3],\n  \"rationale\": \"All three actives have a terminal halogen; the test lacks one (halogen bits = 0). Its phenyl substituent is bulkier and more lipophilic, matching the inactive direction seen with isopropyl (ref=0) and cyclopentyl (ref=5), the latter also inactive at comparable MolWt/LogP. The closest neighbor overall is inactive ref=4 (0.839). No local matched pair pins the phenyl case, so confidence is moderate.\"\n}"
+    },
+    "query:0:panel:r0:a1": {
+      "request_sha256": "2285500afb0c92f994f25b9e6a87156163b0b955fca0f3571c9f326b74fa13b2",
+      "metadata": {
+        "call_id": 6,
+        "tag": "query:0:panel:r0:a1",
+        "elapsed_s": 22.21,
+        "prompt_tokens": 3868,
+        "completion_tokens": 783,
+        "prompt_chars": 11586,
+        "response_chars": 1233,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.62,\n  \"class_contrast\": \"Active references carry a small halogen (Cl/F) on the terminal aryl of the phenoxybenzyl head, while inactives carry non-halogen substituents (phenol OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test replaces the halogen with a bulky phenyl (biphenyl), matching the inactive pattern of large hydrophobic, halogen-free terminal groups (LogP 7.97, like inactive ref=5).\",\n  \"reference_ids\": [4, 0, 5],\n  \"counter_reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The single closest neighbor is active ref=1 (similarity 0.825), differing only by Cl versus phenyl, and all three actives sit on the same head scaffold; no exact-scaffold or same-formula measured analog isolates the phenyl-for-halogen swap.\",\n  \"rationale\": \"All six close references share one scaffold, isolating the terminal aryl substituent. Actives consistently require a small halogen there (bits 87/107/134: active 3/3, inactive 0/4, test=0); the test lacks any halogen. Its bulky hydrophobic phenyl instead parallels the inactive bulky substituents of ref=0 and ref=5, with matching high LogP and rotatable-bond count. Similarity shares also slightly favor inactive (0.539 vs 0.461).\"\n}"
+    },
+    "query:1:panel:r0:a0": {
+      "request_sha256": "d0e5cafd3ed11fd355d50d4aac3c23bc9a451e4dcbf899812b3f42a542b45442",
+      "metadata": {
+        "call_id": 8,
+        "tag": "query:1:panel:r0:a0",
+        "elapsed_s": 14.67,
+        "prompt_tokens": 4840,
+        "completion_tokens": 404,
+        "prompt_chars": 14108,
+        "response_chars": 1139,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within the shared Murcko scaffold, activity tracks a halogen (F/Cl) on the terminal phenoxy ring, while inactive analogs carry a hydroxyl or bulky alkyl there.\",\n  \"test_position\": \"The test bears a para-fluorine on that terminal ring, matching the halogenated active pattern (ref=1 Cl, ref=6 F) rather than the inactive OH/alkyl substitutions.\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"Closest overall neighbor ref=4 (inactive, similarity 0.852) differs only by OH vs F at the same position, but its hydroxyl raises polarity/HBD and represents the non-halogen inactive branch.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"All three same-scaffold halogenated analogs (refs 1, 6, 3) are active; all non-halogen same-scaffold analogs (refs 4, 0) are inactive. The test's para-F is a direct matched-pair analog of active ref=1 (Cl→F) and exact-halogen-count match to active ref=6. The single terminal substituent change (halogen vs OH/alkyl) cleanly separates the classes, placing the test on the active side.\",\n  \"class_contrast_note\": \"\",\n  \"unused\": \"\"\n}"
+    },
+    "query:1:panel:r2:a0": {
+      "request_sha256": "d0e5cafd3ed11fd355d50d4aac3c23bc9a451e4dcbf899812b3f42a542b45442",
+      "metadata": {
+        "call_id": 10,
+        "tag": "query:1:panel:r2:a0",
+        "elapsed_s": 15.33,
+        "prompt_tokens": 4840,
+        "completion_tokens": 456,
+        "prompt_chars": 14108,
+        "response_chars": 1181,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within the shared Murcko scaffold, a halogen (F or Cl) on the terminal phenoxy ring marks the active class, while non-halogen substituents (OH, isopropyl, cyclopentyl) mark the inactive class.\",\n  \"test_position\": \"The test carries a para-fluoro on the same terminal phenoxy ring, matching the halogen pattern of all three active same-scaffold analogs and none of the inactives.\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The closest single reference overall is the inactive para-hydroxy analog ref=4 (similarity 0.852), but it differs by a terminal OH vs F substitution, not by the halogen pattern itself.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"All three same-scaffold actives (refs 1, 6, 3) carry one halogen on the terminal phenoxy ring; all same-scaffold inactives (refs 4, 0, 5) carry none. The test's para-F is the exact matched-pair partner of active ref=1's para-Cl and a sub-case of active ref=6's F+Me pattern. The inactive ref=4 differs by a terminal OH-for-halogen swap, which is precisely the contrast that separates the classes, so it does not override the halogen evidence.\"\n}"
+    },
+    "query:1:panel:r3:a0": {
+      "request_sha256": "d0e5cafd3ed11fd355d50d4aac3c23bc9a451e4dcbf899812b3f42a542b45442",
       "metadata": {
         "call_id": 11,
-        "tag": "query:2:panel:r0:a0",
-        "elapsed_s": 9.42,
-        "prompt_tokens": 9447,
-        "completion_tokens": 290,
-        "prompt_chars": 11670,
-        "response_chars": 1162,
+        "tag": "query:1:panel:r3:a0",
+        "elapsed_s": 16.22,
+        "prompt_tokens": 4840,
+        "completion_tokens": 482,
+        "prompt_chars": 14108,
+        "response_chars": 1237,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -310,18 +246,62 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.8,\n  \"class_contrast\": \"Within the shared thiazolidinedione series, active analogs carry a para halogen on the terminal phenoxy ring, whereas inactive analogs carry para hydroxy or bulky alkyl groups.\",\n  \"test_position\": \"The test falls on the inactive side of the local contrast because its para methoxy group retains the aryl oxygen of the closest inactive para hydroxy analog and lacks the para halogen found in the active analogs.\",\n  \"reference_ids\": [4, 1, 0, 3, 6, 5],\n  \"counter_evidence\": \"O-methylation removes the phenolic hydrogen-bond donor and shifts polarity and lipophilicity toward the active para chloro analog. The panel has no measured para methoxy comparator.\",\n  \"counter_reference_ids\": [1],\n  \"rationale\": \"The closest exact-scaffold pair flips from active to inactive when para chlorine (ref 1) is replaced by hydroxy (ref 4). The inactive para isopropyl analog (ref 0) shows that high lipophilicity alone is insufficient. Ref 5 retains the series core but adds a ring to the Murcko scaffold, while ref 2 has a distinct framework and provides little evidence for the terminal substitution.\"\n}"
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within the shared scaffold, a para halogen (F/Cl) on the terminal phenoxy ring marks actives, while non-halogen substituents (OH, iPr, cyclopentyl) mark inactives.\",\n  \"test_position\": \"The test carries a para-fluoro on the same terminal phenoxy ring, matching the halogen pattern of all three active analogs and closest to ref=1 (Cl at the identical position).\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The nearest neighbor overall is inactive ref=4 (OH, similarity 0.852), but it differs from the test by the terminal substituent itself, and the matched pair ref=4 (OH, inactive) vs ref=1 (Cl, active) shows that halogen at this position flips the class.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"All same-scaffold actives (refs 1, 6, 3) carry a para halogen; all inactives (refs 4, 0, 5) carry non-halogen para substituents. The local matched pair ref=4→ref=1 isolates one terminal change (OH→Cl) that flips inactive to active, and the test's para-F sits on the active side of that pair. Halogen-count references (same_count_active=true, no same-count inactive) reinforce this. The test is the fluoro analog of active ref=1, so predict active.\"\n}"
     },
-    "query:2:panel:r2:a0": {
-      "request_sha256": "a6767109e02b1b7cc1c3897f75d7690c3ef5270e49eeaeade14ee989a576d343",
+    "query:1:panel:r1:a0": {
+      "request_sha256": "d0e5cafd3ed11fd355d50d4aac3c23bc9a451e4dcbf899812b3f42a542b45442",
+      "metadata": {
+        "call_id": 9,
+        "tag": "query:1:panel:r1:a0",
+        "elapsed_s": 16.43,
+        "prompt_tokens": 4840,
+        "completion_tokens": 473,
+        "prompt_chars": 14108,
+        "response_chars": 1226,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within the shared scaffold, a terminal halogen (F/Cl) on the distal phenoxy ring marks actives, while non-halogen substituents (OH, isopropyl, cyclopentyl) mark inactives.\",\n  \"test_position\": \"The test carries a para-fluoro on the same phenoxy position where ref=1 carries para-chloro and is active, placing it on the halogen-bearing active side.\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The closest same-scaffold analog ref=4 (similarity 0.852) is inactive, but its para-hydroxyl adds an H-bond donor/acceptor rather than a halogen, so it is not a matched pair for the fluoro test.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"All three same-scaffold halogen-bearing references (1, 6, 3) are active; all three non-halogen same-scaffold references (4, 0, 5) are inactive, giving a clean terminal-substituent contrast. The test's para-F is a one-atom matched-pair change from active ref=1's para-Cl at the identical position and linker context. The halogen-count check confirms this: same-count actives exist, no same-count inactive. Ref=4's higher similarity reflects only the smaller OH vs F atom delta, not a closer functional analog.\"\n}"
+    },
+    "query:1:panel:r4:a0": {
+      "request_sha256": "d0e5cafd3ed11fd355d50d4aac3c23bc9a451e4dcbf899812b3f42a542b45442",
+      "metadata": {
+        "call_id": 12,
+        "tag": "query:1:panel:r4:a0",
+        "elapsed_s": 15.93,
+        "prompt_tokens": 4840,
+        "completion_tokens": 493,
+        "prompt_chars": 14108,
+        "response_chars": 1238,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within this shared scaffold, activity tracks the terminal para-substituent on the distal aryl: halogen (F/Cl) gives actives, while non-halogen substituents (OH, iPr, cyclopentyl) give inactives.\",\n  \"test_position\": \"The test carries a para-fluoro on the same aryl position where ref=1 has para-Cl (active) and ref=4 has para-OH (inactive), placing it on the halogen-bearing active side.\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The single most similar same-scaffold reference, ref=4 (similarity 0.852), is inactive, but it differs by a terminal OH replacing the halogen — a matched-pair flip that supports rather than opposes the halogen contrast.\",\n  \"counter_reference_ids\": [4],\n  \"rationale\": \"All three same-scaffold actives (refs 1, 6, 3) carry a halogen at the terminal aryl; all same-scaffold inactives (refs 4, 0, 5) carry non-halogen substituents. The test's para-F is a one-atom matched-pair swap from active ref=1 (para-Cl) and from inactive ref=4 (para-OH), so the local terminal-substituent contrast dominates the broad prevalence trend. Halogen count 1 matches the active panel exactly (same_count_active=true, same_count_inactive=false).\"\n}"
+    },
+    "query:1:review:a0": {
+      "request_sha256": "d551237fd781afde273ee4cc5437ad4126717446172c505a1af497feede5d57e",
       "metadata": {
         "call_id": 13,
-        "tag": "query:2:panel:r2:a0",
-        "elapsed_s": 10.34,
-        "prompt_tokens": 9447,
-        "completion_tokens": 286,
-        "prompt_chars": 11670,
-        "response_chars": 1165,
+        "tag": "query:1:review:a0",
+        "elapsed_s": 17.9,
+        "prompt_tokens": 4800,
+        "completion_tokens": 511,
+        "prompt_chars": 13969,
+        "response_chars": 1324,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -332,62 +312,18 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.78,\n  \"class_contrast\": \"On the shared scaffold, active analogs carry a para halogen on the terminal phenoxy ring, while inactive analogs carry para hydroxyl or isopropyl groups.\",\n  \"test_position\": \"The test's para methoxy group places it on the nonhalogenated side, with calculated lipophilicity and polar surface area intermediate between the inactive phenol and active chloride.\",\n  \"reference_ids\": [4, 1, 0, 3, 6],\n  \"counter_evidence\": \"O-methylation removes the phenol's hydrogen-bond donor and shifts polarity toward the active chloride, so the effect of that change remains unresolved by the measured panel.\",\n  \"counter_reference_ids\": [4, 1],\n  \"rationale\": \"The closest same-scaffold matched pair flips from active to inactive when para chlorine in ref 1 is replaced by hydroxyl in ref 4. The test is the methyl ether of ref 4, so it retains the terminal oxygen while losing its donor. Ref 0 remains inactive at higher lipophilicity than the active analogs, favoring terminal substituent identity as the discriminator. Ref 2 shares only the thiazolidinedione headgroup and provides little local evidence.\"\n}"
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.82,\n  \"class_contrast\": \"Within the shared Murcko scaffold, all active analogs carry a terminal aryl halogen (F or Cl) on the distal phenyl, while all inactive analogs carry a non-halogen substituent (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears a para-fluoro on the same distal phenyl, matching the active halogen pattern exactly (ref=6 is the same F analog plus one ring methyl).\",\n  \"reference_ids\": [1, 6, 3],\n  \"counter_evidence\": \"The closest neighbor overall is the inactive hydroxyl analog ref=4 (similarity 0.852), but it differs from the test by the terminal substituent identity (OH vs F), the exact change that separates the classes; ref=0 and ref=5 are non-halogen, bulkier inactives.\",\n  \"counter_reference_ids\": [4, 0, 5],\n  \"rationale\": \"The same-scaffold panel provides a clean matched-pair contrast: swapping the terminal aryl halogen for OH, isopropyl, or cyclopentyl flips active to inactive (refs 1/6/3 vs 4/0/5). The test's para-F matches the measured active halogen pattern at the same count (same_count_active=true, no same-count inactive). The one-halogen-delta inactive ref=4 is dominated by the exact-count active refs 1 and 6, which share the test's scaffold and halogen count. No stereochemical or regioisomer evidence conflicts.\"\n}"
     },
-    "query:2:panel:r4:a0": {
-      "request_sha256": "a6767109e02b1b7cc1c3897f75d7690c3ef5270e49eeaeade14ee989a576d343",
-      "metadata": {
-        "call_id": 15,
-        "tag": "query:2:panel:r4:a0",
-        "elapsed_s": 7.96,
-        "prompt_tokens": 9447,
-        "completion_tokens": 300,
-        "prompt_chars": 11670,
-        "response_chars": 1145,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.78,\n  \"class_contrast\": \"Within the shared thiazolidinedione series, active analogs carry a para halogen on the terminal phenoxy ring, whereas inactive analogs carry a para hydroxyl or a bulky alkyl group.\",\n  \"test_position\": \"The test falls on the inactive side of the local contrast because its para methoxy group retains the terminal aryl oxygen of the closest inactive phenol and lacks the para halogen seen in the active analogs.\",\n  \"reference_ids\": [4, 1, 0, 3, 6, 5],\n  \"counter_evidence\": \"O-methylation removes the phenolic hydrogen-bond donor and shifts polarity and lipophilicity toward the active para-chloro analog, so the hydroxyl-to-methoxy change could restore activity.\",\n  \"counter_reference_ids\": [4, 1],\n  \"rationale\": \"On the exact shared scaffold, replacing para OH (ref 4) with Cl (ref 1) flips the measured class. The para-isopropyl analog (ref 0) stays inactive at higher lipophilicity, weakening a simple lipophilicity explanation. The cyclopentyl analog (ref 5) retains the series core but adds a scaffold ring, and ref 2 has a distinct scaffold with limited relevance.\"\n}"
-    },
-    "query:3:panel:r3:a0": {
-      "request_sha256": "054febb016fe521295013dd6cf4ce45eb11f55a08015bfb2dc9f260903d3b2d9",
-      "metadata": {
-        "call_id": 19,
-        "tag": "query:3:panel:r3:a0",
-        "elapsed_s": 11.73,
-        "prompt_tokens": 9760,
-        "completion_tokens": 348,
-        "prompt_chars": 12912,
-        "response_chars": 1065,
-        "truncated": false,
-        "finish_reason": "stop",
-        "response_model": "group/deepseek-free",
-        "system_fingerprint": null,
-        "http_attempts": 1,
-        "retry_failures": [],
-        "error": null,
-        "status": "accepted"
-      },
-      "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"On the shared thiazolidinedione scaffold, a para halogen on the terminal phenoxy ring distinguishes the active analogs from the inactive para-hydroxy and para-isopropyl analogs.\",\n  \"test_position\": \"The test retains the activity-associated para chlorine and adds a meta chlorine at the position occupied by methyl in the closest active analog.\",\n  \"reference_ids\": [3, 1, 4, 0, 6],\n  \"counter_evidence\": \"Neither class contains a measured two-halogen analog, so the effect of the added meta chlorine is unresolved.\",\n  \"counter_reference_ids\": [],\n  \"rationale\": \"The matched substitutions from para-OH (ref 4) or para-isopropyl (ref 0) to para-Cl (ref 1) cross the activity threshold. Ref 3 is the closest same-scaffold analog and differs only by meta-methyl versus meta-chlorine. With no exact-count comparator, the matched evidence at the conserved para position drives the prediction. Ref 5 adds a cyclopentyl ring and ref 2 has a different linker and ring system, limiting their relevance.\"\n}"
-    },
-    "query:3:panel:r1:a0": {
-      "request_sha256": "054febb016fe521295013dd6cf4ce45eb11f55a08015bfb2dc9f260903d3b2d9",
+    "query:2:panel:r3:a0": {
+      "request_sha256": "82379e8ffde9cb39395889643dfdece7d759e5435d07aeefd689c876f8d2e391",
       "metadata": {
         "call_id": 17,
-        "tag": "query:3:panel:r1:a0",
-        "elapsed_s": 12.95,
-        "prompt_tokens": 9760,
-        "completion_tokens": 361,
-        "prompt_chars": 12912,
-        "response_chars": 1089,
+        "tag": "query:2:panel:r3:a0",
+        "elapsed_s": 14.54,
+        "prompt_tokens": 4265,
+        "completion_tokens": 460,
+        "prompt_chars": 12276,
+        "response_chars": 1215,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -398,18 +334,40 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.76,\n  \"class_contrast\": \"On the shared scaffold, a para chlorine or fluorine on the terminal phenoxy ring tracks with activity, while para hydroxyl and isopropyl substitutions track with inactivity.\",\n  \"test_position\": \"The test falls on the active side of the local contrast because it retains the para chlorine and replaces the closest active analog's adjacent methyl with chlorine.\",\n  \"reference_ids\": [3, 1, 4, 0, 6],\n  \"counter_evidence\": \"Neither class contains an exact two-halogen reference, leaving the effect of the added meta chlorine unmeasured. The lipophilic cyclopentyl analog is inactive and has an extra ring.\",\n  \"counter_reference_ids\": [5],\n  \"rationale\": \"Replacing the para chlorine in active ref 1 with hydroxyl (ref 4) or isopropyl (ref 0) flips the class. Ref 3 is the closest same-scaffold analog with one fewer halogen and carries the same para chlorine, supporting an active prediction. The unmeasured meta chlorine limits confidence. Ref 2 has a different scaffold and carries little weight for this substitution.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, active analogs carry a terminal halogen (Cl or F) on the distal phenoxy ring, while inactive analogs carry non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears a methoxy group at that terminal position, placing it with the non-halogen, inactive side of the matched-pair contrast.\",\n  \"reference_ids\": [4, 0, 1],\n  \"counter_reference_ids\": [1, 6, 3],\n  \"rationale\": \"The same-scaffold panel forms a clear matched-pair series at the terminal aryl substituent: halogen (Cl/F) gives actives (refs 1, 3, 6), while OH, iPr, and cyclopentyl give inactives (refs 4, 0, 5). The test's methoxy is a non-halogen substituent, most similar to inactive ref=4 (0.867) and ref=0 (0.825). The halogen prevalence bits (active 3/3, inactive 0/4, test=0) independently support this. No stereochemical or same-formula evidence applies.\",\n  \"counter_evidence\": \"The test's overall similarity is slightly higher to inactive ref=4 than to active ref=1, but the methoxy ether differs from the inactive phenol (ref=4) by an extra heavy atom, so the closest inactive analog is not an exact matched pair.\"\n}"
     },
-    "query:3:panel:r0:a0": {
-      "request_sha256": "054febb016fe521295013dd6cf4ce45eb11f55a08015bfb2dc9f260903d3b2d9",
+    "query:2:panel:r1:a0": {
+      "request_sha256": "82379e8ffde9cb39395889643dfdece7d759e5435d07aeefd689c876f8d2e391",
+      "metadata": {
+        "call_id": 15,
+        "tag": "query:2:panel:r1:a0",
+        "elapsed_s": 15.42,
+        "prompt_tokens": 4265,
+        "completion_tokens": 494,
+        "prompt_chars": 12276,
+        "response_chars": 1138,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Active references carry a terminal halogen (Cl or F) on the distal phenoxy ring, while inactive references carry non-halogen substituents (OH, isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test bears a methoxy group at the same terminal position, placing it with the non-halogen, polar inactive analogs rather than the halogenated actives.\",\n  \"reference_ids\": [4, 0, 1],\n  \"counter_reference_ids\": [1, 3, 6],\n  \"rationale\": \"The local matched pair ref=1 (Cl, active) vs ref=4 (OH, inactive) shows a single terminal-substituent change flipping class on the same scaffold. The test's methoxy is electronically closer to the inactive OH/isopropyl side (polar, non-halogen, higher TPSA) than to the halogenated actives. Halogen presence is 3/3 in actives vs 0/4 in inactives, and the test lacks it. This local pair outweighs the near-even retrieval shares.\",\n  \"counter_evidence\": \"No measured methoxy analog exists; the assignment extrapolates from the OH (ref=4) and isopropyl (ref=0) inactives, and methoxy could behave differently from either.\"\n}"
+    },
+    "query:2:panel:r2:a0": {
+      "request_sha256": "82379e8ffde9cb39395889643dfdece7d759e5435d07aeefd689c876f8d2e391",
       "metadata": {
         "call_id": 16,
-        "tag": "query:3:panel:r0:a0",
-        "elapsed_s": 14.32,
-        "prompt_tokens": 9760,
-        "completion_tokens": 352,
-        "prompt_chars": 12912,
-        "response_chars": 1095,
+        "tag": "query:2:panel:r2:a0",
+        "elapsed_s": 16.75,
+        "prompt_tokens": 4265,
+        "completion_tokens": 535,
+        "prompt_chars": 12276,
+        "response_chars": 1301,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -420,18 +378,40 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.78,\n  \"class_contrast\": \"On the shared scaffold, a para halogen on the terminal phenoxy ring favors activity over para hydroxyl or bulky alkyl substitution.\",\n  \"test_position\": \"The test lies on the active side of the local contrast because it retains the para chlorine of refs 1 and 3 and replaces the meta methyl of ref 3 with chlorine.\",\n  \"reference_ids\": [3, 1, 4, 6],\n  \"counter_evidence\": \"Neither measured class contains a dihalogenated analog, so the effect of the added meta chlorine is unresolved. The lipophilic inactive refs 0 and 5 show that high lipophilicity alone does not predict activity.\",\n  \"counter_reference_ids\": [0, 5],\n  \"rationale\": \"The same-scaffold para Cl-to-OH change flips activity from active (ref 1) to inactive (ref 4). Ref 3 is the closest one-halogen-delta analog and favors activity because the test preserves its para chlorine and the rest of the scaffold. With no exact-count analog in either panel, the prediction rests on that positional match. The distinct scaffold of inactive ref 2 limits its relevance.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, active references carry a small halogen (Cl or F) on the terminal phenoxy ring, while inactive references carry non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears a methoxy group at that terminal position, a non-halogen substituent matching the inactive side of the contrast.\",\n  \"reference_ids\": [4, 0, 5],\n  \"counter_reference_ids\": [1, 6, 3],\n  \"rationale\": \"All three same-scaffold actives (refs 1, 3, 6) have a para halogen on the distal phenoxy ring; all same-scaffold inactives (refs 4, 0, 5) have non-halogen groups there. The test's para-methoxy is a non-halogen substituent, aligning with the inactives, and its closest neighbor is inactive ref=4 (similarity 0.867). No same-formula isomer or stereochemical pair exists to override this. The only caveat is that methoxy is not directly matched by any measured analog, but ref=0 shows a bulky non-halogen para group is also inactive.\",\n  \"counter_evidence\": \"No measured reference has a methoxy terminal substituent; the halogen prevalence trend is the sole separator, and ref=4's inactivity involves an H-bond-donating OH rather than an ether.\",\n  \"class_contrast_note\": \"\",\n  \"test_position_note\": \"\"\n}"
     },
-    "query:3:panel:r2:a0": {
-      "request_sha256": "054febb016fe521295013dd6cf4ce45eb11f55a08015bfb2dc9f260903d3b2d9",
+    "query:2:panel:r0:a0": {
+      "request_sha256": "82379e8ffde9cb39395889643dfdece7d759e5435d07aeefd689c876f8d2e391",
+      "metadata": {
+        "call_id": 14,
+        "tag": "query:2:panel:r0:a0",
+        "elapsed_s": 19.15,
+        "prompt_tokens": 4265,
+        "completion_tokens": 590,
+        "prompt_chars": 12276,
+        "response_chars": 1238,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.7,\n  \"class_contrast\": \"Within this shared scaffold, active references carry a terminal halogen (Cl or F) on the distal phenoxy ring, while all inactive references carry non-halogen substituents (OH, i-Pr, cyclopentyl).\",\n  \"test_position\": \"The test bears a methoxy group at that terminal position, placing it with the non-halogen (inactive) substituent class, structurally closest to the inactive hydroxyl analog ref=4.\",\n  \"reference_ids\": [4, 0, 5],\n  \"counter_reference_ids\": [1, 6, 3],\n  \"rationale\": \"All three same-scaffold actives (refs 1, 6, 3) have a terminal halogen; all three same-scaffold inactives (refs 4, 0, 5) do not, and the test's methoxy lacks a halogen. The test is most similar to inactive ref=4 (similarity 0.867), differing only by OMe vs OH, both polar oxygen substituents raising TPSA/HBA versus the halogen actives. The halogen prevalence bits (active 3/3, inactive 0/4, test=0) independently support the inactive side.\",\n  \"counter_evidence\": \"Active ref=1 is nearly as similar (0.852) and differs from the test only by Cl vs OMe, but no measured methoxy analog exists to confirm which side of that single swap the test falls on.\",\n  \"counter_reference_ids\": [1]\n}"
+    },
+    "query:2:panel:r4:a0": {
+      "request_sha256": "82379e8ffde9cb39395889643dfdece7d759e5435d07aeefd689c876f8d2e391",
       "metadata": {
         "call_id": 18,
-        "tag": "query:3:panel:r2:a0",
-        "elapsed_s": 22.09,
-        "prompt_tokens": 9760,
-        "completion_tokens": 334,
-        "prompt_chars": 12912,
-        "response_chars": 1001,
+        "tag": "query:2:panel:r4:a0",
+        "elapsed_s": 14.79,
+        "prompt_tokens": 4265,
+        "completion_tokens": 500,
+        "prompt_chars": 12276,
+        "response_chars": 1273,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -442,18 +422,84 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.75,\n  \"class_contrast\": \"On the shared scaffold, a para halogen on the terminal phenoxy ring tracks with activity, while para hydroxyl and para isopropyl track with inactivity.\",\n  \"test_position\": \"The test retains the active para-chloro motif and adds a meta chlorine where the closest active analog has a methyl group.\",\n  \"reference_ids\": [3, 1, 4, 0, 6],\n  \"counter_evidence\": \"Neither panel contains an exact two-halogen match, leaving the meta chlorine untested, and the lipophilic para-cyclopentyl analog is inactive.\",\n  \"counter_reference_ids\": [5],\n  \"rationale\": \"Ref 1 is active, while replacing its para chlorine with hydroxyl (ref 4) or isopropyl (ref 0) flips the class. With no exact two-halogen match, ref 3 is the closest same-scaffold analog and supports the prediction because the test preserves its para chlorine. The untested meta methyl-to-chlorine change limits confidence, and the different scaffold of ref 2 limits its relevance.\"\n}"
+      "response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Active references all carry a terminal halogen (Cl or F) on the distal phenoxy ring, while inactive references carry non-halogen substituents (OH, isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test bears a methoxy group at that terminal position, placing it with the non-halogen, inactive side and closest to inactive ref=4 (OH, similarity 0.867).\",\n  \"reference_ids\": [4, 0, 5],\n  \"counter_reference_ids\": [1, 3, 6],\n  \"rationale\": \"A local matched pair on the shared scaffold isolates the effect: ref=1 (Cl) is active while ref=4 (OH) is inactive, differing only at the terminal aryl substituent. The test's methoxy is electronically analogous to the hydroxyl case (oxygen substituent, no halogen), and its closest neighbor overall is inactive ref=4. The halogen prevalence bits (active 3/3, inactive 0/4, test=0) independently place the test on the inactive side. No same-formula isomer or stereochemical pair overrides this.\",\n  \"counter_evidence\": \"The test is slightly more lipophilic (MolLogP 6.31) than inactive ref=4 (6.01) and closer to active ref=1 (6.96), and no measured OMe analog exists, so the OH-to-OMe transfer is an assumption rather than a direct measurement.\"\n}"
     },
-    "query:3:panel:r4:a0": {
-      "request_sha256": "054febb016fe521295013dd6cf4ce45eb11f55a08015bfb2dc9f260903d3b2d9",
+    "query:3:panel:r3:a0": {
+      "request_sha256": "0b7fc3b098aa91ea381f1fe21458eb3ceb1624333a33799904210461c84d333e",
+      "metadata": {
+        "call_id": 22,
+        "tag": "query:3:panel:r3:a0",
+        "elapsed_s": 15.88,
+        "prompt_tokens": 4576,
+        "completion_tokens": 463,
+        "prompt_chars": 13518,
+        "response_chars": 1225,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, actives carry a small halogen (Cl or F) on the terminal aryl, while inactives carry a polar hydroxyl or bulky alkyl (isopropyl, cyclopentyl) at that position.\",\n  \"test_position\": \"The test bears two chlorines on the terminal aryl, placing it on the halogenated active side, one chlorine beyond the closest active analog ref=3 (Cl + methyl).\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_evidence\": \"No measured reference shares the test's exact two-halogen count, so the second chlorine is an untested extension; ref=0 shows bulky lipophilic substitution can be inactive.\",\n  \"counter_reference_ids\": [0, 4],\n  \"rationale\": \"The same-scaffold panel gives a clear local matched-pair contrast: ref=1 (aryl-Cl) is active while ref=4 (aryl-OH) is inactive, and ref=6 (aryl-F) is active, isolating halogen substitution as the activity-critical change. The test's dichloroaryl sits on the halogenated side of this contrast, differing from active ref=3 only by Cl replacing a methyl. No same-count (2-halogen) reference exists, so confidence is tempered, but the local terminal-substituent evidence dominates the broad prevalence trend.\"\n}"
+    },
+    "query:3:panel:r2:a0": {
+      "request_sha256": "0b7fc3b098aa91ea381f1fe21458eb3ceb1624333a33799904210461c84d333e",
+      "metadata": {
+        "call_id": 21,
+        "tag": "query:3:panel:r2:a0",
+        "elapsed_s": 15.89,
+        "prompt_tokens": 4576,
+        "completion_tokens": 467,
+        "prompt_chars": 13518,
+        "response_chars": 1142,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, active references carry a halogen (Cl or F) on the terminal aryl ring, while inactive references carry non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears two chlorines on the terminal aryl ring, placing it on the halogenated (active) side of the contrast, one halogen beyond the closest active analog ref=3.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_reference_ids\": [4, 0],\n  \"counter_evidence\": \"No measured reference shares the test's exact two-halogen count, and the added chlorine raises MolLogP to 7.61, an untested potency/lipophilicity point.\",\n  \"rationale\": \"All three same-scaffold actives (refs 3, 1, 6) are halogenated; all same-scaffold inactives (refs 4, 0, 5) are not. The closest analog, ref=3 (similarity 0.873), differs only by methyl-versus-chlorine at the second terminal position, a small change within the halogenated active series. The test's dichloro pattern extends, not contradicts, the halogen direction. Absence of an exact two-halogen measured reference tempers confidence.\"\n}"
+    },
+    "query:3:panel:r0:a0": {
+      "request_sha256": "0b7fc3b098aa91ea381f1fe21458eb3ceb1624333a33799904210461c84d333e",
+      "metadata": {
+        "call_id": 19,
+        "tag": "query:3:panel:r0:a0",
+        "elapsed_s": 17.43,
+        "prompt_tokens": 4576,
+        "completion_tokens": 544,
+        "prompt_chars": 13518,
+        "response_chars": 1506,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.78,\n  \"class_contrast\": \"Active same-scaffold analogs carry a terminal aryl halogen (Cl or F) on the distal phenoxy ring, while all inactive analogs replace it with non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears two chlorines on that same distal aryl, placing it on the halogenated (active) side of the contrast, one halogen beyond the closest active analog ref=3.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_reference_ids\": [4, 0],\n  \"rationale\": \"All three measured actives on this exact scaffold have a terminal aryl halogen (refs 3, 1, 6); all same-scaffold inactives lack halogen (refs 4, 0, 5). The closest analog, ref=3 (similarity 0.873, active), differs only by Cl→Cl plus methyl→Cl at the same ring, a local terminal-substituent change within the halogen class. No reference shares the test's two-halogen count, so the label transfers by the one-halogen-delta active ref=3 rather than exact-count matching. The added second chlorine increases lipophilicity (LogP 7.61) but stays within the halogenated active direction.\",\n  \"counter_evidence\": \"No measured reference has two halogens, so the exact dichloro pattern is untested; high LogP (7.61) could reduce solubility relative to ref=3.\",\n  \"class_contrast_note\": \"Halogen presence on the terminal aryl separates classes; prevalence bits 87/107/134 (active 3/3, inactive 0/4) are consistent but the same-scaffold matched comparison is the primary evidence.\"\n}"
+    },
+    "query:3:panel:r1:a0": {
+      "request_sha256": "0b7fc3b098aa91ea381f1fe21458eb3ceb1624333a33799904210461c84d333e",
       "metadata": {
         "call_id": 20,
-        "tag": "query:3:panel:r4:a0",
-        "elapsed_s": 11.01,
-        "prompt_tokens": 9760,
-        "completion_tokens": 409,
-        "prompt_chars": 12912,
-        "response_chars": 1178,
+        "tag": "query:3:panel:r1:a0",
+        "elapsed_s": 19.0,
+        "prompt_tokens": 4576,
+        "completion_tokens": 578,
+        "prompt_chars": 13518,
+        "response_chars": 1346,
         "truncated": false,
         "finish_reason": "stop",
         "response_model": "group/deepseek-free",
@@ -464,7 +510,74 @@
         "status": "accepted"
       },
       "error": null,
-      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.76,\n  \"class_contrast\": \"On the shared scaffold, the measured actives carry a para halogen on the terminal phenoxy ring, while para hydroxyl and isopropyl analogs are inactive.\",\n  \"test_position\": \"The test lies on the active side of the local contrast because it retains para chlorine and replaces the meta methyl of the closest active analog, ref 3, with chlorine.\",\n  \"reference_ids\": [3, 1, 4, 0, 6],\n  \"counter_evidence\": \"Neither panel contains a two-halogen reference, so the effect of the added meta chlorine remains unmeasured. The test is more lipophilic than every measured active, and the related inactive cyclopentyl analog (ref 5) shows that high lipophilicity alone does not predict activity.\",\n  \"counter_reference_ids\": [5],\n  \"rationale\": \"On the shared scaffold, replacing para chlorine in active ref 1 with hydroxyl or isopropyl flips the class in refs 4 and 0. Active refs 3 and 6 retain a para halogen with a meta methyl. With no exact halogen-count match, ref 3 is the closest analog, and the prediction rests on retaining its para chlorine. Inactive ref 2 uses a different scaffold and carries little weight.\"\n}"
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.7,\n  \"class_contrast\": \"Within the shared scaffold, a halogen (Cl or F) on the terminal aryl of the phenoxy-benzyl side chain marks actives, while non-halogen substituents (OH, i-Pr, cyclopentyl) mark inactives.\",\n  \"test_position\": \"The test carries two chlorines on that same terminal aryl, placing it on the halogenated (active) side of the contrast, beyond the measured one-halogen actives.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_reference_ids\": [4, 0],\n  \"rationale\": \"Local matched pairs dominate: ref=1 (Cl, active) vs ref=4 (OH, inactive) and ref=0 (i-Pr, inactive) isolate terminal halogen substitution as the class-flipping change on the identical scaffold. The closest analog, ref=3 (Cl + methyl, active, similarity 0.873), supports activity. No reference shares the test's exact two-halogen count, so the second chlorine is an extrapolation, but it preserves the halogen pattern (bits 87/107/134: active 3/3, inactive 0/4) rather than crossing toward the inactive substituent class.\",\n  \"counter_evidence\": \"No measured reference has two halogens; the added chlorine raises MolLogP to 7.61, an untested potency/lipophilicity direction.\",\n  \"reference_note\": \"ref=3 is the one-halogen-delta same-scaffold active reference; refs=4 and 0 are the non-halogen inactive matched counterparts.\"\n}"
+    },
+    "query:3:panel:r4:a0": {
+      "request_sha256": "0b7fc3b098aa91ea381f1fe21458eb3ceb1624333a33799904210461c84d333e",
+      "metadata": {
+        "call_id": 23,
+        "tag": "query:3:panel:r4:a0",
+        "elapsed_s": 16.91,
+        "prompt_tokens": 4576,
+        "completion_tokens": 497,
+        "prompt_chars": 13518,
+        "response_chars": 1104,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, actives carry a small halogen (Cl or F) on the terminal aryl, while inactives carry non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears two chlorines on that same terminal aryl, placing it on the halogenated (active) side of the contrast, just beyond the measured one-Cl actives.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_reference_ids\": [4, 0],\n  \"rationale\": \"Same-scaffold matched pairs show halogen substitution flips activity: ref=1 and ref=3 (Cl) and ref=6 (F) are active, while ref=4 (OH) and ref=0 (iPr) are inactive. The test's dichloro aryl extends the active halogen direction; no same-count (2-halogen) reference exists, so the label transfers from the one-halogen-delta active ref=3 rather than exact-count evidence. Inactives all lack halogens, so none oppose this placement.\",\n  \"counter_evidence\": \"No measured reference shares the test's two-halogen count; the second chlorine is untested and could alter potency.\",\n  \"counter_reference_ids\": [4, 0]\n}"
+    },
+    "query:3:review:a0": {
+      "request_sha256": "6ddb7e70765ae2b212efb4aa68303f7dd22e712209d6bba087b0ee65ea62ed52",
+      "metadata": {
+        "call_id": 24,
+        "tag": "query:3:review:a0",
+        "elapsed_s": 15.8,
+        "prompt_tokens": 4536,
+        "completion_tokens": 515,
+        "prompt_chars": 13379,
+        "response_chars": 1133,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "invalid_response",
+        "detail": "A non-empty counter_evidence is required."
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, actives carry a terminal aryl halogen (Cl or F) on the distal phenyl, while inactives carry non-halogen substituents (OH, isopropyl, cyclopentyl).\",\n  \"test_position\": \"The test bears two chlorines on that same distal phenyl, placing it on the halogenated (active) side of the contrast, with added lipophilicity consistent with the active trend.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_reference_ids\": [4, 0, 5],\n  \"rationale\": \"All three same-scaffold actives (ref=3, 1, 6) have a terminal aryl halogen; all three same-scaffold inactives (ref=4, 0, 5) lack halogens, a clean local matched-pair contrast. The closest analog, ref=3 (similarity 0.873, one-halogen delta), is active with Cl+methyl; the test adds a second Cl at the same ring. No reference shares the test's two-halogen count, so the label is extrapolated, but the halogen direction is unambiguous and the dichloro pattern matches the active-side lipophilic tail. Inactives differ by substituent class, not by halogen count, so they do not counter the specific pattern.\"\n}"
+    },
+    "query:3:review:a1": {
+      "request_sha256": "3f25398ba1790aca38ff24a3a9bd7879419ac8dc8ea5af44f3c0a3de6166f17c",
+      "metadata": {
+        "call_id": 25,
+        "tag": "query:3:review:a1",
+        "elapsed_s": 17.64,
+        "prompt_tokens": 4571,
+        "completion_tokens": 584,
+        "prompt_chars": 13560,
+        "response_chars": 1442,
+        "truncated": false,
+        "finish_reason": "stop",
+        "response_model": "group/deepseek-free",
+        "system_fingerprint": null,
+        "http_attempts": 1,
+        "retry_failures": [],
+        "error": null,
+        "status": "accepted"
+      },
+      "error": null,
+      "response": "{\n  \"choice\": \"active\",\n  \"confidence\": 0.72,\n  \"class_contrast\": \"Within the shared scaffold, activity tracks a halogen (Cl/F) on the terminal distal aryl ring, while non-halogenated termini (phenol OH, isopropyl, cyclopentyl) are inactive.\",\n  \"test_position\": \"The test bears two chlorines on that same terminal aryl, placing it on the halogenated, active side of the contrast, one chlorine beyond the closest active analog ref=3.\",\n  \"reference_ids\": [3, 1, 6],\n  \"counter_evidence\": \"No measured reference shares the test's two-halogen count; the second chlorine is an untested substitution that raises LogP to 7.61, and same_count_active/same_count_inactive are both false.\",\n  \"counter_reference_ids\": [4, 0],\n  \"rationale\": \"Local matched-pair evidence dominates: on the identical scaffold, swapping the terminal OH (ref=4, inactive) or isopropyl (ref=0, inactive) for chlorine (ref=1, ref=3, active) or fluorine (ref=6, active) flips the class. The test's dichloro terminus extends the active halogen pattern rather than the inactive bulky/hydrophilic pattern. The unmeasured second chlorine is the main residual uncertainty, but a single-halogen matched flip is stronger than the missing exact-count comparison.\",\n  \"class_contrast_note\": \"Halogenated terminal aryl = active; non-halogen terminal substituent = inactive.\",\n  \"test_position_note\": \"Test is dichlorinated on the same position, consistent with the active direction.\"\n}"
     }
   },
   "command": {

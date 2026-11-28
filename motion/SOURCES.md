@@ -19,7 +19,7 @@ SHA-256:
 - outcomes: 0106986e65431aee3d7e566debf91823c8a71c2ce066acff6c6f2471ebaee632
 - predictions: d9b1bdc93353b815e02a1ea1f83fab8ae8ad5299c7eea21568b0f2b5a132f7be
 
-The published v0.6.0 primary prediction record is checked in at
+The v0.7.0 adaptive-profile prediction record is checked in at
 `examples/cell-assay/predictions.json`.
 
 Its four calls, copied into data/evidence.json, are:

@@ -4,18 +4,17 @@
 
 **An open-source AI agent for deciding which compounds to test next.** You have activity measurements for a few compounds and more candidates than you can assay. MolActAgent finds structurally similar compounds on both sides of your assay’s activity cutoff. A language model weighs their structural and physicochemical differences. For each candidate, you can see the prediction, inspect the experimental references, and judge which comparisons support taking it forward.
 
-[![Release 0.6.0](https://img.shields.io/badge/release-0.6.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.6.0)
+[![Release 0.7.0](https://img.shields.io/badge/release-0.7.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.7.0)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
 [Project and film](https://studentiz.github.io/MolActAgent/) · [Open a complete assay report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md)
 
-## What's new in v0.6.0
+## What's new in v0.7.0
 
-- Inspect a four-candidate cell-assay batch. Compare the predictions side by side, open the original measured references and follow the reasons for taking Q2 and Q4 forward.
-- Molecular retrieval counts distinct structures. Matching replicate records stay attached to their representative. Reports distinguish chemical disagreement, model abstention and failed requests.
-- Resume an interrupted live molecular batch from its completed compounds. New predictions use an OpenAI-compatible Chat Completions API. The starter configuration now provides a 16,384-token output budget.
-- Numeric-table classifications retain the validated language model judgment and its reasons. Each local record includes the numerical alignment for comparison. Re-evaluating historical numeric inputs can produce a different class.
+- Select the new `adaptive` molecular profile to retrieve reference structures using both measured classes from your assay. If the initial model judgment differs from the direction of the similarity evidence, the agent asks the model for an independent review.
+- Link directly from the report's next-assay shortlist to the reasoning, measured analogs and limitations for each proposed compound. For a reviewed candidate, the report shows which judgment supplied the final call.
+- Replay the bundled cell-assay example with its original files and recorded responses. Compatible v0.6.0 panel recordings can also be reopened with the matching RDKit version.
 
 [Complete changelog and previous releases](CHANGELOG.md)
 
@@ -31,7 +30,7 @@ The figure follows a retrospective cell reporter assay. The agent saw seven meas
 Use Git and Python 3.12 for the tagged example environment. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.6.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.7.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -49,7 +48,7 @@ Run the commands below from the `MolActAgent` folder. [Windows setup](docs/tutor
 
 ### Data requirements
 
-Choose one assay and define the activity classes under the same conditions. Export the following files from your lab records. SMILES is the text representation of the compound structure.
+Choose one assay and define the activity classes under the same conditions. The reference table is the source of measured evidence. Keep measurements from different endpoints, readouts or protocols in separate runs. Export the following files from your lab records. SMILES is the text representation of the compound structure.
 
 | File | Contents |
 | --- | --- |
@@ -82,6 +81,7 @@ molactagent molecular \
   --reference examples/cell-assay/reference.csv \
   --test examples/cell-assay/query.csv \
   --id-column id --endpoint @examples/cell-assay/endpoint.txt \
+  --molecular-profile adaptive \
   --llm-config llm_config.jsonc \
   --record assay-responses.json --output-dir assay-output
 ```
@@ -92,7 +92,7 @@ If interrupted, repeat the same command with `--resume`. Completed compounds are
 
 ### Read the chemistry behind the decision
 
-Open `assay-output/report.html` and follow a citation to inspect the reference structure and its label or measured value. Ask whether the part of the structure that changed has been tested in an otherwise similar compound. If other substitutions changed at the same time, or opposing references point to a different class, use that gap to choose a comparison to measure. Treat the score as support within the run.
+Open `assay-output/report.html` to see which candidates to prioritize for measurement. Follow a citation to the reference structure and its measured class or value. Check whether the changed part of the structure was measured in an otherwise similar compound. A missing or conflicting comparison can help you choose a control to measure alongside the candidate.
 
 The CLI also writes `assay-output/predictions.json` with decisions, references, individual judgments, and call metadata. `Inconclusive` can mean a missing reference class or too few usable or agreeing judgments. The report gives the reason. The command returns exit code `4` for an inconclusive query and still writes both outputs. Keep `assay-responses.json` with the input files to replay the recorded calls. [Report guide](docs/reports.md#reports-from-smiles)
 
@@ -114,6 +114,7 @@ config = ma.load_llm_config("llm_config.jsonc", max_tokens=16384)
 classifier = MolecularClassifier(
     ma.build_llm_client(config),
     endpoint=Path("assay.txt").read_text(encoding="utf-8").strip(),
+    profile="adaptive",
     temperature=config.temperature,
     max_tokens=config.max_tokens,
 )
@@ -156,7 +157,7 @@ The molecular engine uses fingerprint similarity to retrieve neighbors from both
 
 Follow a public CDK2 assay example with the included input tables and the same live command pattern. The recorded result illustrates how an inconclusive decision can point to a useful next measurement. You can open the report or replay the saved responses with the pinned environment. [Worked example](docs/tutorial.md#optional-worked-example) · [CDK2 report](https://studentiz.github.io/MolActAgent/cdk2-report.html)
 
-The historical teaching example uses synthetic labels to illustrate a structure comparison. v0.6.0 can replay its v0.5.0 schema 2 recording with matching inputs and RDKit. [Offline commands](docs/tutorial.md#replay-a-complete-prediction) · [Historical teaching report](https://studentiz.github.io/MolActAgent/molecular-example.html)
+The historical teaching example uses synthetic labels to illustrate a structure comparison. v0.7.0 can replay its v0.5.0 schema 2 recording with matching inputs and RDKit. [Offline commands](docs/tutorial.md#replay-a-complete-prediction) · [Historical teaching report](https://studentiz.github.io/MolActAgent/molecular-example.html)
 
 ## Interactive chemical evidence reports
 

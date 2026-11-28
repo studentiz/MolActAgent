@@ -30,7 +30,7 @@ def add_molecular_parser(commands):
                         help="Check reference labels against active at or above the cutoff.")
     parser.add_argument("--endpoint", help="Assay and label definition. Use @file to read text.")
     parser.add_argument("--series", help="Optional reference compound series.")
-    parser.add_argument("--molecular-profile", choices=["panel", "focused"],
+    parser.add_argument("--molecular-profile", choices=["panel", "focused", "adaptive"],
                         help="Comparison mode (default: panel).")
     parser.add_argument("--neighbors", type=int, help="Maximum references per class (default: 8).")
     parser.add_argument("--repeats", type=int, help="Main-panel judgments per query (default: 5).")

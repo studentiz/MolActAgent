@@ -66,7 +66,7 @@ Place global options before the subcommand. `--quiet` (`-q`) suppresses informat
 | `--endpoint "@assay.txt"`, `--series TEXT` | Assay and class definitions, with optional series context. `--endpoint` also accepts literal text. |
 | `--pchembl-column pchembl` | Measured numeric potency on the reference rows. The model uses it as reference evidence. Blank entries are allowed when labels are supplied independently. |
 | `--pchembl-threshold VALUE`, `--labels-from-pchembl` | An optional single cutoff, with an optional validation rule that requires every reference to have a potency and expects `active` at or above the cutoff and `inactive` below. Supply the potency column and cutoff when enabling the rule. |
-| `--molecular-profile panel\|focused` | The default panel compares both classes. The focused profile can add eligible halogen or stereochemical comparisons. |
+| `--molecular-profile panel\|focused\|adaptive` | `panel` compares both classes. `focused` can add local halogen or stereochemical comparisons. `adaptive` weights reference retrieval and requests an independent review when the main-panel judgment and the similarity check disagree. |
 | `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned main judgments per query, and parallel calls. Defaults are 8, 5, and 4 respectively. Fewer available references give smaller panels. |
 | `--plain-json` | Omit the API's JSON-mode parameter while still asking for a JSON reply. |
 | `--output-dir PATH` (`-o`) | Write `predictions.json` and `report.html`. Without this option, the JSON goes to standard output. |
@@ -288,6 +288,7 @@ values, lower, upper = regressor.predict_with_interval(penguins.X_test)
 | A feature is missing or non-numeric | Match feature headers across files and remove text columns from the reference features. Describe every feature and the label if you supply descriptions. |
 | A category column is detected as a continuous target | Check the JSON validation summary and use text codes for discrete labels that numeric inference treats as continuous. |
 | Model, authentication, or connection error | Verify the provider's API root, API key, and served model name. Check which file and environment variables supplied them. |
+| A service on your own computer is unreachable through a system proxy | Run that command with `NO_PROXY=127.0.0.1,localhost` in its environment. Use this setting for a local API only. |
 | Truncation, invalid JSON, or HTTP 429 | Check the call records. For molecular runs, review `--max-tokens`, try `--plain-json` for a rejected API JSON-mode parameter, or reduce `--workers` for rate limits. For numeric runs reduce `--max-workers` when the service throttles. |
 | Replay mismatch or existing output | Use the original file contents, matching RDKit version, and a compatible release. For schema 1 recordings use v0.4.1. For another molecular output choose a fresh report directory and recording filename. |
 | Inconclusive result | Read the reason and compare the usable votes with the planned calls. Check whether both classes have comparable references and which measurement would address the uncertainty. |
