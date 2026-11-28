@@ -112,6 +112,35 @@ the same evidence and can give correlated responses. A score of 0.8
 gives no estimated 80% chance of the class being correct, and the engine
 assigns no numeric potency to Q1.
 
+### Adaptive retrieval and independent review
+
+Choose `--molecular-profile adaptive` to adapt the reference ranking to
+your assay. Each available training structure counts once. References
+identical to the candidate's canonical structure are excluded before
+weights are calculated. Each Morgan fingerprint bit gets weight
+`1 + |frequency_active - frequency_inactive|`, using one pseudo-count
+for presence and one for absence in each class. The same weight applies
+whether the bit appears more often in the active or inactive class.
+Weighted Tanimoto divides the total weight of shared bits by the total
+weight of bits present in either fingerprint.
+
+The profile still retrieves a panel from each measured class. It includes
+both ordinary Tanimoto and the retrieval score for each main reference.
+The model compares the measured labels, structures and properties, and
+cites the rows it uses. The report and prediction JSON preserve those
+rows and the individual judgments.
+
+The agent adds the retrieval scores within each class as a diagnostic.
+If both the main-panel decision and this check favor a class and they
+disagree, the agent requests an independent model review of the same
+reference evidence. The review sees the individual comparisons and
+their measurements. The first decision, its vote counts and the summed
+retrieval direction are withheld. An accepted review supplies the
+classification or abstention. If it fails to produce a usable reply, the
+report keeps the usable main-panel decision and records the failed
+review. Similarity supplies structure comparisons and triggers the
+review. Only validated model judgments cast class votes.
+
 ### Worked example from the CDK2 assay
 
 The v0.5.1 case uses ChEMBL assay **CHEMBL897015**, a biochemical assay of
@@ -350,8 +379,9 @@ or request errors. CLI recordings also store file fingerprints and column
 mappings. Replay with `--replay` and the original input files. It rebuilds
 and checks the requests and recomputes the decisions offline.
 
-Match the recorded RDKit version. v0.6.0 selects the original panel instructions when replaying v0.5.0 or v0.5.1
-schema 2 recordings and renders them with the updated report. File,
+Match the recorded RDKit version. v0.7.0 uses the recorded profile for
+compatible v0.6.0 recordings, and selects the original panel instructions
+for v0.5.0 and v0.5.1 schema 2 recordings. File,
 settings and request checks still apply. Keep the historical inputs
 byte-for-byte, including their original headers. Editing the CSVs to
 add provenance columns changes their file fingerprints. For older schema 1

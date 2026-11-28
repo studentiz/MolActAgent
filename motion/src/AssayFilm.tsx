@@ -241,19 +241,20 @@ const FocusCard: React.FC<{
 
 const ComparisonScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const review = evidence.reviewedJudgments.Q2;
   return (
     <AbsoluteFill style={{ background: palette.paper, ...fade(frame, 156) }}>
       <PlateHeader section="Q2 decision trace" />
       <div style={{ position: "absolute", inset: "116px 72px 72px" }}>
         <div style={{ ...rise(frame, 6) }}>
           <SceneTitle
-            title="How MolActAgent chose Q2."
-            deck="ML sample comparison → computed structural change → MolActAgent language-model judgment → chemist decision."
+            title="A closer look at Q2."
+            deck="Measured neighbors reveal a structural contrast. MolActAgent reviews the call when its two signals disagree."
           />
         </div>
         <div style={{ marginTop: 28, display: "grid", gridTemplateColumns: "1fr 1fr 1.12fr", gap: 16 }}>
           <div style={{ minHeight: 410, padding: "22px 22px 18px", border: "1px solid " + palette.ruleDark, background: palette.white, ...rise(frame, 22, 22) }}>
-            <Eyebrow color={palette.green}>ML sample comparison</Eyebrow>
+            <Eyebrow color={palette.green}>Measured analogs</Eyebrow>
             <div style={{ marginTop: 12, fontFamily: sans, fontSize: 24, fontWeight: 680, lineHeight: 1.2, color: palette.ink }}>
               Three measured analogs frame the para substitution.
             </div>
@@ -291,21 +292,25 @@ const ComparisonScene: React.FC = () => {
           </div>
 
           <div style={{ minHeight: 410, padding: "22px 24px 20px", border: "2px solid " + palette.greenLine, background: palette.greenPale, ...rise(frame, 46, 22) }}>
-            <Eyebrow color={palette.green}>MolActAgent / language-model judgment</Eyebrow>
-            <div style={{ marginTop: 18, fontFamily: sans, fontSize: 31, fontWeight: 650, lineHeight: 1.25, letterSpacing: "-0.03em", color: palette.ink }}>
-              “On the shared scaffold, a single para halogen on the terminal phenoxy ring distinguishes the active analogs from the inactive para-hydroxy and para-alkyl analogs.”
+            <Eyebrow color={palette.green}>Independent AI review</Eyebrow>
+            <div style={{ marginTop: 13, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontFamily: sans, fontSize: 17, color: palette.ink }}>
+              <div>First judgment<br /><ClassTag label={review.initialLabel} compact /></div>
+              <div>Similarity check<br /><ClassTag label={review.diagnosticLabel} compact /></div>
+            </div>
+            <div style={{ marginTop: 17, fontFamily: sans, fontSize: 25, fontWeight: 650, lineHeight: 1.24, letterSpacing: "-0.025em", color: palette.ink }}>
+              “{review.classContrast}”
             </div>
             <div style={{ marginTop: 24, paddingTop: 18, borderTop: "1px solid " + palette.greenLine, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontFamily: sans, fontSize: 13, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: palette.softInk }}>Actual recorded judgment</div>
-                <div style={{ marginTop: 8 }}><ClassTag label="active" /></div>
+                <div style={{ fontFamily: sans, fontSize: 13, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: palette.softInk }}>Final call after review</div>
+                <div style={{ marginTop: 8 }}><ClassTag label={review.finalLabel} /></div>
               </div>
-              <div style={{ fontFamily: sans, fontSize: 15, color: palette.softInk, textAlign: "right" }}>MolActAgent prediction<br />Q2 / active</div>
+              <div style={{ fontFamily: sans, fontSize: 15, color: palette.softInk, textAlign: "right" }}>MolActAgent prediction<br />Q2 / {review.finalLabel}</div>
             </div>
           </div>
         </div>
         <div style={{ marginTop: 18, padding: "18px 24px", borderTop: "1px solid " + palette.ink, borderBottom: "1px solid " + palette.ruleDark, display: "flex", alignItems: "center", justifyContent: "space-between", ...rise(frame, 68) }}>
-          <div style={{ fontFamily: sans, fontSize: 24, fontWeight: 690, color: palette.ink }}>Chemist decision: Q2 moves forward to the assay decision.</div>
+          <div style={{ fontFamily: sans, fontSize: 24, fontWeight: 690, color: palette.ink }}>The chemist puts Q2 on the next assay list.</div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: sans, fontSize: 16, fontWeight: 700, color: palette.green }}>
             <span style={{ width: 34, height: 34, display: "grid", placeItems: "center", border: "1px solid " + palette.green, borderRadius: 99 }}>✓</span>
             Q2 SELECTED

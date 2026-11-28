@@ -60,15 +60,19 @@ class ReplayClient:
             raise ReplayError("The recording's CLI manifest is invalid.")
         self.inputs = payload["inputs"]
         versions = runtime_versions()
+        recorded_version = payload["versions"].get("molactagent")
+        self.legacy_panel = recorded_version in {"0.5.0", "0.5.1"}
+        compatible_panel = (
+            recorded_version == "0.6.0" and self.settings.get("profile") in {"panel", "focused"}
+        )
         for field in ("molactagent", "rdkit"):
-            if field == "molactagent" and payload["versions"].get(field) in {"0.5.0", "0.5.1"}:
+            if field == "molactagent" and (self.legacy_panel or compatible_panel):
                 continue
             if payload["versions"].get(field) != versions[field]:
                 raise ReplayError(
                     f"Recording version differs for {field}: expected {payload['versions'].get(field)!r}, "
                     f"running {versions[field]!r}. Use the release and dependencies that made this recording."
                 )
-        self.legacy_panel = payload["versions"]["molactagent"] in {"0.5.0", "0.5.1"}
         self._calls = payload["calls"]
         self._local = threading.local()
         self._lock = threading.Lock()

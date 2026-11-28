@@ -22,6 +22,7 @@ predictions.
 - Q2 comparison: R2 `para-Cl`, 180 nM active; R5 `para-OH`, >3000 nM inactive;
   Q2 `para-F`, untested and predicted active.
 - Q2's exact fluorine-only analogue is an extrapolation because R7 also carries a meta-methyl.
+- The first language-model judgment for Q2 favored active, while the similarity check favored inactive. The film shows the independent review's recorded structural contrast and final active call.
 - Q4 retains `para-Cl` and changes the neighboring `meta-Me` to `meta-Cl`, using measured
   R4 (`para-Cl` + `meta-Me`, 156 nM active) as its matched comparator.
 - The film does not display the held-out outcomes. The final frame is an explicitly

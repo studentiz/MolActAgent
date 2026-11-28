@@ -73,6 +73,31 @@ def tanimoto(left, right):
     return float(DataStructs.TanimotoSimilarity(left, right))
 
 
+def activity_weighted_similarities(records, query_index, reference_indices):
+    """Rank analogs using Morgan bits weighted by reference class frequencies."""
+    query = records[query_index].morgan
+    query_bits = set(query.GetOnBits())
+    counts = {label: np.zeros(query.GetNumBits(), dtype=float) for label in CLASSES}
+    class_sizes = dict.fromkeys(CLASSES, 0)
+    reference_bits = {}
+    for index in reference_indices:
+        reference = records[index]
+        bits = set(reference.morgan.GetOnBits())
+        reference_bits[index] = bits
+        counts[reference.label][list(bits)] += 1.0
+        class_sizes[reference.label] += 1
+    frequencies = {
+        label: (counts[label] + 1.0) / (class_sizes[label] + 2.0) for label in CLASSES
+    }
+    weights = 1.0 + np.abs(frequencies["active"] - frequencies["inactive"])
+    scores = {}
+    for index, bits in reference_bits.items():
+        union = sorted(query_bits | bits)
+        shared = sorted(query_bits & bits)
+        scores[index] = float(weights[shared].sum() / weights[union].sum()) if union else 0.0
+    return scores
+
+
 def format_value(value, digits=3):
     if value is None:
         return "NA"

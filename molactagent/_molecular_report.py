@@ -19,6 +19,7 @@ from .pp.descriptors import compute
 
 _VIEW_NAMES = {
     "panel": "Reference panel",
+    "review": "Independent review",
     "halogen_deletion": "Halogen comparison",
     "stereo_gate_pair": "Stereochemistry and terminal-group comparison",
     "stereo_pair": "Paired stereochemistry comparisons",
@@ -284,6 +285,15 @@ def _decision_summary(result, selected):
     ]
     tally = "".join(f"<li><strong>{counts[key]}</strong> {label}</li>" for key, label in summary)
     tally = f'<ul class="evidence-counts" aria-label="Main panel judgments">{tally}</ul>'
+    review = decision.get("review")
+    if review:
+        initial = review["initial_label"]
+        opening = f"The reference panel favored {initial}. A similarity check prompted an independent review. "
+        if review["status"] == "failed":
+            return opening + "The review request did not yield a usable reply. The panel call stands.", tally
+        if review["status"] == "abstained":
+            return opening + "The review found insufficient evidence for either class.", tally
+        return opening + f"The review supported {result.label}. Its cited comparisons supply the final call.", tally
     if result.label not in CLASSES:
         if method == "insufficient_votes":
             text = (f"The main panel supplied {decision['decisive']} usable class judgments out of {planned}. "
@@ -311,6 +321,13 @@ def _run_reading(result):
     counts = result.decision.get("counts", {})
     if not counts:
         return result.reason or "No model judgment was recorded."
+    review = result.decision.get("review", {})
+    if review.get("status") == "abstained":
+        return result.reason or "The independent review found insufficient evidence for either class."
+    if review.get("status") == "failed":
+        return f"The panel favored {result.label}. The independent review request did not yield a usable reply."
+    if review.get("status") == "decided":
+        return f"The independent review found that the measured comparisons favor {result.label}."
     if result.label in CLASSES:
         return f"The comparisons favor the {result.label} class in this assay."
     if result.decision.get("method") == "tie":
@@ -350,6 +367,13 @@ def _batch_row(anchor, result, name):
     counts = result.decision.get("counts", {})
     state = (f'{counts.get("active", 0) + counts.get("inactive", 0)} class votes · '
              f'{counts.get("uncertain", 0)} abstained · {counts.get("failed", 0)} failed')
+    review = result.decision.get("review")
+    if review:
+        state += " · " + {
+            "decided": "independently reviewed",
+            "abstained": "review inconclusive",
+            "failed": "review response unusable",
+        }[review["status"]]
     if not counts:
         state = _text(result.reason)
     label = "Predicted " + result.label if result.label in CLASSES else "Inconclusive"
@@ -612,6 +636,8 @@ a:hover { color: #123344; }
 .batch-index { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0; margin: .55rem 0 .85rem; list-style: none; }
 .batch-index li { border-left: .2rem solid currentColor; padding: .25rem .6rem; }
 .batch-index a { white-space: nowrap; }
+.assay-plan { margin-top: 1rem; padding: .8rem 1rem; background: var(--active-wash);
+  border-inline-start: .2rem solid var(--active-ink); }
 .batch table { min-width: 48rem; }
 .batch .status { display: inline-block; white-space: nowrap; }
 .batch th, .batch td { vertical-align: top; padding: .75rem .6rem; }
@@ -754,9 +780,16 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
                 heading = "Predicted " + label if label in CLASSES else label
                 entries = ", ".join(links) if len(contents) <= 12 else str(len(links))
                 groups.append(f'<li><strong>{_text(heading)}</strong> · {entries}</li>')
-        navigation = f"""<section class="batch"><h2>Compare the candidates</h2>
+        active = class_links["active"]
+        next_assay = ""
+        if active:
+            candidates = ", ".join(active) if len(active) <= 12 else f"{len(active)} candidates below"
+            next_assay = (f'<p class="assay-plan"><strong>Prioritize for measurement</strong> · {candidates}. '
+                          'Use the cited structures and measured references to decide what fits your assay budget.</p>')
+        navigation = f"""<section class="batch"><h2>Plan the next assay</h2>
 <ul class="batch-index" aria-label="Batch predictions">{"".join(groups)}</ul>
-<p>Read the predicted class alongside the measured compounds behind it. Select a candidate to inspect its structures and measurements.</p>
+{next_assay}
+<p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
 <table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and main-panel judgments</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>

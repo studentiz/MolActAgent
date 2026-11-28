@@ -11,7 +11,7 @@ from typing import Literal
 import pandas as pd
 
 try:
-    from ._molecules import CLASSES, make_record, tanimoto
+    from ._molecules import CLASSES, activity_weighted_similarities, make_record, tanimoto
     from ._molecular_evidence import FinalChoice, ReferenceJudge
 except ModuleNotFoundError as exc:
     if exc.name == "rdkit":
@@ -67,7 +67,7 @@ def _panel_decision(choices: list[FinalChoice]):
     return label, weights[label] / opposing[label], {**decision, "method": "majority"}
 
 
-def _reference_rows(records, query_index, indices, reference_ids):
+def _reference_rows(records, query_index, indices, reference_ids, similarities=None):
     query = records[query_index]
     return [
         {
@@ -76,6 +76,7 @@ def _reference_rows(records, query_index, indices, reference_ids):
             "smiles": records[index].canonical,
             "label": records[index].label,
             "similarity": tanimoto(query.morgan, records[index].morgan),
+            **({"retrieval_score": similarities[index]} if similarities is not None else {}),
             "pchembl": records[index].pchembl,
         }
         for index in indices
@@ -86,7 +87,8 @@ class MolecularClassifier:
     """Predict active or inactive by contrasting groups of measured references.
 
     The default requests five judgments on the same reference panel.
-    The focused profile also enables local halogen and stereo views.
+    The focused profile enables local halogen and stereo views. The adaptive
+    profile ranks analogs with measured labels and reviews conflicting evidence.
     """
 
     def __init__(
@@ -96,7 +98,7 @@ class MolecularClassifier:
         endpoint: str = "Binary activity classification.",
         series: str = "",
         task_name: str = "Molecular activity",
-        profile: Literal["panel", "focused"] = "panel",
+        profile: Literal["panel", "focused", "adaptive"] = "panel",
         neighbors: int = 8,
         repeats: int = 5,
         temperature: float = 0.0,
@@ -106,8 +108,8 @@ class MolecularClassifier:
         labels_from_pchembl: bool = False,
         workers: int = 4,
     ):
-        if profile not in ("panel", "focused"):
-            raise ValueError("Profile must be panel or focused.")
+        if profile not in ("panel", "focused", "adaptive"):
+            raise ValueError("Profile must be panel, focused, or adaptive.")
         for name, value in (
             ("neighbors", neighbors), ("repeats", repeats), ("max_tokens", max_tokens),
             ("workers", workers)
@@ -332,9 +334,21 @@ class MolecularClassifier:
 
         unique_references = len({records[index].canonical for index in indices})
         size = 4 if self.neighbors == 8 and unique_references <= 6 else self.neighbors
-        active, inactive = judge.select_panel(records, query_index, indices, n_per_class=size)
+        similarities = None
+        if self.profile == "adaptive":
+            similarities = activity_weighted_similarities(records, query_index, indices)
+        active, inactive = judge.select_panel(
+            records, query_index, indices, n_per_class=size, similarities=similarities,
+        )
+        retrieval_support = None
+        if similarities is not None:
+            retrieval_support = {
+                "active": sum(similarities[index] for index in active),
+                "inactive": sum(similarities[index] for index in inactive),
+            }
         messages, reference_positions = judge.build_panel_prompt(
             self.task_name, records, query_index, indices, active, inactive,
+            similarities=similarities, retrieval_support=retrieval_support,
         )
         futures = [
             pool.submit(
@@ -350,6 +364,43 @@ class MolecularClassifier:
             self._judgment("panel", repeat, vote) for repeat, vote in enumerate(panel_choices)
         ]
         decision["focused"] = []
+        reason = None
+        if retrieval_support is not None:
+            vote = None
+            if not math.isclose(
+                retrieval_support["active"], retrieval_support["inactive"], abs_tol=1e-9,
+            ):
+                vote = max(CLASSES, key=retrieval_support.get)
+            decision["retrieval"] = {
+                "method": "activity_weighted_morgan",
+                "support": retrieval_support,
+                "diagnostic_label": vote,
+            }
+            if label in CLASSES and vote is not None and vote != label:
+                review_messages, review_positions = judge.build_review_prompt(
+                    self.task_name, records, query_index, indices, active, inactive, similarities,
+                )
+                review = judge.judge_panel(
+                    review_messages, tag=f"{tag}:review", reference_positions=review_positions,
+                )
+                review_references = _reference_rows(
+                    records, query_index, review_positions, reference_ids, similarities,
+                )
+                judgments.append(self._judgment(
+                    "review", 0, review, references=review_references,
+                ))
+                review_summary = {"initial_label": label, "status": "failed"}
+                decision["review"] = review_summary
+                if review.parsed_ok:
+                    selected = "review"
+                    if review.label in CLASSES:
+                        label, confidence = review.label, review.confidence
+                        review_summary["status"] = "decided"
+                    else:
+                        label, confidence = "Inconclusive", 0.0
+                        review_summary["status"] = "abstained"
+                        reason = "The independent review found insufficient evidence for either class."
+
         if self.profile == "focused" and decision["decisive"] >= decision["required"]:
             focused = self._focused_views(records, query_index, indices, reference_ids, tag, judge, pool)
             for view, choice, evidence in focused:
@@ -365,14 +416,17 @@ class MolecularClassifier:
                     applied["applied"] = True
                 decision["focused"].append(applied)
 
-        panel = _reference_rows(records, query_index, (*active, *inactive), reference_ids)
-        references = _reference_rows(records, query_index, reference_positions, reference_ids)
+        panel = _reference_rows(
+            records, query_index, (*active, *inactive), reference_ids, similarities,
+        )
+        references = _reference_rows(
+            records, query_index, reference_positions, reference_ids, similarities,
+        )
         calls = [
             value["metadata"] for key, value in sorted(judge.llm.calls.items())
             if key.startswith(f"{tag}:")
         ]
-        reason = None
-        if label not in CLASSES:
+        if label not in CLASSES and reason is None:
             if decision["method"] == "tie":
                 reason = "The decisive judgments had equal class counts and model score totals."
             else:

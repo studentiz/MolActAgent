@@ -163,15 +163,25 @@ class ReferenceJudge:
         query_idx: int,
         train_idx: list[int],
         n_per_class: int = 4,
+        *,
+        similarities: dict[int, float] | None = None,
     ) -> tuple[list[int], list[int]]:
         query = records[query_idx]
+
+        def rank(index):
+            score = (
+                similarities[index] if similarities is not None
+                else tanimoto(query.morgan, records[index].morgan)
+            )
+            return -score, index
+
         active = sorted(
             (i for i in train_idx if records[i].label == "active"),
-            key=lambda i: (-tanimoto(query.morgan, records[i].morgan), i),
+            key=rank,
         )
         inactive = sorted(
             (i for i in train_idx if records[i].label == "inactive"),
-            key=lambda i: (-tanimoto(query.morgan, records[i].morgan), i),
+            key=rank,
         )
         return (active[:n_per_class], inactive[:n_per_class])
 
@@ -967,6 +977,9 @@ OUTPUT (JSON only)
         train_idx: list[int],
         active_panel: list[int],
         inactive_panel: list[int],
+        *,
+        similarities: dict[int, float] | None = None,
+        retrieval_support: dict[str, float] | None = None,
     ) -> tuple[list[dict], tuple[int, ...]]:
         query = records[query_idx]
         context = self.context
@@ -1051,7 +1064,11 @@ OUTPUT (JSON only)
                 else ""
             )
             linker_text = ""
-            return f"- ref={ref.row}; {ref.label}: pChEMBL={_fmt(ref.pchembl)}; {auxiliary_text}similarity={_fmt(tanimoto(query.morgan, ref.morgan))}; constitution_match={ref.constitution == query.constitution}; isomeric_match={Chem.MolToSmiles(ref.mol, isomericSmiles=True) == Chem.MolToSmiles(query.mol, isomericSmiles=True)}; heavy_atom_delta={_fmt(abs(ref.descriptors['HeavyAtomCount'] - query.descriptors['HeavyAtomCount']))}; SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}; elements[{self._element_signature(ref)}]; rings[{self._ring_signature(ref)}]; {functional_text}{sidechain_text}{linker_text}{bond_text}stereo[{self._stereo_signature(ref)}]; {topology_text}{props}"
+            retrieval_text = (
+                f"retrieval_score={_fmt(similarities[ref.row])}; "
+                if similarities is not None else ""
+            )
+            return f"- ref={ref.row}; {ref.label}: pChEMBL={_fmt(ref.pchembl)}; {auxiliary_text}similarity={_fmt(tanimoto(query.morgan, ref.morgan))}; {retrieval_text}constitution_match={ref.constitution == query.constitution}; isomeric_match={Chem.MolToSmiles(ref.mol, isomericSmiles=True) == Chem.MolToSmiles(query.mol, isomericSmiles=True)}; heavy_atom_delta={_fmt(abs(ref.descriptors['HeavyAtomCount'] - query.descriptors['HeavyAtomCount']))}; SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}; elements[{self._element_signature(ref)}]; rings[{self._ring_signature(ref)}]; {functional_text}{sidechain_text}{linker_text}{bond_text}stereo[{self._stereo_signature(ref)}]; {topology_text}{props}"
 
         exact_block = ""
         local_block = ""
@@ -1189,6 +1206,18 @@ local evidence unless the structural change it isolates is explicit.
 {self._same_scaffold_neighbors(query, records, train_idx)}
 """
         retrieval_consistency_block = ""
+        if retrieval_support is not None:
+            total = sum(retrieval_support.values())
+            active_share = retrieval_support["active"] / total if total else 0.5
+            retrieval_consistency_block = f"""
+RETRIEVAL CONSISTENCY CHECK
+The panel was ranked with Morgan Tanimoto weighted by bit prevalence
+differences between the two supplied reference classes. Each row shows
+ordinary Tanimoto and its retrieval score. These measure structural overlap.
+Sum-of-similarity shares: active={_fmt(active_share)}, inactive={_fmt(1 - active_share)}.
+Use these shares for context. Make the class judgment from the structural
+and measured evidence, and state which local comparison supports it.
+"""
         constitutional_isomer_block = f"""
 SAME-FORMULA CONSTITUTIONAL ISOMERS (training references only)
 These measured references have the same molecular formula as the test but a
@@ -1347,6 +1376,21 @@ OUTPUT (JSON only)
             {"role": "user", "content": user},
         ]
 
+        return messages, used_rows
+
+    def build_review_prompt(self, dataset, records, query_idx, train_idx,
+                            active_panel, inactive_panel, similarities):
+        messages, used_rows = self.build_panel_prompt(
+            dataset, records, query_idx, train_idx, active_panel, inactive_panel,
+            similarities=similarities,
+        )
+        messages[-1]["content"] += """
+INDEPENDENT REVIEW
+Classify the query anew from the measured analog evidence above. Identify
+the most relevant structural change and its supporting and opposing
+references. If those comparisons cannot support either class, choose
+Uncertain and explain which evidence is missing. Use the same JSON fields.
+"""
         return messages, used_rows
 
     def judge_panel(self, messages, *, tag, reference_positions):

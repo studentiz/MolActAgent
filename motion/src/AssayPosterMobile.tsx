@@ -143,9 +143,9 @@ export const AssayPosterMobile: React.FC = () => {
       </section>
 
       <section style={{ position: "absolute", top: 1858, left: 40, right: 40, height: 290, boxSizing: "border-box", padding: "16px 18px", border: "3px solid " + palette.greenLine, background: palette.greenPale }}>
-        <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 760, letterSpacing: "0.05em", textTransform: "uppercase", color: palette.green }}>Recorded MolActAgent judgment</div>
+        <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 760, letterSpacing: "0.05em", textTransform: "uppercase", color: palette.green }}>Q2 · independent review</div>
         <div style={{ marginTop: 9, fontFamily: sans, fontSize: 31, fontWeight: 650, lineHeight: 1.28, letterSpacing: "-0.015em", color: palette.ink }}>
-          “On the shared scaffold, a single para halogen on the terminal phenoxy ring distinguishes the active analogs from the inactive para-hydroxy and para-alkyl analogs.”
+          “{evidence.reviewedJudgments.Q2.classContrast}”
         </div>
       </section>
 

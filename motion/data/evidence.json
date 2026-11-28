@@ -6,7 +6,7 @@
     "endpoint": "EC50",
     "cutoffNanoMolar": 1000,
     "rule": "Active <= 1 uM; inactive > 1 uM",
-    "predictionRecordSha256": "d9b1bdc93353b815e02a1ea1f83fab8ae8ad5299c7eea21568b0f2b5a132f7be",
+    "predictionRecordSha256": "7c6372b114d544286b412479e94a9818da9b2aa2dc0bfa670983914d9dc995fb",
     "referenceFileSha256": "78f88c6938397dfae3871f2267d5c805b0e67d95ea464f189d15b1c2f8ebd61d",
     "queryFileSha256": "3e1e7e5b2372e21d62952aee6d1509de9f610bad459437ea50f0b434fc9c5e4c",
     "outcomeFileSha256": "0106986e65431aee3d7e566debf91823c8a71c2ce066acff6c6f2471ebaee632"
@@ -150,5 +150,19 @@
       "label": "active",
       "sourceUrl": "https://www.ebi.ac.uk/chembl/explore/activity/136815"
     }
-  ]
+  ],
+  "reviewedJudgments": {
+    "Q2": {
+      "initialLabel": "active",
+      "diagnosticLabel": "inactive",
+      "finalLabel": "active",
+      "classContrast": "Within the shared Murcko scaffold, all active analogs carry a terminal aryl halogen (F or Cl) on the distal phenyl, while all inactive analogs carry a non-halogen substituent (OH, isopropyl, cyclopentyl)."
+    },
+    "Q4": {
+      "initialLabel": "active",
+      "diagnosticLabel": "inactive",
+      "finalLabel": "active",
+      "classContrast": "Within the shared scaffold, activity tracks a halogen (Cl/F) on the terminal distal aryl ring, while non-halogenated termini (phenol OH, isopropyl, cyclopentyl) are inactive."
+    }
+  }
 }

@@ -60,15 +60,17 @@ contain Q2 and Q4.
 
 ## Run diagnostics
 
-- The archived run used MolActAgent 0.6.0, response-recording schema 2,
-  Python 3.12.12, RDKit 2025.09.6, and pandas 2.3.3.
+- The archived run used MolActAgent 0.7.0 with the adaptive profile,
+  response-recording schema 2, Python 3.12.14, RDKit 2025.09.6, and pandas 2.3.3.
 - The requested model route was `group/deepseek-free`. Its individual backend
   was undisclosed. The run used temperature 0, response-format mode, an
   output limit of 16,384 tokens, four workers, eight neighbors, and five panel
   judgments per query with three required for a class decision.
-- All 20 calls were accepted with no errors, truncation, or transport retries.
-  Each query has one request digest across its five calls, and all five
-  judgments agree on the predicted class.
+- Five usable initial judgments agreed for each query. The similarity
+  check favored inactive for Q2 and Q4. Their independent reviews supported
+  the initial active calls and supplied the final evidence.
+- Across 25 requests, 22 judgments were accepted. Three replies required
+  format correction. There were no final errors, truncations or HTTP retries.
 - Offline replay reproduced the archived `predictions` array exactly. The
   only run-metadata difference was `mode` changing from `live` to `replay`.
 
@@ -80,8 +82,8 @@ The archived primary recordings were verified and copied byte for byte.
 | `query.csv` | `3e1e7e5b2372e21d62952aee6d1509de9f610bad459437ea50f0b434fc9c5e4c` |
 | `endpoint.txt` | `8bf05f6a6c79478a193d03fd516d495f1f827d564d0307192114cd72ea94544f` |
 | `outcomes.csv` | `0106986e65431aee3d7e566debf91823c8a71c2ce066acff6c6f2471ebaee632` |
-| `predictions.json` | `d9b1bdc93353b815e02a1ea1f83fab8ae8ad5299c7eea21568b0f2b5a132f7be` |
-| `responses.json` | `15036bedf9fd7ef26fa89d0e554e11bcc7a1d23cdc8a1db301498e4537d9d80a` |
+| `predictions.json` | `7c6372b114d544286b412479e94a9818da9b2aa2dc0bfa670983914d9dc995fb` |
+| `responses.json` | `bfe075c57d26ede477663fd13ccea38cb11bfd44720c38f9840111c03cd81101` |
 
 ## Run a new prediction
 
@@ -91,16 +93,16 @@ Configure your Chat Completions service from the release checkout. The archived 
 molactagent molecular \
   --reference examples/cell-assay/reference.csv --test examples/cell-assay/query.csv \
   --id-column id --endpoint @examples/cell-assay/endpoint.txt \
-  --molecular-profile panel --neighbors 8 --repeats 5 --workers 4 \
+  --molecular-profile adaptive --neighbors 8 --repeats 5 --workers 4 \
   --temperature 0 --max-tokens 16384 --timeout 120 --max-retries 2 \
   --llm-config llm_config.jsonc --record my-cell-responses.json --output-dir my-cell-run
 ```
 
-Open `my-cell-run/report.html` to review the four decisions. An additional live release check with the same route and settings produced the same four classes. Individual explanations can vary between calls. [Published batch report](https://studentiz.github.io/MolActAgent/cell-assay.html)
+Open `my-cell-run/report.html` to review the four decisions. Fresh model judgments can differ. To obtain the exact published decisions and explanations, replay the saved responses below. [Published batch report](https://studentiz.github.io/MolActAgent/cell-assay.html)
 
 ## Reproduce the saved result
 
-From a fresh clone of v0.6.0 with Python 3.12, install the example environment.
+From a fresh clone of v0.7.0 with Python 3.12, install the example environment.
 
 ```bash
 python3.12 -m venv .venv

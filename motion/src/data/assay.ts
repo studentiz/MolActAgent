@@ -38,6 +38,12 @@ type EvidenceData = {
   references: Compound[];
   queries: Compound[];
   outcomes: Outcome[];
+  reviewedJudgments: Record<"Q2" | "Q4", {
+    initialLabel: ActivityLabel;
+    diagnosticLabel: ActivityLabel;
+    finalLabel: ActivityLabel;
+    classContrast: string;
+  }>;
 };
 
 export const evidence = evidenceJson as EvidenceData;

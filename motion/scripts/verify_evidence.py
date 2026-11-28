@@ -16,11 +16,6 @@ RELEASE_ROOT = ROOT.parent
 FIXTURE = RELEASE_ROOT / "examples" / "cell-assay"
 EVIDENCE = json.loads((ROOT / "data" / "evidence.json").read_text(encoding="utf-8"))
 MANIFEST = json.loads((ROOT / "public" / "molecules" / "manifest.json").read_text(encoding="utf-8"))
-Q2_JUDGMENT = (
-    "On the shared scaffold, a single para halogen on the terminal phenoxy ring "
-    "distinguishes the active analogs from the inactive para-hydroxy and "
-    "para-alkyl analogs."
-)
 
 
 def sha256(path: Path) -> str:
@@ -79,11 +74,26 @@ def main() -> None:
     prediction_path = Path(os.environ.get("SOURCE_PREDICTIONS", FIXTURE / "predictions.json"))
     assert_equal(sha256(prediction_path), EVIDENCE["assay"]["predictionRecordSha256"], "prediction hash")
     record = json.loads(prediction_path.read_text(encoding="utf-8"))
+    assert_equal(record["run"]["profile"], "adaptive", "recorded profile")
     predictions = {item["identifier"]: item for item in record["predictions"]}
     for item in EVIDENCE["queries"]:
         assert_equal(item["label"], predictions[item["id"]]["label"], f"{item['id']} prediction")
+    for identifier, illustrated in EVIDENCE["reviewedJudgments"].items():
+        row = predictions[identifier]
+        assert_equal(row["selected_view"], "review", f"{identifier} decision view")
+        review, = [item for item in row["judgments"] if item["view"] == "review" and item["parsed"]]
+        actual = {
+            "initialLabel": row["decision"]["review"]["initial_label"],
+            "diagnosticLabel": row["decision"]["retrieval"]["diagnostic_label"],
+            "finalLabel": row["label"],
+            "classContrast": review["evidence"]["class_contrast"],
+        }
+        assert_equal(actual, illustrated, f"{identifier} illustrated review")
     q2 = predictions["Q2"]
-    assert_equal(q2["judgments"][0]["evidence"]["class_contrast"], Q2_JUDGMENT, "Q2 recorded judgment")
+    review, = [item for item in q2["judgments"] if item["view"] == "review" and item["parsed"]]
+    ids = {item["position"]: item["reference"] for item in q2["evidence_references"]}
+    assert "R2" in {ids[pos] for pos in review["evidence"]["reference_ids"]}
+    assert "R5" in {ids[pos] for pos in review["evidence"]["counter_reference_ids"]}
     reference_classes = {item["reference"]: item["label"] for item in q2["references"]}
     assert_equal(reference_classes["R2"], "active", "Q2 R2 comparison")
     assert_equal(reference_classes["R5"], "inactive", "Q2 R5 comparison")

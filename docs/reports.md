@@ -76,13 +76,26 @@ model receives the supplied pChEMBL values as numeric potency evidence. The CSV 
 that potency was recorded. A molecular report can contain supplied
 structures, measurements and model text, so review it before sharing.
 
+### Read an independent review
+
+The shortlist in a batch report links to the predicted active candidates
+to consider first if the next assay is looking for actives. Open a
+candidate to check the measured analogs, the structure change and any
+comparison you could add to the next experiment.
+
+For the adaptive profile, **How the final call was reached** reports the
+initial panel decision and explains whether a fresh LLM judgment supplied
+the final call. If a review abstained, read its missing comparison under
+the individual judgments. If its response was unusable, the report
+identifies the retained panel decision and the call log records the error.
+
 ### Replay a report or open an example
 
 Replay a molecular recording with `--replay`, the matching RDKit version
 and the original reference and query files. With `--output-dir`, the CLI
 writes both `report.html` and `predictions.json`. An inconclusive
-prediction exits with status 4 and still writes both outputs. v0.6.0
-also accepts compatible v0.5.0 and v0.5.1 schema 2 recordings. File and request
+prediction exits with status 4 and still writes both outputs. v0.7.0
+also accepts compatible v0.5.0, v0.5.1 and v0.6.0 schema 2 recordings. File and request
 checks still apply, so preserve the original files and headers.
 [Offline replay tutorial](tutorial.md#replay-a-complete-prediction) · [How replay checks a recording](design.md#replay-molecular-decisions)
 

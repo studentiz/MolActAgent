@@ -177,9 +177,9 @@ export const AssayPoster: React.FC = () => {
       </div>
 
       <div style={{ position: "absolute", top: 730, left: 56, right: 56, height: 140, boxSizing: "border-box", padding: "14px 18px", border: "3px solid " + palette.greenLine, background: palette.greenPale }}>
-        <div style={{ fontFamily: sans, fontSize: 22, fontWeight: 760, letterSpacing: "0.07em", textTransform: "uppercase", color: palette.green }}>Recorded MolActAgent / language-model judgment</div>
+        <div style={{ fontFamily: sans, fontSize: 22, fontWeight: 760, letterSpacing: "0.07em", textTransform: "uppercase", color: palette.green }}>Q2 · independent review after conflicting evidence</div>
         <div style={{ marginTop: 7, fontFamily: sans, fontSize: 28, fontWeight: 650, lineHeight: 1.3, letterSpacing: "-0.015em", color: palette.ink }}>
-          “On the shared scaffold, a single para halogen on the terminal phenoxy ring distinguishes the active analogs from the inactive para-hydroxy and para-alkyl analogs.”
+          “{evidence.reviewedJudgments.Q2.classContrast}”
         </div>
       </div>
 

@@ -18,7 +18,7 @@
   <header class="hero wrap">
     <div class="identity">Open-source AI agent for bioactivity assessment</div>
     <h1>Choose the next compounds <span>to test.</span></h1>
-    <p>You have activity measurements for a few compounds and room for only a few more in the next experiment. MolActAgent predicts which candidates will be active and shows the measured compounds behind each call.</p>
+    <p>You have activity measurements for a few compounds and room for only a few more in the next experiment. MolActAgent compares each candidate with measured active and inactive compounds so you can choose what to test first.</p>
   </header>
   <figure class="film wrap" aria-labelledby="film-title">
     <div class="figure-heading"><h2 id="film-title">From the assay to the shortlist</h2><span>COS-1 cell reporter assay</span></div>
@@ -35,17 +35,17 @@
       <a class="action" href="cell-assay.html">Read the batch report</a></div>
     <div class="evidence">
       <h3>Why take Q2 forward?</h3>
-      <p>The candidate carries fluorine at a position where a measured active reference carries chlorine. A measured inactive analog has a hydroxyl group at that same position.</p>
+      <p>Q2 puts fluorine at a site where R2 carries chlorine and R5 carries a hydroxyl group. The similarity check favored the inactive class. An independent AI review examined the measured structural contrast and supported taking Q2 forward.</p>
       <table><caption>Measured references for Q2</caption><thead><tr><th>Reference</th><th>Group</th><th>Measured EC₅₀</th></tr></thead>
       <tbody><tr class="active"><th><a href="cell-assay.html#compound-2-ref-1">R2</a></th><td>–Cl</td><td>180 nM · active</td></tr>
       <tr class="inactive"><th><a href="cell-assay.html#compound-2-ref-4">R5</a></th><td>–OH</td><td>&gt;3,000 nM · inactive</td></tr></tbody></table>
-      <p class="source">The example defines active as EC₅₀ at or below 1,000 nM. The four candidate measurements were compared with the predictions afterward. <a href="https://github.com/studentiz/MolActAgent/tree/v0.6.0/examples/cell-assay">Assay data and sources</a></p>
+      <p class="source">The example defines active as EC₅₀ at or below 1,000 nM. The four candidate measurements were compared with the predictions afterward. <a href="https://github.com/studentiz/MolActAgent/tree/v0.7.0/examples/cell-assay">Assay data and sources</a></p>
     </div>
   </section>
   <section class="start wrap" aria-label="Get started"><div><h2>Bring your assay.</h2><p>Start with your reference measurements, candidate structures and a compatible language-model API.</p></div>
-    <div class="links"><a class="action" href="https://github.com/studentiz/MolActAgent#installation">Get MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.6.0/docs/design.md">Explore the design</a></div></section>
+    <div class="links"><a class="action" href="https://github.com/studentiz/MolActAgent#installation">Get MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.7.0/docs/design.md">Explore the design</a></div></section>
 </main>
-<footer class="foot wrap"><a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.6.0">Release 0.6.0</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.6.0/LICENSE">MIT software license</a></footer>
+<footer class="foot wrap"><a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.7.0">Release 0.7.0</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.7.0/LICENSE">MIT software license</a></footer>
 <script>
   const prefersStill = matchMedia('(prefers-reduced-motion: reduce), (max-width: 42rem)');
   const movie = document.getElementById('film');
