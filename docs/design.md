@@ -214,6 +214,16 @@ selected view, the original panel counts and which focused decisions were
 applied. These rules operate on model judgments. Assigned R/S labels and
 halogen counts alone provide no activity rule.
 
+Since v0.8.2, the inactive analog for a stereochemical comparison is ranked
+by one-to-one matching across the complete Murcko sidechain-fragment sets.
+Small sets use an exact maximum-weight assignment; unusually large sets use a
+deterministic greedy assignment to keep retrieval bounded. The score is
+normalized by the larger set, so unmatched fragments lower the match and a
+single shared group cannot satisfy several substituent comparisons. This
+deterministic score only selects the reference sent to the model; it never
+assigns the activity label. Recordings made by earlier supported versions
+keep their original matching policy during replay.
+
 ### The hydroxyl teaching case
 
 The secondary example uses a synthetic rule. A compound is active if its

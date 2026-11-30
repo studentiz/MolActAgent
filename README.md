@@ -4,18 +4,17 @@
 
 **An open-source AI agent for deciding which compounds to test next.** You have activity measurements for a few compounds and more candidates than you can assay. MolActAgent finds structurally similar compounds on both sides of your assay’s activity cutoff. A language model weighs their structural and physicochemical differences. For each candidate, you can see the prediction, inspect the experimental references, and judge which comparisons support taking it forward.
 
-[![Release 0.8.1](https://img.shields.io/badge/release-0.8.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.8.1)
+[![Release 0.8.2](https://img.shields.io/badge/release-0.8.2-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.8.2)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
 [Project and film](https://studentiz.github.io/MolActAgent/) · [Open a complete assay report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md)
 
-## What's new in v0.8.1
+## What's new in v0.8.2
 
-- Select the `pairwise` profile to have the language model compare each candidate against active/inactive reference pairs from the same assay. Each judgment is recorded with its reference structures and citations.
-- Set the number of comparisons with `--pair-count`. A candidate is marked `Inconclusive` when fewer than a majority of the selected pair judgments return a usable class decision.
-- The existing `panel` default, `focused` comparisons and `adaptive` review remain available. Pairwise mode uses the same report, prediction and replay formats.
-- v0.8.1 can replay compatible v0.7.0 panel, focused and adaptive recordings when the original inputs and RDKit version are available.
+- Focused stereochemical comparisons now rank inactive analogs by matching the full set of terminal substituent fragments one-to-one. A shared fragment cannot be reused to make two compounds look like a stronger match than their complete substituent patterns support.
+- This change affects reference selection only. The LLM still evaluates the assay-matched structures and measurements and supplies the final activity judgment.
+- Existing `panel`, `focused`, `adaptive` and `pairwise` profiles remain available. Supported v0.8.1 recordings replay with their original reference-selection policy; v0.6.0 and v0.7.0 compatibility remains subject to the recorded inputs and matching RDKit version.
 
 The cell-assay walkthrough explicitly selects `adaptive`; the pairwise examples explicitly select `pairwise`. The CLI and Python defaults remain `panel`.
 
@@ -33,7 +32,7 @@ The figure follows a retrospective cell reporter assay. The agent saw seven meas
 Use Git and Python 3.12 for the tagged example environment. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.8.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.8.2 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate

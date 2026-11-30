@@ -6,6 +6,7 @@ import re
 from collections import Counter, deque
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from functools import lru_cache
 from math import isclose
 from typing import Any
 
@@ -17,6 +18,58 @@ from rdkit.Chem.Scaffolds import MurckoScaffold
 from ._molecular_recording import ModelRequestError
 from ._molecules import CLASSES, MoleculeRecord, format_value as _fmt
 from ._molecules import parse_model_json, specified_stereoisomers, tanimoto
+
+TERMINAL_SIMILARITY_LEGACY = "single_fragment_max_v0"
+TERMINAL_SIMILARITY_FULL_SET = "one_to_one_fragment_set_v1"
+
+
+def _one_to_one_fragment_similarity(similarities: list[list[float]]) -> float:
+    """Return normalized one-to-one matching (exact for up to 16 fragments)."""
+    if not similarities or not similarities[0]:
+        return 0.0
+    query_count = len(similarities)
+    reference_count = len(similarities[0])
+    if any(len(row) != reference_count for row in similarities):
+        raise ValueError("Fragment similarity matrix must be rectangular.")
+
+    weights = similarities
+    if query_count > reference_count:
+        weights = [list(column) for column in zip(*similarities)]
+    n_rows = len(weights)
+    n_columns = len(weights[0])
+
+    if n_columns <= 16:
+        @lru_cache(maxsize=None)
+        def best_assignment(row: int, used: int) -> float:
+            if row == n_rows:
+                return 0.0
+            best = best_assignment(row + 1, used)
+            for column, similarity in enumerate(weights[row]):
+                bit = 1 << column
+                if not used & bit:
+                    best = max(best, similarity + best_assignment(row + 1, used | bit))
+            return best
+
+        matched_sum = best_assignment(0, 0)
+    else:
+        edges = sorted(
+            [
+                (similarity, row, column)
+                for row, values in enumerate(weights)
+                for column, similarity in enumerate(values)
+            ],
+            reverse=True,
+        )
+        used_rows: set[int] = set()
+        used_columns: set[int] = set()
+        matched_sum = 0.0
+        for similarity, row, column in edges:
+            if row in used_rows or column in used_columns:
+                continue
+            used_rows.add(row)
+            used_columns.add(column)
+            matched_sum += similarity
+    return matched_sum / max(query_count, reference_count)
 
 _OPTIONAL_EVIDENCE_TEXT = (
     "class_contrast", "test_position", "halogen_change_interpretation",
@@ -307,27 +360,49 @@ class ReferenceJudge:
         return "other"
 
     @classmethod
-    def _terminal_similarity(cls, query: MoleculeRecord, ref: MoleculeRecord) -> float:
-        """Compare Murcko sidechain fragments by substructure, not text."""
-        query_fragments = cls._sidechain_signature(query).split(" | ")
-        ref_fragments = cls._sidechain_signature(ref).split(" | ")
-        best = 0.0
-        for query_text in query_fragments:
-            query_mol = Chem.MolFromSmiles(query_text)
-            if query_mol is None:
-                continue
-            query_fp = AllChem.GetMorganFingerprintAsBitVect(query_mol, 2, nBits=1024)
-            for ref_text in ref_fragments:
-                ref_mol = Chem.MolFromSmiles(ref_text)
-                if ref_mol is None:
-                    continue
-                ref_fp = AllChem.GetMorganFingerprintAsBitVect(ref_mol, 2, nBits=1024)
-                best = max(best, tanimoto(query_fp, ref_fp))
-        if best == 0.0:
-            return SequenceMatcher(
-                None, cls._sidechain_signature(query), cls._sidechain_signature(ref)
-            ).ratio()
-        return best
+    def _terminal_similarity(
+        cls,
+        query: MoleculeRecord,
+        ref: MoleculeRecord,
+        policy: str = TERMINAL_SIMILARITY_FULL_SET,
+    ) -> float:
+        """Compare terminal substituents, preserving the policy used by a recording."""
+        query_signature = cls._sidechain_signature(query)
+        ref_signature = cls._sidechain_signature(ref)
+        if policy not in {TERMINAL_SIMILARITY_LEGACY, TERMINAL_SIMILARITY_FULL_SET}:
+            raise ValueError(f"Unknown terminal similarity policy: {policy!r}.")
+
+        def fingerprints(signature: str) -> list[Any]:
+            if signature in {"none", "unavailable"}:
+                return []
+            result = []
+            for fragment in signature.split(" | "):
+                molecule = Chem.MolFromSmiles(fragment)
+                if molecule is not None:
+                    result.append(
+                        AllChem.GetMorganFingerprintAsBitVect(molecule, 2, nBits=1024)
+                    )
+            return result
+
+        query_fps = fingerprints(query_signature)
+        ref_fps = fingerprints(ref_signature)
+
+        if policy == TERMINAL_SIMILARITY_LEGACY:
+            best = max(
+                (tanimoto(query_fp, ref_fp) for query_fp in query_fps for ref_fp in ref_fps),
+                default=0.0,
+            )
+            if best == 0.0:
+                return SequenceMatcher(None, query_signature, ref_signature).ratio()
+            return best
+        if not query_fps or not ref_fps:
+            return SequenceMatcher(None, query_signature, ref_signature).ratio()
+
+        similarities = [
+            [tanimoto(query_fp, ref_fp) for ref_fp in ref_fps]
+            for query_fp in query_fps
+        ]
+        return _one_to_one_fragment_similarity(similarities)
 
     @classmethod
     def _sidechain_fragment_count(cls, ref: MoleculeRecord) -> int:
@@ -751,14 +826,22 @@ OUTPUT (JSON only)
             inactive,
             key=lambda idx: (
                 bool(query.scaffold) and records[idx].scaffold == query.scaffold,
-                self._terminal_similarity(query, records[idx]),
+                self._terminal_similarity(
+                    query,
+                    records[idx],
+                    self.context.get("terminal_similarity_policy", TERMINAL_SIMILARITY_FULL_SET),
+                ),
                 tanimoto(query.morgan, records[idx].morgan),
                 -idx,
             ),
         )
         active = records[active_ref]
         inactive_record = records[inactive_ref]
-        terminal_similarity = self._terminal_similarity(query, inactive_record)
+        terminal_similarity = self._terminal_similarity(
+            query,
+            inactive_record,
+            self.context.get("terminal_similarity_policy", TERMINAL_SIMILARITY_FULL_SET),
+        )
         context = self.context
         system = "Assess activity evidence from a specified stereoisomer and an inactive analog. Explain whether each comparison supports a transferable activity pattern for this assay. Choose Uncertain when the evidence cannot distinguish the classes. Return only JSON."
         user = f"""TASK

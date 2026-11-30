@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("rdkit")
 
-from molactagent._molecular_evidence import ReferenceJudge
+from molactagent._molecular_evidence import ReferenceJudge, _one_to_one_fragment_similarity
 from molactagent._molecular_recording import ReplayClient, ReplayError
 from molactagent._molecular_report import _matched_ends, render_molecular_report
 from molactagent._molecules import make_record, specified_stereoisomers
@@ -123,6 +123,34 @@ def test_v070_recordings_replay_with_081_for_compatible_profiles(molecules, prof
     replay = ReplayClient(path)
     reproduced = MolecularClassifier(replay, **replay.settings).fit(reference, id_column="id")
     assert reproduced.predict(query, id_column="id") == [result]
+
+
+@pytest.mark.parametrize("profile", ["panel", "focused", "adaptive", "pairwise"])
+def test_v081_recordings_replay_with_082(molecules, profile, tmp_path):
+    reference, query = molecules
+    client = Replies([(evidence_reply("active"), False)] * 8)
+    classifier = MolecularClassifier(client, profile=profile, repeats=1)
+    classifier.fit(reference, id_column="id")
+    result, = classifier.predict(query, id_column="id", record=True)
+    payload = dict(classifier.recording)
+    payload["versions"] = {**payload["versions"], "molactagent": "0.8.1"}
+    path = tmp_path / "v081-recording.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    replay = ReplayClient(path)
+    assert replay.legacy_terminal_similarity
+    reproduced = MolecularClassifier(replay, **replay.settings).fit(reference, id_column="id")
+    assert reproduced.predict(query, id_column="id") == [result]
+
+
+def test_fragment_similarity_matches_each_substituent_at_most_once():
+    score = _one_to_one_fragment_similarity([[1.0, 0.0], [1.0, 0.0]])
+    assert score == pytest.approx(0.5)
+
+
+def test_fragment_similarity_finds_the_best_global_assignment():
+    score = _one_to_one_fragment_similarity([[0.9, 0.8], [0.85, 0.1]])
+    assert score == pytest.approx(0.825)
 
 
 def test_written_references_use_lab_ids_from_the_comparison(molecules):
