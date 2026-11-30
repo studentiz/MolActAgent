@@ -4,19 +4,19 @@
 
 **An open-source AI agent for deciding which compounds to test next.** You have activity measurements for a few compounds and more candidates than you can assay. MolActAgent finds structurally similar compounds on both sides of your assay’s activity cutoff. A language model weighs their structural and physicochemical differences. For each candidate, you can see the prediction, inspect the experimental references, and judge which comparisons support taking it forward.
 
-[![Release 0.7.0](https://img.shields.io/badge/release-0.7.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.7.0)
+[![Release 0.8.0](https://img.shields.io/badge/release-0.8.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.8.0)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
 [Project and film](https://studentiz.github.io/MolActAgent/) · [Open a complete assay report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md)
 
-## What's new in v0.7.0
+## What's new in v0.8.0
 
-- Select the new `adaptive` molecular profile to retrieve reference structures using both measured classes from your assay. If the initial model judgment differs from the direction of the similarity evidence, the agent asks the model for an independent review.
-- Link directly from the report's next-assay shortlist to the reasoning, measured analogs and limitations for each proposed compound. For a reviewed candidate, the report shows which judgment supplied the final call.
-- Replay the bundled cell-assay example with its original files and recorded responses. Compatible v0.6.0 panel recordings can also be reopened with the matching RDKit version.
+- Select the `pairwise` profile to have the language model compare each candidate against active/inactive reference pairs from the same assay. Each judgment is recorded with its reference structures and citations.
+- Set the number of comparisons with `--pair-count`. A candidate is marked `Inconclusive` when fewer than a majority of the selected pair judgments return a usable class decision.
+- The existing `panel` default, `focused` comparisons and `adaptive` review remain available. Pairwise mode uses the same report, prediction and replay formats.
 
-The examples below select `adaptive` explicitly. The CLI and Python defaults use `panel`.
+The cell-assay walkthrough explicitly selects `adaptive`; the pairwise examples explicitly select `pairwise`. The CLI and Python defaults remain `panel`.
 
 [Complete changelog and previous releases](CHANGELOG.md)
 
@@ -32,7 +32,7 @@ The figure follows a retrospective cell reporter assay. The agent saw seven meas
 Use Git and Python 3.12 for the tagged example environment. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.7.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.8.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -88,6 +88,24 @@ molactagent molecular \
   --record assay-responses.json --output-dir assay-output
 ```
 
+To compare each query with three active/inactive reference pairs, use the
+pairwise profile with the same assay files and API configuration:
+
+```bash
+molactagent molecular \
+  --reference examples/cell-assay/reference.csv \
+  --test examples/cell-assay/query.csv \
+  --id-column id --endpoint @examples/cell-assay/endpoint.txt \
+  --molecular-profile pairwise --pair-count 3 \
+  --llm-config llm_config.jsonc \
+  --record pairwise-responses.json --output-dir pairwise-output
+```
+
+The report shows each active/inactive comparison and the model's cited
+reasoning. The prediction JSON records the pair orientation and aggregation
+details. [Pairwise design](docs/design.md#pairwise-reference-comparisons)
+· [CLI options](docs/tutorial-reference.md#molecular-cli)
+
 To use your own assay, replace the two CSV paths with `reference.csv` and `query.csv` and the endpoint with `@assay.txt`. Keep the assay description, structures and both experimental classes from the same endpoint. A live service receives the assay description and selected molecular evidence.
 
 If interrupted, repeat the same command with `--resume`. Completed compounds are recovered from `assay-output/.molactagent/`. Keep this folder with your results while resuming. Choose fresh output and recording paths to start an independent run. [Input and service options](docs/tutorial-reference.md#molecular-cli)
@@ -116,7 +134,8 @@ config = ma.load_llm_config("llm_config.jsonc", max_tokens=16384)
 classifier = MolecularClassifier(
     ma.build_llm_client(config),
     endpoint=Path("assay.txt").read_text(encoding="utf-8").strip(),
-    profile="adaptive",
+    profile="pairwise",
+    pair_count=3,
     temperature=config.temperature,
     max_tokens=config.max_tokens,
 )

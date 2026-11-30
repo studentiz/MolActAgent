@@ -19,6 +19,7 @@ from .pp.descriptors import compute
 
 _VIEW_NAMES = {
     "panel": "Reference panel",
+    "pairwise": "Pairwise reference comparisons",
     "review": "Independent review",
     "halogen_deletion": "Halogen comparison",
     "stereo_gate_pair": "Stereochemistry and terminal-group comparison",
@@ -170,7 +171,7 @@ def _reference_url(anchor, position):
     return f"#{anchor}-ref-{position}"
 
 
-def _reference_table(anchor, rows, names, panel_positions):
+def _reference_table(anchor, rows, names, selected_positions, selected_label="Retrieved panel"):
     if not rows:
         return ""
     measured = any(_measurement(row) for row in rows)
@@ -185,7 +186,7 @@ def _reference_table(anchor, rows, names, panel_positions):
             items = "".join(f'<li>{_text(rep["reference"])} · {_text(rep["label"])} {_measurement(rep)}</li>' for rep in repeats)
             repeated = f'<details><summary>{len(repeats)} measurements of this structure</summary><ul>{items}</ul></details>'
         potency = f'<td>{_measurement(row) or "—"}</td>' if measured else ""
-        views = "Retrieved panel" if position in panel_positions else "Additional comparison"
+        views = selected_label if position in selected_positions else "Additional comparison"
         png, _, _ = _structure(row["smiles"])
         body.append(f"""<tr id="{_reference_url(anchor, position)[1:]}">
   <th scope="row">{_compound_name(row["reference"], name)}</th><td>{_text(row["label"].capitalize())}</td>
@@ -284,7 +285,7 @@ def _decision_summary(result, selected):
         ("failed", "failed"),
     ]
     tally = "".join(f"<li><strong>{counts[key]}</strong> {label}</li>" for key, label in summary)
-    tally = f'<ul class="evidence-counts" aria-label="Main panel judgments">{tally}</ul>'
+    tally = f'<ul class="evidence-counts" aria-label="LLM judgments">{tally}</ul>'
     review = decision.get("review")
     if review:
         initial = review["initial_label"]
@@ -296,14 +297,18 @@ def _decision_summary(result, selected):
         return opening + f"The review supported {result.label}. Its cited comparisons supply the final call.", tally
     if result.label not in CLASSES:
         if method == "insufficient_votes":
-            text = (f"The main panel supplied {decision['decisive']} usable class judgments out of {planned}. "
+            source = "pair comparisons" if result.selected_view == "pairwise" else "main panel"
+            text = (f"The {source} supplied {decision['decisive']} usable class judgments out of {planned}. "
                     f"This run required {decision['required']}.")
             if any(call.get("status") == "authentication_error" for call in result.calls):
                 text += " The AI service returned an authentication or permission error."
             elif result.calls and all(call.get("error") for call in result.calls):
                 text += " The AI service failed to return a response. Check the API and response log."
         elif method == "tie":
-            text = "The active and inactive judgments tied on both vote count and total model score."
+            if result.selected_view == "pairwise":
+                text = "The active and inactive pair judgments had equal confidence-weighted support."
+            else:
+                text = "The active and inactive judgments tied on both vote count and total model score."
         else:
             text = result.reason or "The evidence left the decision unresolved."
     elif result.selected_view != "panel":
@@ -331,10 +336,13 @@ def _run_reading(result):
     if result.label in CLASSES:
         return f"The comparisons favor the {result.label} class in this assay."
     if result.decision.get("method") == "tie":
+        if result.selected_view == "pairwise":
+            return "The usable pair judgments had equal confidence-weighted class support."
         return "The usable judgments tied on class votes and total model scores."
     tags = {call.get("tag"): call.get("status") for call in result.calls}
     failures = Counter(tags.get(vote.get("call_tag")) or "request_error"
-                       for vote in result.judgments if vote["view"] == "panel" and not vote["parsed"])
+                       for vote in result.judgments
+                       if vote["view"] == result.selected_view and not vote["parsed"])
     outcomes = [f'{counts["active"]} favored active', f'{counts["inactive"]} favored inactive',
                 f'{counts["uncertain"]} abstained']
     failure_text = {"timeout": "timed out", "truncated": "reached the output limit",
@@ -555,10 +563,11 @@ def _compound_report(anchor, result, name, names, notes):
     first_vote = groups[0][0] if groups else None
     lead = _linked_text(anchor, first_vote, "test_position", _shown_rows(first_vote, panel_rows))
     lead_html = f'<p class="lead"><strong>Model interpretation.</strong> {lead}</p>' if lead and decided else ""
-    panel_positions = {row["position"] for row in result.references}
+    selected_positions = {row["position"] for row in result.references}
+    selected_label = "Selected pair comparison" if result.selected_view == "pairwise" else "Retrieved panel"
     reference_details = f"""<details class="record"><summary>All references shown to the LLM ({len(rows)})</summary>
   <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
-  {_reference_table(anchor, rows.values(), names, panel_positions)}
+  {_reference_table(anchor, rows.values(), names, selected_positions, selected_label)}
 </details>""" if rows else ""
     status = f"Predicted {result.label}" if decided else "Inconclusive"
     style = result.label if decided else "inconclusive"
@@ -567,8 +576,11 @@ def _compound_report(anchor, result, name, names, notes):
                        "its closest available comparison is shown.") if displayed else ""
     repeats_note = ""
     if result.decision.get("planned", 0) > 1:
-        repeats_note = ("<p class=\"scale-note\">Repeated requests examine the same main-panel compounds. "
-                        "Identical written interpretations are shown together.</p>")
+        if result.selected_view == "pairwise":
+            message = "Each judgment compares a selected active/inactive reference pair. "
+        else:
+            message = "Repeated requests examine the same main-panel compounds. "
+        repeats_note = f'<p class="scale-note">{message}Identical written interpretations are shown together.</p>'
     return f"""<article id="{anchor}" aria-labelledby="{anchor}-title">
   <header class="decision">
     <div><h2 id="{anchor}-title">{_compound_name(result.identifier, name)}</h2>
@@ -791,7 +803,7 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
 {next_assay}
 <p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
-<table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and main-panel judgments</th>
+<table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and model judgments</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
 <th scope="col">Limit of the comparison</th></tr></thead><tbody>{"".join(contents)}</tbody></table></div></section>"""
     cutoff = run.get("pchembl_threshold")

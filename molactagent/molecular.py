@@ -98,9 +98,10 @@ class MolecularClassifier:
         endpoint: str = "Binary activity classification.",
         series: str = "",
         task_name: str = "Molecular activity",
-        profile: Literal["panel", "focused", "adaptive"] = "panel",
+        profile: Literal["panel", "focused", "adaptive", "pairwise"] = "panel",
         neighbors: int = 8,
         repeats: int = 5,
+        pair_count: int = 3,
         temperature: float = 0.0,
         max_tokens: int = MOLECULAR_MAX_TOKENS,
         response_format: bool = True,
@@ -108,10 +109,11 @@ class MolecularClassifier:
         labels_from_pchembl: bool = False,
         workers: int = 4,
     ):
-        if profile not in ("panel", "focused", "adaptive"):
-            raise ValueError("Profile must be panel, focused, or adaptive.")
+        if profile not in ("panel", "focused", "adaptive", "pairwise"):
+            raise ValueError("Profile must be panel, focused, adaptive, or pairwise.")
         for name, value in (
-            ("neighbors", neighbors), ("repeats", repeats), ("max_tokens", max_tokens),
+            ("neighbors", neighbors), ("repeats", repeats), ("pair_count", pair_count),
+            ("max_tokens", max_tokens),
             ("workers", workers)
         ):
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
@@ -127,6 +129,7 @@ class MolecularClassifier:
         self.profile = profile
         self.neighbors = neighbors
         self.repeats = repeats
+        self.pair_count = pair_count
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.response_format = response_format
@@ -145,7 +148,7 @@ class MolecularClassifier:
 
     @property
     def settings(self):
-        return {
+        settings = {
             "endpoint": self._context["endpoint"],
             "series": self._context["series"],
             "pchembl_threshold": self._context["threshold"],
@@ -159,6 +162,9 @@ class MolecularClassifier:
             "response_format": self.response_format,
             "workers": self.workers,
         }
+        if self.profile == "pairwise":
+            settings["pair_count"] = self.pair_count
+        return settings
 
     @staticmethod
     def _identifiers(frame, id_column, prefix):
@@ -332,6 +338,11 @@ class MolecularClassifier:
                 {"method": "missing_reference_class"},
             )
 
+        if self.profile == "pairwise":
+            return self._predict_pairwise_fold(
+                records, query_index, indices, reference_ids, identifier, tag, judge, pool,
+            )
+
         unique_references = len({records[index].canonical for index in indices})
         size = 4 if self.neighbors == 8 and unique_references <= 6 else self.neighbors
         similarities = None
@@ -434,6 +445,128 @@ class MolecularClassifier:
         return MolecularResult(
             identifier, query.canonical, label, confidence, selected,
             panel, judgments, calls, reason, decision, references,
+        )
+
+    def _predict_pairwise_fold(
+        self, records, query_index, indices, reference_ids, identifier, tag, judge, pool,
+    ):
+        pairs = judge.select_pairs(
+            records, query_index, indices, self.pair_count, strategy="contrast",
+        )
+        if not pairs:
+            return MolecularResult(
+                identifier, records[query_index].canonical, "Inconclusive", 0.0,
+                "pairwise", [], [], [],
+                "No active/inactive reference pair was available for comparison.",
+                {"method": "pairwise_no_comparable_pairs", "planned_pairs": self.pair_count},
+            )
+
+        pending = []
+        for pair_index, (active, inactive, score) in enumerate(pairs):
+            active_side = "A" if (query_index + pair_index) % 2 == 0 else "B"
+            messages = judge.build_prompt(
+                self.task_name, records, query_index, active, inactive, score,
+                train_idx=indices, active_side=active_side,
+            )
+            future = pool.submit(
+                judge.judge, messages, pair_id=pair_index,
+                active_ref=active, inactive_ref=inactive,
+                tag=f"{tag}:pair{pair_index}", active_side=active_side,
+            )
+            pending.append((pair_index, active, inactive, score, active_side, future))
+
+        choices = [item[-1].result() for item in pending]
+        label, confidence, aggregate = judge.aggregate(choices)
+        class_counts = aggregate["counts"]
+        decisive = sum(class_counts.values())
+        uncertain = sum(choice.parsed_ok and choice.choice == "Uncertain" for choice in choices)
+        failed = sum(not choice.parsed_ok for choice in choices)
+        required = len(choices) // 2 + 1
+        counts = {
+            "active": class_counts["active"],
+            "inactive": class_counts["inactive"],
+            "uncertain": uncertain,
+            "failed": failed,
+        }
+        reason = None
+        if decisive < required:
+            label, confidence = "Inconclusive", 0.0
+            reason = (
+                f"Only {decisive} of {len(choices)} pair judgments were decisive; "
+                f"at least {required} are required."
+            )
+        elif label not in CLASSES:
+            reason = "The decisive pair judgments gave equal confidence-weighted class support."
+
+        used_positions = list(dict.fromkeys(
+            position for _, active, inactive, *_ in pending
+            for position in (active, inactive)
+        ))
+        reference_rows = _reference_rows(records, query_index, used_positions, reference_ids)
+        pair_evidence = []
+        pair_audit = []
+        for pair_index, active, inactive, score, active_side, future in pending:
+            vote = future.result()
+            pair_label = (
+                "active" if vote.choice == vote.active_side else "inactive"
+            ) if vote.choice in ("A", "B") else vote.choice
+            references = _reference_rows(
+                records, query_index, (active, inactive), reference_ids,
+            )
+            pair_evidence.append({
+                "view": "pairwise",
+                "repeat": pair_index,
+                "label": pair_label,
+                "confidence": vote.confidence,
+                "evidence": {
+                    key: value for key, value in vote.parsed.items()
+                    if key in (
+                        "rationale", "reference_ids", "counter_reference_ids",
+                        "counter_evidence", "smallest_structural_difference",
+                        "why_this_pair_is_relevant",
+                    )
+                },
+                "parsed": vote.parsed_ok,
+                "error": vote.error,
+                "call_tag": vote.call.get("tag"),
+                "references": references,
+            })
+            pair_audit.append({
+                "pair_id": pair_index,
+                "active_reference_position": active,
+                "inactive_reference_position": inactive,
+                "retrieval_score": score,
+                "active_side": active_side,
+                "choice": vote.choice,
+                "label": pair_label,
+                "confidence": vote.confidence,
+                "parsed": vote.parsed_ok,
+                "error": vote.error,
+            })
+
+        calls = [
+            value["metadata"] for key, value in sorted(judge.llm.calls.items())
+            if key.startswith(f"{tag}:")
+        ]
+        decision = {
+            "method": (
+                "insufficient_votes" if decisive < required
+                else "tie" if label not in CLASSES
+                else "pairwise_confidence_weighted_vote"
+            ),
+            "planned": len(choices),
+            "planned_pairs": self.pair_count,
+            "selected_pairs": len(pairs),
+            "counts": counts,
+            "weights": aggregate["weights"],
+            "decisive": decisive,
+            "required": required,
+            "pairs": pair_audit,
+        }
+        return MolecularResult(
+            identifier, records[query_index].canonical, label, confidence,
+            "pairwise", reference_rows, pair_evidence, calls, reason,
+            decision, reference_rows,
         )
 
     @staticmethod

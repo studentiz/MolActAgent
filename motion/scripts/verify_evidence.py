@@ -88,7 +88,13 @@ def main() -> None:
             "finalLabel": row["label"],
             "classContrast": review["evidence"]["class_contrast"],
         }
-        assert_equal(actual, illustrated, f"{identifier} illustrated review")
+        recorded_fields = {key: value for key, value in illustrated.items() if key != "classContrastSummary"}
+        assert_equal(actual, recorded_fields, f"{identifier} illustrated review")
+    assert_equal(
+        EVIDENCE["reviewedJudgments"]["Q2"]["classContrastSummary"],
+        "In this small assay set, measured active compounds have F or Cl at this ring position; measured inactive compounds have other groups there.",
+        "Q2 plain-language comparison summary",
+    )
     q2 = predictions["Q2"]
     review, = [item for item in q2["judgments"] if item["view"] == "review" and item["parsed"]]
     ids = {item["position"]: item["reference"] for item in q2["evidence_references"]}

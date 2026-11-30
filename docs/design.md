@@ -141,6 +141,34 @@ report keeps the usable main-panel decision and records the failed
 review. Similarity supplies structure comparisons and triggers the
 review. Only validated model judgments cast class votes.
 
+### Pairwise reference comparisons
+
+Choose `--molecular-profile pairwise` when you want each candidate assessed
+through direct active/inactive comparisons. The profile selects up to the
+requested number of contrasting pairs from the supplied assay references.
+It excludes an identical query structure and uses only the fitted reference
+table; it does not search for labels from another assay or dataset.
+
+Each pair contains one measured active and one measured inactive compound.
+The prompt alternates which compound is presented as A or B in a stable,
+reproducible order. The LLM compares the candidate with both structures using
+the assay description, measured labels, available potency values, and
+calculated structural and physicochemical differences. It must cite evidence
+from the pair and may abstain. The software maps A/B back to the measured
+classes using the saved orientation.
+
+The final label comes from the LLM's pair judgments, weighted by their
+reported confidence. A strict majority of the selected pair calls must provide
+usable active/inactive judgments. Uncertain or failed responses do not count;
+insufficient support produces `Inconclusive`. Similarity and calculated
+properties select and describe evidence, but do not assign the activity
+label. The prediction and HTML report preserve every pair, orientation,
+judgment, citation and API call status for review or replay.
+
+Set the number of comparisons with `--pair-count` (default `3`). If the assay
+has fewer distinct training references, the profile uses the pairs available
+and reports how many supported the decision. See the [pairwise CLI example](tutorial.md#pairwise-reference-profile).
+
 ### Worked example from the CDK2 assay
 
 The v0.5.1 case uses ChEMBL assay **CHEMBL897015**, a biochemical assay of

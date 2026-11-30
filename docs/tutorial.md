@@ -2,6 +2,7 @@
 
 - [Start with your own assay](#use-your-own-data)
 - [Run the published cell assay](#run-the-published-cell-assay)
+- [Use pairwise references](#pairwise-reference-profile)
 - [Understand an abstention in the CDK2 example](#optional-worked-example)
 - [Classify numeric tables with the three-class Iris example](#iris-tutorial-for-numeric-tables)
 - [Look up commands, configuration, and Python interfaces](tutorial-reference.md)
@@ -35,7 +36,7 @@ Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it
 Install Git and Python 3.12. Open a terminal in the folder where you want to keep the project, then copy these commands. The tag supplies the example files and the version pins for the chemistry environment.
 
 ```bash
-git clone --branch v0.7.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.8.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -74,6 +75,29 @@ molactagent molecular \
 ```
 
 Read the four decisions in `assay-output/report.html`. In the published run Q2 and Q4 were predicted active. Open Q2 and follow R2 and R5 to see the measured values and terminal substitutions underlying its call. The independent outcomes file is for checking the predictions afterward. [Published report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Complete case and individual outcomes](../examples/cell-assay)
+
+<a id="pairwise-reference-profile"></a>
+
+### Use the pairwise reference profile
+
+To make separate, direct comparisons against measured active/inactive pairs,
+run the same assay with `--molecular-profile pairwise`:
+
+```bash
+molactagent molecular \
+  --reference examples/cell-assay/reference.csv \
+  --test examples/cell-assay/query.csv \
+  --id-column id --endpoint @examples/cell-assay/endpoint.txt \
+  --molecular-profile pairwise --pair-count 3 \
+  --llm-config llm_config.jsonc \
+  --record pairwise-responses.json --output-dir pairwise-output
+```
+
+The report shows the structures and measured classes in each selected pair,
+the LLM's choice and its cited reasoning. It records uncertain or failed
+calls separately. A majority of selected pair judgments must support a class;
+otherwise the result is `Inconclusive`. References must come from the same
+assay and conditions. [How pairwise decisions work](design.md#pairwise-reference-comparisons)
 
 ### Run your own candidate batch
 

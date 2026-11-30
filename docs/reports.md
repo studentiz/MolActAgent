@@ -43,7 +43,7 @@ report. `Inconclusive` leaves the activity class unresolved.
   interpretations** for additional distinct arguments from the same
   views and outcomes.
 - Expand **How the final call was reached** to see the decision rule and
-  the main-panel counts for active, inactive, abstained and failed
+  the judgment counts for active, inactive, abstained and failed
   judgments when recorded. An inconclusive result can reflect a missing
   reference class, too few decisive judgments or a tied result. If a
   focused comparison supplied the final decision, review it alongside
@@ -54,6 +54,11 @@ report. `Inconclusive` leaves the activity class unresolved.
   `Uncertain` reply with an explanation. A corrected reply belongs to
   the original judgment. Model scores are uncalibrated self-reports on
   a 0–1 scale.
+
+With the `pairwise` profile, the individual judgments are one active/inactive
+reference comparison each. The report identifies both compounds and records
+which side the model chose. It shows the required usable-pair majority when a
+candidate is inconclusive. [Pairwise comparison design](design.md#pairwise-reference-comparisons)
 
 Read the model's text as an interpretation of the class evidence for
 your candidate. The report's measured values belong to the references. Keep

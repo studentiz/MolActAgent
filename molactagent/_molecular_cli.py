@@ -30,10 +30,12 @@ def add_molecular_parser(commands):
                         help="Check reference labels against active at or above the cutoff.")
     parser.add_argument("--endpoint", help="Assay and label definition. Use @file to read text.")
     parser.add_argument("--series", help="Optional reference compound series.")
-    parser.add_argument("--molecular-profile", choices=["panel", "focused", "adaptive"],
+    parser.add_argument("--molecular-profile", choices=["panel", "focused", "adaptive", "pairwise"],
                         help="Comparison mode (default: panel).")
     parser.add_argument("--neighbors", type=int, help="Maximum references per class (default: 8).")
     parser.add_argument("--repeats", type=int, help="Main-panel judgments per query (default: 5).")
+    parser.add_argument("--pair-count", type=int,
+                        help="Active/inactive reference pairs per query in pairwise mode (default: 3).")
     parser.add_argument("--workers", type=int, help="Parallel model calls (default: 4).")
     parser.add_argument("--plain-json", action="store_true", default=None, help="Omit the API JSON-mode parameter.")
     parser.add_argument("--output-dir", "-o", type=Path, help="Save predictions.json and report.html without overwriting.")
@@ -62,6 +64,8 @@ def _file_digest(path):
 
 
 def _settings(args, replay):
+    if args.pair_count is not None and args.molecular_profile != "pairwise":
+        raise ValueError("--pair-count is only valid with --molecular-profile pairwise.")
     settings = {
         "endpoint": load_background(args.endpoint),
         "series": args.series,
@@ -75,6 +79,8 @@ def _settings(args, replay):
         "max_tokens": args.max_tokens,
         "response_format": False if args.plain_json else None,
     }
+    if args.molecular_profile == "pairwise":
+        settings["pair_count"] = args.pair_count if args.pair_count is not None else 3
     columns = {name: getattr(args, name) for name in (
         "smiles_column", "label_column", "id_column", "name_column", "pchembl_column",
     )}

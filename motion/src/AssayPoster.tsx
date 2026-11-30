@@ -158,15 +158,15 @@ export const AssayPoster: React.FC = () => {
 
         <section style={{ boxSizing: "border-box", padding: "16px 18px", border: "1px solid " + palette.ruleDark, background: palette.white }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <h2 style={{ margin: 0, fontFamily: sans, fontSize: 36, fontWeight: 760, letterSpacing: "-0.04em" }}>B / predicted decision</h2>
+            <h2 style={{ margin: 0, fontFamily: sans, fontSize: 36, fontWeight: 760, letterSpacing: "-0.04em" }}>B / agent decision</h2>
             <span style={{ fontFamily: sans, fontSize: 23, color: palette.green }}>Q2 + Q4</span>
           </div>
           <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
             {evidence.queries.map((compound) => <CandidateTile key={compound.id} compound={compound} />)}
           </div>
           <div style={{ marginTop: 15, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <strong style={{ fontFamily: sans, fontSize: 27, color: palette.ink }}>Same para position</strong>
-            <span style={{ fontFamily: sans, fontSize: 22, color: palette.softInk }}>ML comparison + computed change</span>
+            <strong style={{ fontFamily: sans, fontSize: 27, color: palette.ink }}>Same position on the ring</strong>
+            <span style={{ fontFamily: sans, fontSize: 22, color: palette.softInk }}>Measured active / inactive analogs</span>
           </div>
           <div style={{ marginTop: 8, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
             <FocusTile id="R2" title="para-Cl" measurement="180 nM" status="measured active" active />
@@ -177,9 +177,9 @@ export const AssayPoster: React.FC = () => {
       </div>
 
       <div style={{ position: "absolute", top: 730, left: 56, right: 56, height: 140, boxSizing: "border-box", padding: "14px 18px", border: "3px solid " + palette.greenLine, background: palette.greenPale }}>
-        <div style={{ fontFamily: sans, fontSize: 22, fontWeight: 760, letterSpacing: "0.07em", textTransform: "uppercase", color: palette.green }}>Q2 · independent review after conflicting evidence</div>
+        <div style={{ fontFamily: sans, fontSize: 22, fontWeight: 760, letterSpacing: "0.07em", textTransform: "uppercase", color: palette.green }}>Q2 · what the measured comparisons show</div>
         <div style={{ marginTop: 7, fontFamily: sans, fontSize: 28, fontWeight: 650, lineHeight: 1.3, letterSpacing: "-0.015em", color: palette.ink }}>
-          “{evidence.reviewedJudgments.Q2.classContrast}”
+          {evidence.reviewedJudgments.Q2.classContrastSummary}
         </div>
       </div>
 
