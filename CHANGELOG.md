@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 — 2026-11-30
+
+- Focused stereochemical comparisons rank inactive analogs by one-to-one matching across the complete Murcko sidechain-fragment sets. Small sets use an exact maximum-weight assignment; unusually large sets use a deterministic greedy assignment to keep retrieval bounded. Unmatched fragments lower the normalized similarity, and a fragment cannot be reused to inflate the score.
+- This deterministic similarity is used only to retrieve a comparison reference. The LLM continues to assess the assay-specific evidence and make the activity classification.
+- Added replay compatibility for v0.8.1 recordings. Replayable recordings from supported earlier versions retain the reference-matching policy used when they were created.
+
 ## 0.8.1 — 2026-11-30
 
 - Pairwise reports now describe the individual active/inactive comparisons and their selected references. Existing profiles keep their established report wording.

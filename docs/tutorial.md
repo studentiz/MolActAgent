@@ -27,6 +27,8 @@ Save the files below as plain text in the project folder after installing MolAct
 
 Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it helps you recognize compounds in the report. Keep separate reference tables for distinct endpoints or experimental conditions. Candidate measurements belong in a separate results file for checking the predictions after the run. [Molecular input options](tutorial-reference.md#molecular-cli)
 
+When MolActAgent can compare fully specified stereoisomers in a focused assessment, it also selects a measured inactive analog for context. In v0.8.2, that retrieval compares the complete set of terminal substituents without reusing one fragment for multiple matches. This ranks the reference only; the LLM still judges the assay evidence. You do not need to set an extra option.
+
 <a name="1-what-you-need-before-you-start"></a>
 <a name="2-getting-molactagent-onto-your-computer"></a>
 <a name="2-installing-molactagent"></a>
@@ -36,7 +38,7 @@ Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it
 Install Git and Python 3.12. Open a terminal in the folder where you want to keep the project, then copy these commands. The tag supplies the example files and the version pins for the chemistry environment.
 
 ```bash
-git clone --branch v0.8.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.8.2 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -147,7 +149,7 @@ molactagent molecular \
   --output-dir cell-assay-replay
 ```
 
-To replay your own work, reuse the same CSVs and pass the response file you saved with `--record`. The recording supplies the assay description, column names, and settings. The CLI checks the input files, RDKit version, and rebuilt model requests. v0.8.1 can replay compatible v0.7.0 panel, focused and adaptive recordings when the original files and matching RDKit version are available. Choose a fresh output path for another copy of the report.
+To replay your own work, reuse the same CSVs and pass the response file you saved with `--record`. The recording supplies the assay description, column names, and settings. The CLI checks the input files, RDKit version, and rebuilt model requests. v0.8.2 supports compatible recordings from v0.8.1 panel, focused, adaptive and pairwise profiles, as well as the documented v0.6.0 and v0.7.0 profiles. Earlier recordings retain their original reference-selection policy. Use the original files and matching RDKit version, and choose a fresh output path for another copy of the report.
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 

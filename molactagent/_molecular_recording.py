@@ -36,6 +36,14 @@ def _request_hash(kwargs):
     return digest({name: value for name, value in kwargs.items() if name != "tag"})
 
 
+def _version_tuple(value):
+    try:
+        parts = [int(part) for part in str(value).split(".")[:3]]
+    except ValueError:
+        return (0, 0, 0)
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
 class ReplayClient:
     """Provide stored model responses without credentials or network access."""
 
@@ -62,9 +70,11 @@ class ReplayClient:
         versions = runtime_versions()
         recorded_version = payload["versions"].get("molactagent")
         self.legacy_panel = recorded_version in {"0.5.0", "0.5.1"}
+        self.legacy_terminal_similarity = _version_tuple(recorded_version) < (0, 8, 2)
         compatible_profiles = {
             "0.6.0": {"panel", "focused"},
             "0.7.0": {"panel", "focused", "adaptive"},
+            "0.8.1": {"panel", "focused", "adaptive", "pairwise"},
         }
         compatible_profile = self.settings.get("profile") in compatible_profiles.get(recorded_version, set())
         for field in ("molactagent", "rdkit"):

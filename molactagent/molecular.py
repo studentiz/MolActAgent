@@ -12,7 +12,12 @@ import pandas as pd
 
 try:
     from ._molecules import CLASSES, activity_weighted_similarities, make_record, tanimoto
-    from ._molecular_evidence import FinalChoice, ReferenceJudge
+    from ._molecular_evidence import (
+        TERMINAL_SIMILARITY_FULL_SET,
+        TERMINAL_SIMILARITY_LEGACY,
+        FinalChoice,
+        ReferenceJudge,
+    )
 except ModuleNotFoundError as exc:
     if exc.name == "rdkit":
         raise ImportError("Install MolActAgent with the [chem] extra to classify SMILES.") from exc
@@ -142,6 +147,11 @@ class MolecularClassifier:
         }
         self._legacy_panel = isinstance(llm_client, ReplayClient) and llm_client.legacy_panel
         self._context["legacy_panel"] = self._legacy_panel
+        self._context["terminal_similarity_policy"] = (
+            TERMINAL_SIMILARITY_LEGACY
+            if isinstance(llm_client, ReplayClient) and llm_client.legacy_terminal_similarity
+            else TERMINAL_SIMILARITY_FULL_SET
+        )
         self._records = None
         self._reference_ids = []
         self.recording = None
