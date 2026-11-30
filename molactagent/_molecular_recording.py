@@ -62,11 +62,13 @@ class ReplayClient:
         versions = runtime_versions()
         recorded_version = payload["versions"].get("molactagent")
         self.legacy_panel = recorded_version in {"0.5.0", "0.5.1"}
-        compatible_panel = (
-            recorded_version == "0.6.0" and self.settings.get("profile") in {"panel", "focused"}
-        )
+        compatible_profiles = {
+            "0.6.0": {"panel", "focused"},
+            "0.7.0": {"panel", "focused", "adaptive"},
+        }
+        compatible_profile = self.settings.get("profile") in compatible_profiles.get(recorded_version, set())
         for field in ("molactagent", "rdkit"):
-            if field == "molactagent" and (self.legacy_panel or compatible_panel):
+            if field == "molactagent" and (self.legacy_panel or compatible_profile):
                 continue
             if payload["versions"].get(field) != versions[field]:
                 raise ReplayError(

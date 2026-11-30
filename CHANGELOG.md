@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 — 2026-11-30
+
+- Pairwise reports now describe the individual active/inactive comparisons and their selected references. Existing profiles keep their established report wording.
+- Refreshed the saved molecular example reports with the current release version so cross-platform replay checks reproduce the published files.
+- Preserved replay support for v0.7.0 panel, focused and adaptive recordings, subject to the original inputs and matching RDKit version.
+
 ## 0.8.0 — 2026-11-30
 
 - Added the optional `pairwise` molecular profile. It asks the language model

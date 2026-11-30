@@ -285,7 +285,8 @@ def _decision_summary(result, selected):
         ("failed", "failed"),
     ]
     tally = "".join(f"<li><strong>{counts[key]}</strong> {label}</li>" for key, label in summary)
-    tally = f'<ul class="evidence-counts" aria-label="LLM judgments">{tally}</ul>'
+    tally_label = "Pairwise reference judgments" if result.selected_view == "pairwise" else "Main panel judgments"
+    tally = f'<ul class="evidence-counts" aria-label="{tally_label}">{tally}</ul>'
     review = decision.get("review")
     if review:
         initial = review["initial_label"]
@@ -785,6 +786,11 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
         contents.append(_batch_row(anchor, result, name))
         class_links[result.label].append(f'<a href="#{anchor}">{_text(result.identifier)}</a>')
     navigation = ""
+    judgment_heading = (
+        "Decision and pair comparisons"
+        if any(result.selected_view == "pairwise" for result in results)
+        else "Decision and main-panel judgments"
+    )
     if len(contents) > 1:
         groups = []
         for label, links in class_links.items():
@@ -803,7 +809,7 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
 {next_assay}
 <p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
-<table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and model judgments</th>
+<table><thead><tr><th scope="col">Candidate</th><th scope="col">{_text(judgment_heading)}</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
 <th scope="col">Limit of the comparison</th></tr></thead><tbody>{"".join(contents)}</tbody></table></div></section>"""
     cutoff = run.get("pchembl_threshold")

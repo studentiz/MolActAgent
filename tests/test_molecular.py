@@ -108,6 +108,23 @@ def test_adaptive_does_not_review_an_agreeing_panel(molecules):
     assert len(result.calls) == 1
 
 
+@pytest.mark.parametrize("profile", ["panel", "focused", "adaptive"])
+def test_v070_recordings_replay_with_081_for_compatible_profiles(molecules, profile, tmp_path):
+    reference, query = molecules
+    classifier = MolecularClassifier(
+        Replies([(evidence_reply("active"), False)]), profile=profile, repeats=1,
+    ).fit(reference, id_column="id")
+    result, = classifier.predict(query, id_column="id", record=True)
+    payload = dict(classifier.recording)
+    payload["versions"] = {**payload["versions"], "molactagent": "0.7.0"}
+    path = tmp_path / "v070-recording.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    replay = ReplayClient(path)
+    reproduced = MolecularClassifier(replay, **replay.settings).fit(reference, id_column="id")
+    assert reproduced.predict(query, id_column="id") == [result]
+
+
 def test_written_references_use_lab_ids_from_the_comparison(molecules):
     reference, query = molecules
     rationale = "Compare refs 1 and 2. Ref 0 is absent. The cutoff is 1000 nM."
