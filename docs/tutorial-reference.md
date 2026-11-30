@@ -66,8 +66,9 @@ Place global options before the subcommand. `--quiet` (`-q`) suppresses informat
 | `--endpoint "@assay.txt"`, `--series TEXT` | Assay and class definitions, with optional series context. `--endpoint` also accepts literal text. |
 | `--pchembl-column pchembl` | Measured numeric potency on the reference rows. The model uses it as reference evidence. Blank entries are allowed when labels are supplied independently. |
 | `--pchembl-threshold VALUE`, `--labels-from-pchembl` | An optional single cutoff, with an optional validation rule that requires every reference to have a potency and expects `active` at or above the cutoff and `inactive` below. Supply the potency column and cutoff when enabling the rule. |
-| `--molecular-profile panel\|focused\|adaptive` | `panel` compares both classes. `focused` can add local halogen or stereochemical comparisons. `adaptive` weights reference retrieval and requests an independent review when the main-panel judgment and the similarity check disagree. |
+| `--molecular-profile panel\|focused\|adaptive\|pairwise` | `panel` compares both classes in one reference panel. `focused` can add local halogen or stereochemical comparisons. `adaptive` weights reference retrieval and requests an independent review when the main-panel judgment and the similarity check disagree. `pairwise` asks for separate LLM judgments over paired active/inactive references. |
 | `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned main judgments per query, and parallel calls. Defaults are 8, 5, and 4 respectively. Fewer available references give smaller panels. |
+| `--pair-count N` | Number of contrastive pairs per query in pairwise mode (default: 3). Valid only with `--molecular-profile pairwise`. |
 | `--plain-json` | Omit the API's JSON-mode parameter while still asking for a JSON reply. |
 | `--output-dir PATH` (`-o`) | Write `predictions.json` and `report.html`. Without this option, the JSON goes to standard output. |
 | `--record PATH`, `--replay PATH` | Save responses and effective settings from a live run, or replay an existing recording without connecting to the provider. Choose one. |

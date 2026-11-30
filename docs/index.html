@@ -18,7 +18,7 @@
   <header class="hero wrap">
     <div class="identity">Open-source AI agent for bioactivity assessment</div>
     <h1>Choose the next compounds <span>to test.</span></h1>
-    <p>You have activity measurements for a few compounds and room for only a few more in the next experiment. MolActAgent compares each candidate with measured active and inactive compounds so you can choose what to test first.</p>
+    <p>You have activity measurements for a few compounds and room for only a few more in the next experiment. MolActAgent compares each candidate with active and inactive compounds measured in the same assay, then gives you a traceable shortlist for the next experiment.</p>
   </header>
   <figure class="film wrap" aria-labelledby="film-title">
     <div class="figure-heading"><h2 id="film-title">From the assay to the shortlist</h2><span>COS-1 cell reporter assay</span></div>
@@ -31,7 +31,7 @@
   </figure>
   <section class="case wrap" aria-labelledby="case-title">
     <div class="case-intro"><p class="identity">The experimental decision</p><h2 id="case-title">Two compounds for the next assay.</h2>
-      <p>In this retrospective batch, MolActAgent predicted Q2 and Q4 active. A chemist can trace each call to structures already tested under the same conditions.</p>
+      <p>In this retrospective batch, MolActAgent identified Q2 and Q4 as candidates to take forward. A chemist can trace each call to compounds already tested under the same conditions.</p>
       <a class="action" href="cell-assay.html">Read the batch report</a></div>
     <div class="evidence">
       <h3>Why take Q2 forward?</h3>
@@ -39,13 +39,13 @@
       <table><caption>Measured references for Q2</caption><thead><tr><th>Reference</th><th>Group</th><th>Measured EC₅₀</th></tr></thead>
       <tbody><tr class="active"><th><a href="cell-assay.html#compound-2-ref-1">R2</a></th><td>–Cl</td><td>180 nM · active</td></tr>
       <tr class="inactive"><th><a href="cell-assay.html#compound-2-ref-4">R5</a></th><td>–OH</td><td>&gt;3,000 nM · inactive</td></tr></tbody></table>
-      <p class="source">The example defines active as EC₅₀ at or below 1,000 nM. The four candidate measurements were compared with the predictions afterward. <a href="https://github.com/studentiz/MolActAgent/tree/v0.7.0/examples/cell-assay">Assay data and sources</a></p>
+      <p class="source">This example defines active as EC₅₀ at or below 1,000 nM. The four candidate measurements were compared with the predictions afterward. <a href="https://github.com/studentiz/MolActAgent/tree/v0.8.0/examples/cell-assay">Assay data and sources</a></p>
     </div>
   </section>
-  <section class="start wrap" aria-label="Get started"><div><h2>Bring your assay.</h2><p>Start with your reference measurements, candidate structures and a compatible language-model API.</p></div>
-    <div class="links"><a class="action" href="https://github.com/studentiz/MolActAgent#installation">Get MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.7.0/docs/design.md">Explore the design</a></div></section>
+  <section class="start wrap" aria-label="Get started"><div><h2>Bring your assay.</h2><p>Start with your reference measurements, candidate structures and a compatible language-model API.</p><p class="release-note"><strong>New in v0.8:</strong> Optional pairwise mode compares each candidate with measured active and inactive references from the same assay. <a href="https://github.com/studentiz/MolActAgent/blob/v0.8.0/docs/tutorial.md#pairwise-reference-profile">See how it works</a>.</p></div>
+    <div class="links"><a class="action" href="https://github.com/studentiz/MolActAgent#installation">Get MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.8.0/docs/design.md">Explore the design</a></div></section>
 </main>
-<footer class="foot wrap"><a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.7.0">Release 0.7.0</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.7.0/LICENSE">MIT software license</a></footer>
+<footer class="foot wrap"><a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.8.0">Release 0.8.0</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.8.0/LICENSE">MIT software license</a></footer>
 <script>
   const prefersStill = matchMedia('(prefers-reduced-motion: reduce), (max-width: 42rem)');
   const movie = document.getElementById('film');

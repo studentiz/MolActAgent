@@ -35,6 +35,11 @@ The film does not display confidence values as if they were experimental uncerta
 
 ## Verified Q2 statements
 
+The poster and film use `classContrastSummary`, an editorial plain-language
+summary of the measured pattern in this example. The full model text remains
+in `classContrast` in the source data, but is not presented as a direct quote.
+The verifier checks the summary text separately from the saved model response.
+
 `scripts/verify_evidence.py` cross-checks the checked-in summary against the release fixture
 and reads `examples/cell-assay/predictions.json` by default. It checks the prediction
 record's SHA-256, all four labels, the exact recorded Q2 judgment, and the Q2 comparator

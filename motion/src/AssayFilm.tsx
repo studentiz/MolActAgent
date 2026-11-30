@@ -298,7 +298,7 @@ const ComparisonScene: React.FC = () => {
               <div>Similarity check<br /><ClassTag label={review.diagnosticLabel} compact /></div>
             </div>
             <div style={{ marginTop: 17, fontFamily: sans, fontSize: 25, fontWeight: 650, lineHeight: 1.24, letterSpacing: "-0.025em", color: palette.ink }}>
-              “{review.classContrast}”
+              {review.classContrastSummary}
             </div>
             <div style={{ marginTop: 24, paddingTop: 18, borderTop: "1px solid " + palette.greenLine, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>

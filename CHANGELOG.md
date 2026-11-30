@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 — 2026-11-30
+
+- Added the optional `pairwise` molecular profile. It asks the language model
+  to compare a candidate with paired active/inactive references one pair at a
+  time, then aggregates the model's cited judgments. A majority of selected
+  pair calls must return usable class judgments; otherwise the result is
+  `Inconclusive`.
+- Added `--pair-count` to set the number of reference pairs for the pairwise
+  profile. The default `panel` profile and prior replay settings are unchanged.
+- Pairwise predictions and HTML reports show the selected references, mapped
+  model judgments and evidence citations. The prediction JSON also records
+  A/B orientation, aggregation details and call status.
+
 ## 0.7.0 — 2026-11-28
 
 - Added the `adaptive` molecular profile to the SMILES command and Python classifier. It ranks references with Morgan fingerprint weights learned from the supplied assay classes. Conflicting model and similarity directions prompt an independent model review of the same evidence.

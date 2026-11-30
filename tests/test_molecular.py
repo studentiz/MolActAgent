@@ -323,3 +323,67 @@ def test_measurement_text_is_display_only_and_numeric_potency_is_sent(molecules)
 
     assert request("12 nM", 7.1) == request("archived 12 nM", 7.1)
     assert request("12 nM", 7.1) != request("12 nM", 7.9)
+
+
+def test_pairwise_profile_maps_randomized_sides_to_assay_labels(molecules):
+    reference, query = molecules
+    model = Replies([(evidence_reply("B", references=(1,)), False)])
+    result = MolecularClassifier(
+        model, profile="pairwise", pair_count=1, workers=1,
+    ).fit(reference, id_column="id").predict(query, id_column="id")[0]
+
+    assert result.label == "active"
+    assert result.selected_view == "pairwise"
+    assert result.decision["method"] == "pairwise_confidence_weighted_vote"
+    assert result.decision["pairs"][0]["active_side"] == "B"
+    assert result.judgments[0]["label"] == "active"
+    assert len(result.calls) == 1
+    html = report_for(result)
+    assert "Pairwise reference comparisons" in html
+    assert "supplied the final call" in html
+    assert "Selected pair comparison" in html
+    assert "same main-panel compounds" not in html
+
+
+def test_pairwise_profile_abstains_without_a_majority_of_usable_judgments():
+    reference = pd.DataFrame({
+        "id": ["a1", "a2", "a3", "i1", "i2", "i3"],
+        "smiles": [
+            "Cc1ccc(O)cc1", "Fc1ccc(O)cc1", "Clc1ccc(O)cc1",
+            "Cc1ccccc1", "Fc1ccccc1", "Clc1ccccc1",
+        ],
+        "label": ["active"] * 3 + ["inactive"] * 3,
+    })
+    query = pd.DataFrame({"id": ["q"], "smiles": ["Oc1ccccc1"]})
+    uncertain = {
+        "choice": "Uncertain", "confidence": 0.4, "reference_ids": [],
+        "rationale": "The pair does not resolve the assay outcome.",
+        "counter_evidence": "A measured close analog would help.",
+        "counter_reference_ids": [],
+    }
+    selector = MolecularClassifier(None, profile="pairwise", pair_count=3).fit(
+        reference, id_column="id",
+    )
+    records = list(selector._records)
+    records.append(make_record(query.loc[0, "smiles"], len(records), "q"))
+    selected = ReferenceJudge.select_pairs(
+        records, len(records) - 1, list(range(len(reference))), 3, strategy="contrast",
+    )
+    first_active_side = "A" if (len(records) - 1) % 2 == 0 else "B"
+    model = Replies([
+        (evidence_reply(first_active_side, references=(selected[0][0],)), False),
+        (uncertain, False),
+        (uncertain, False),
+    ])
+    result = MolecularClassifier(
+        model, profile="pairwise", pair_count=3, workers=1,
+    ).fit(reference, id_column="id").predict(query, id_column="id")[0]
+
+    assert len(result.decision["pairs"]) == 3
+    assert result.decision["decisive"] == 1
+    assert result.decision["required"] == 2
+    assert result.label == "Inconclusive"
+    assert result.reason.startswith("Only 1 of 3 pair judgments were decisive")
+    html = report_for(result)
+    assert "Each judgment compares a selected active/inactive reference pair." in html
+    assert "same main-panel compounds" not in html

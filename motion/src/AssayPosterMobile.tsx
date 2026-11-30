@@ -124,7 +124,7 @@ export const AssayPosterMobile: React.FC = () => {
 
       <section style={{ position: "absolute", top: 1224, left: 40, right: 40 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16 }}>
-          <h2 style={{ margin: 0, fontFamily: sans, fontSize: 44, fontWeight: 760, letterSpacing: "-0.04em" }}>B / predicted decision</h2>
+          <h2 style={{ margin: 0, fontFamily: sans, fontSize: 44, fontWeight: 760, letterSpacing: "-0.04em" }}>B / agent decision</h2>
           <span style={{ fontFamily: sans, fontSize: 30, fontWeight: 750, color: palette.green }}>Q2 + Q4</span>
         </div>
         <div style={{ marginTop: 14, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
@@ -132,8 +132,8 @@ export const AssayPosterMobile: React.FC = () => {
         </div>
 
         <div style={{ marginTop: 20, display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-          <strong style={{ fontFamily: sans, fontSize: 32, color: palette.ink }}>Same para position</strong>
-          <span style={{ fontFamily: sans, fontSize: 28, color: palette.softInk }}>zoomed</span>
+          <strong style={{ fontFamily: sans, fontSize: 32, color: palette.ink }}>Same position on the ring</strong>
+          <span style={{ fontFamily: sans, fontSize: 28, color: palette.softInk }}>measured comparison</span>
         </div>
         <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 9 }}>
           <MobileFocus id="R2" title="para-Cl" measurement="180 nM" status="active" active />
@@ -143,9 +143,9 @@ export const AssayPosterMobile: React.FC = () => {
       </section>
 
       <section style={{ position: "absolute", top: 1858, left: 40, right: 40, height: 290, boxSizing: "border-box", padding: "16px 18px", border: "3px solid " + palette.greenLine, background: palette.greenPale }}>
-        <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 760, letterSpacing: "0.05em", textTransform: "uppercase", color: palette.green }}>Q2 · independent review</div>
+        <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 760, letterSpacing: "0.05em", textTransform: "uppercase", color: palette.green }}>Q2 · measured comparisons</div>
         <div style={{ marginTop: 9, fontFamily: sans, fontSize: 31, fontWeight: 650, lineHeight: 1.28, letterSpacing: "-0.015em", color: palette.ink }}>
-          “{evidence.reviewedJudgments.Q2.classContrast}”
+          {evidence.reviewedJudgments.Q2.classContrastSummary}
         </div>
       </section>
 

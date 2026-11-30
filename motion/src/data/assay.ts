@@ -43,6 +43,7 @@ type EvidenceData = {
     diagnosticLabel: ActivityLabel;
     finalLabel: ActivityLabel;
     classContrast: string;
+    classContrastSummary: string;
   }>;
 };
 

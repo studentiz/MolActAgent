@@ -156,13 +156,15 @@
       "initialLabel": "active",
       "diagnosticLabel": "inactive",
       "finalLabel": "active",
-      "classContrast": "Within the shared Murcko scaffold, all active analogs carry a terminal aryl halogen (F or Cl) on the distal phenyl, while all inactive analogs carry a non-halogen substituent (OH, isopropyl, cyclopentyl)."
+      "classContrast": "Within the shared Murcko scaffold, all active analogs carry a terminal aryl halogen (F or Cl) on the distal phenyl, while all inactive analogs carry a non-halogen substituent (OH, isopropyl, cyclopentyl).",
+      "classContrastSummary": "In this small assay set, measured active compounds have F or Cl at this ring position; measured inactive compounds have other groups there."
     },
     "Q4": {
       "initialLabel": "active",
       "diagnosticLabel": "inactive",
       "finalLabel": "active",
-      "classContrast": "Within the shared scaffold, activity tracks a halogen (Cl/F) on the terminal distal aryl ring, while non-halogenated termini (phenol OH, isopropyl, cyclopentyl) are inactive."
+      "classContrast": "Within the shared scaffold, activity tracks a halogen (Cl/F) on the terminal distal aryl ring, while non-halogenated termini (phenol OH, isopropyl, cyclopentyl) are inactive.",
+      "classContrastSummary": "In this small assay set, active compounds carry a halogen at this ring position; the measured inactive examples carry different groups."
     }
   }
 }
