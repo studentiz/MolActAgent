@@ -36,7 +36,7 @@ Use isomeric SMILES when you know the stereochemistry. Add a `name` column if it
 Install Git and Python 3.12. Open a terminal in the folder where you want to keep the project, then copy these commands. The tag supplies the example files and the version pins for the chemistry environment.
 
 ```bash
-git clone --branch v0.8.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.8.1 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -147,7 +147,7 @@ molactagent molecular \
   --output-dir cell-assay-replay
 ```
 
-To replay your own work, reuse the same CSVs and pass the response file you saved with `--record`. The recording supplies the assay description, column names, and settings. The CLI checks the input files, RDKit version, and rebuilt model requests. Choose a fresh output path for another copy of the report.
+To replay your own work, reuse the same CSVs and pass the response file you saved with `--record`. The recording supplies the assay description, column names, and settings. The CLI checks the input files, RDKit version, and rebuilt model requests. v0.8.1 can replay compatible v0.7.0 panel, focused and adaptive recordings when the original files and matching RDKit version are available. Choose a fresh output path for another copy of the report.
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 
