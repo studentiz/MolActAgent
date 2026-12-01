@@ -1,40 +1,44 @@
 # How MolActAgent makes a prediction
 
-A chemist who has measured a handful of compounds in one assay can use those observations to choose the next candidate. MolActAgent combines local, example-based learning with a language model. Deterministic chemistry supplies comparable structures and values. The language model weighs what those comparisons mean for the stated endpoint. The agent retains the evidence, checks the response and combines usable judgments.
+MolActAgent uses local comparisons to assess a candidate against measured examples. The molecular classifier compares candidate structures with measured reference compounds from a single assay. The numeric classifier compares rows with the same feature definitions and units. Both retain the evidence and accepted model judgments for review.
 
-For example, Q2 in the cell assay has fluorine where measured active R2 has chlorine and measured inactive R5 has a hydroxyl group. Those two measurements come from the same cell assay. The model used the substitutions to support its prediction for Q2. The chemical inference, the observed labels, and the actual records are available side by side. [Cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2)
+## Design rationale
 
-The SMILES engine compares groups of active and inactive structures. The numeric-table engine compares a candidate with one feature row per candidate class. Both retain the model's validated decision. Their retrieval, validation and aggregation rules differ.
+**Why compare within one assay?** An activity label has meaning within an endpoint and protocol. Measurements reported in the same units can differ because the assays use different readouts or conditions. References from one assay give the model a common basis for comparison.
 
-- [Molecular binary classification](#molecular-binary-classification) explains assay inputs, reference panels and the recorded CDK2 example.
+**Why retrieve references from both classes?** The nearest compounds can all belong to one class. Retrieving active and inactive examples separately gives the model a measured contrast. In the cell-assay example, Q2 has fluorine at the site where active R2 has chlorine and inactive R5 has a hydroxyl group. The report links the model's interpretation to both measurements. [Q2 in the cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2)
+
+**What does each component decide?** The software ranks references and calculates structural or numerical differences. The model judges which differences matter for the endpoint and cites the evidence. MolActAgent checks the response format and citation IDs before aggregating the usable judgments. Experimental review assesses whether the cited measurements support the chemical argument.
+
+**Why preserve inconclusive results?** A relevant comparison can be missing, replies can fail validation, and valid judgments can disagree. Recording the reason alongside the measurements and judgments helps identify what needs review or another experiment.
+
+- [Molecular binary classification](#molecular-binary-classification) describes assay inputs, reference panels and the recorded CDK2 example.
 - [Focused molecular comparisons](#focused-molecular-comparisons) explains when a local comparison can replace the panel result.
-- [Feature-table engine](#feature-table-engine) explains numeric comparisons, tuple labels and weighted class support.
+- [Feature-table engine](#feature-table-engine) describes numeric comparisons, tuple labels and weighted class support.
 - [Model service and run checks](#model-service-and-run-checks) covers live configuration, validation and offline replay.
 - [Limits of the evidence](#limits-of-the-evidence) describes how to interpret a prediction at the bench.
 
 ## Molecular binary classification
 
-Use `molactagent molecular` or `molactagent.molecular.MolecularClassifier`
-with reference and query structures written as SMILES. Both interfaces
-use the same classifier.
-The reference table supplies the `active` and `inactive` classes. The
-query supplies its structure. The assay description tells the model what
-those classes mean and which experimental question to answer.
+The CLI command `molactagent molecular` and the Python interface
+`molactagent.molecular.MolecularClassifier` use the same classifier.
+Both receive reference and candidate structures as SMILES. The reference
+table supplies the `active` and `inactive` labels. The assay description
+defines those labels and the endpoint the model is assessing.
 [SMILES tutorial](tutorial.md#predict-from-smiles) · [Classifier source](../molactagent/molecular.py)
 
 ### Supply comparable measurements
 
-Use reference labels from a common endpoint and comparable assay conditions.
-For example, two kinase assays can report IC₅₀ in nM and still differ in
-ATP concentration, enzyme construct or readout. Such differences can
-change the apparent potency, so the assay identity and protocol matter
-when choosing analogs. Record the conditions, the units, the meaning of
-each label and how you handled replicates or qualified values such as
-`>10 µM`. The classifier checks the inputs it receives. Assay curation
-remains the user's responsibility.
+The reference labels must come from a common endpoint and comparable
+assay conditions. For example, two kinase assays can report IC₅₀ in nM
+and still differ in ATP concentration, enzyme construct or readout.
+Such differences can change the apparent potency. The assay description
+records the conditions, units, label definitions and how replicates or
+qualified values such as `>10 µM` were handled. Assay curation establishes
+comparability before the classifier checks the input files.
 
-Use stable IDs and specify stereochemistry in the SMILES where known.
-RDKit parses the structures and produces canonical isomeric SMILES.
+Stable IDs connect citations to compounds. RDKit parses each structure
+and produces canonical isomeric SMILES, preserving specified stereochemistry.
 MolActAgent rejects invalid structures and conflicting labels for an
 identical canonical reference structure. For each query it excludes
 references with the same canonical SMILES. Each other distinct isomeric structure occupies one reference slot. The first replicate with a supplied pChEMBL value represents the structure, or the first row if all lack one. Other measurements and their individual IDs remain on its record. The query is `Inconclusive`
@@ -56,14 +60,14 @@ assay description.
 
 ### Retrieve analogs and build the panel
 
-1. **Search within each class.** Rank by Tanimoto similarity on RDKit's
-   2,048-bit, radius-2 Morgan fingerprints. Tanimoto measures the overlap
-   of fingerprint bits. Searching both classes gives the model a
+1. **Reference retrieval.** The engine ranks each class separately by
+   Tanimoto similarity on RDKit's 2,048-bit, radius-2 Morgan fingerprints.
+   Tanimoto measures the overlap of fingerprint bits. Searching both classes gives the model a
    contrast even when most close references share one label. The default
    maximum is eight per class, reduced to four at that setting when six
    or fewer unique reference structures remain. A class with fewer
    eligible rows contributes its available rows.
-2. **Give the model structural context.** The prompt includes the
+2. **Structural context.** The prompt includes the
    endpoint, canonical SMILES, reference labels, supplied pChEMBL,
    fingerprint similarities and computed structural features. These
    include ring and functional-group descriptions, stereochemistry and
@@ -71,7 +75,7 @@ assay description.
    prompt can add related rows for same-scaffold, constitutional-isomer,
    halogen or stereochemical comparisons. It also summarizes some
    fingerprint features that differ in prevalence between classes.
-3. **Ask the chemical question.** The model is asked to name a structural
+3. **Chemical interpretation.** The prompt asks the model to name a structural
    contrast, place the query in relation to it, cite supporting reference
    rows and describe the strongest counter-evidence or missing
    comparison. It may return `Uncertain`. The reported main panel is the
@@ -114,10 +118,10 @@ assigns no numeric potency to Q1.
 
 ### Adaptive retrieval and independent review
 
-Choose `--molecular-profile adaptive` to adapt the reference ranking to
-your assay. Each available training structure counts once. References
-identical to the candidate's canonical structure are excluded before
-weights are calculated. Each Morgan fingerprint bit gets weight
+The `adaptive` profile ranks references with fingerprint weights derived
+from the measured activity classes. Each available training structure
+counts once. The profile excludes references identical to the candidate's
+canonical structure before calculating weights. Each Morgan fingerprint bit gets weight
 `1 + |frequency_active - frequency_inactive|`, using one pseudo-count
 for presence and one for absence in each class. The same weight applies
 whether the bit appears more often in the active or inactive class.
@@ -143,9 +147,9 @@ review. Only validated model judgments cast class votes.
 
 ### Pairwise reference comparisons
 
-Choose `--molecular-profile pairwise` when you want each candidate assessed
-through direct active/inactive comparisons. The profile selects up to the
-requested number of contrasting pairs from the supplied assay references.
+The `pairwise` profile evaluates the candidate in separate comparisons.
+It selects up to the requested number of contrasting pairs from the supplied
+assay references.
 It excludes an identical query structure and uses only the fitted reference
 table; it does not search for labels from another assay or dataset.
 
@@ -165,9 +169,9 @@ properties select and describe evidence, but do not assign the activity
 label. The prediction and HTML report preserve every pair, orientation,
 judgment, citation and API call status for review or replay.
 
-Set the number of comparisons with `--pair-count` (default `3`). If the assay
-has fewer distinct training references, the profile uses the pairs available
-and reports how many supported the decision. See the [pairwise CLI example](tutorial.md#pairwise-reference-profile).
+The default is three comparisons. If the assay has fewer distinct
+training references, the profile uses the available pairs and reports
+how many supported the decision. [Pairwise CLI example](tutorial.md#pairwise-reference-profile)
 
 ### Worked example from the CDK2 assay
 
@@ -235,14 +239,13 @@ missing comparable substitution. [Open the hydroxyl report](https://studentiz.gi
 
 ## Feature-table engine
 
-Use `molactagent run` or `MolActAgentClassifier` when you already have one
-row of numeric features per compound. These could be molecular
-descriptors or experimentally measured properties with consistent units.
-The engine also handles general numeric tables and more than two classes.
-It works from the features and class labels you supply. If two structures
-have the same descriptor vector, those features cannot distinguish
-them. Give features meaningful names and include their units, definitions
-and assay background so the model can interpret the columns.
+The feature-table engine uses one row of numeric features per candidate
+or reference. For compounds, those features can describe structures or
+experimentally measured properties. The engine also handles general
+numeric tables and more than two classes. Structures with identical
+descriptor vectors are indistinguishable in this representation. Feature
+names, units, definitions and assay background help the model interpret
+the columns.
 [Feature-table technical reference](feature-table-design.md) · [Numeric-table tutorial](tutorial.md#iris-tutorial-for-numeric-tables)
 
 ### Find local comparisons
@@ -332,8 +335,8 @@ the weights. Its `predict_with_confidence` returns the label with the
 separate final evidence score. Both values summarize the run and provide
 no estimate of accuracy on new compounds. Driver attributions count
 feature citations across tuples and sum the reported strengths by
-favored class. They help you trace the model's interpretation back to
-individual comparisons.
+favored class. These attributions connect the model's interpretations
+to individual comparisons.
 [Estimator interface](../molactagent/estimators/classifier.py) · [Numeric report guide](reports.md#reports-from-numeric-tables)
 
 <a name="19-the-ccr-regression-backend"></a>
@@ -370,9 +373,9 @@ accompanying manuscript evaluates classification.
 ### Live model configuration
 
 Both CLI engines use a service that implements the OpenAI-compatible
-**Chat Completions** interface. To start, run `molactagent init-config` and
-provide the service's `base_url`, `model_name` and `api_key`. Model names
-and request options must be supported by the chosen endpoint. For
+**Chat Completions** interface. The client configuration supplies the
+service's `base_url`, `model_name` and `api_key`. The chosen endpoint must
+support the specified model and request options. For
 molecular runs the client requests JSON mode by default. If the service
 can return JSON as text and rejects the JSON-mode parameter, use
 `--plain-json`. Reply validation still applies.
@@ -411,11 +414,11 @@ require experimental judgment.
 
 ### Replay molecular decisions
 
-Save a live run with `--record`. The schema 2 recording stores effective
-settings, software versions, hashes of inputs and requests, and responses
-or request errors. CLI recordings also store file fingerprints and column
-mappings. Replay with `--replay` and the original input files. It rebuilds
-and checks the requests and recomputes the decisions offline.
+A schema 2 recording stores effective settings, software versions,
+hashes of inputs and requests, and responses or request errors. CLI
+recordings also store file fingerprints and column mappings. Replay
+rebuilds the requests from the original input files, checks them against
+the recording and recomputes the decisions offline.
 
 Match the recorded RDKit version. v0.7.0 uses the recorded profile for
 compatible v0.6.0 recordings, and selects the original panel instructions
