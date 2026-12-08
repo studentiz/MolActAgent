@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 — 2026-12-08
+
+- Fixed checkout line endings for the public V7 replay inputs and Pages report so the documented Windows checkout uses the same files as the other platforms. V7 settings, prompts, and recorded predictions are unchanged.
+
 ## 0.9.0 — 2026-12-08
 
 - Added `unified_v7_final_r5_noextra_two_votes` as the default molecular profile. It uses the V7 reference panel, a two-active-vote threshold, and eligible V7 follow-up comparisons. Explicit earlier profiles and their schema 2 recordings remain supported.

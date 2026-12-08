@@ -4,7 +4,7 @@
 
 **MolActAgent is an open-source AI tool for prioritizing compounds for bioactivity testing.** It assesses candidate structures against measured active and inactive compounds from the same assay. The report shows the decision, the measured references and the model's reasoning. It also records why a result is inconclusive.
 
-[![Release 0.9.0](https://img.shields.io/badge/release-0.9.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.9.0)
+[![Release 0.9.1](https://img.shields.io/badge/release-0.9.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.9.1)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
@@ -26,10 +26,10 @@ The earlier `adaptive` profile was used for this retrospective cell-assay exampl
 
 ### Installation
 
-The example uses Git and Python 3.12 with the dependencies pinned in v0.9.0. The package supports Python 3.10–3.12.
+The example uses Git and Python 3.12 with the dependencies pinned in v0.9.1. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.9.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.9.1 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate

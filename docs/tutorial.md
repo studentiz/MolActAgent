@@ -19,10 +19,10 @@ The first walkthrough uses `unified_v7_final_r5_noextra_two_votes`, the CLI and 
 
 ### Install the example environment
 
-This example uses Git and Python 3.12. The v0.9.0 tag supplies the input files, saved responses and pinned chemistry dependencies.
+This example uses Git and Python 3.12. The v0.9.1 tag supplies the input files, saved responses and pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.9.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.9.1 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -197,7 +197,7 @@ The close active reference `CHEMBL232557` measured 87 nM, near the 100 nM cutoff
 
 To replay a live run, pass its original CSVs and the response file created with `--record` to `--replay`. The recording supplies the assay description, column names and settings. Replay checks the original files, the RDKit version and the rebuilt model requests. Use a fresh output path.
 
-v0.9.0 supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
+v0.9.1 supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 

@@ -6,3 +6,7 @@ examples/cell-assay/endpoint.txt text eol=lf
 docs/molecular-example.html text eol=lf
 docs/cdk2-report.html text eol=lf
 docs/cell-assay.html text eol=lf
+examples/v7-voting/*.csv text eol=lf
+examples/v7-voting/*.json text eol=lf
+examples/v7-voting/endpoint.txt text eol=lf
+docs/v7-voting-report.html text eol=lf

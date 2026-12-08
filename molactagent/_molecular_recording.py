@@ -76,6 +76,7 @@ class ReplayClient:
             "0.7.0": {"panel", "focused", "adaptive"},
             "0.8.1": {"panel", "focused", "adaptive", "pairwise"},
             "0.8.2": {"panel", "focused", "adaptive", "pairwise"},
+            "0.9.0": {"panel", "focused", "adaptive", "pairwise", "unified_v7_final_r5_noextra_two_votes"},
         }
         compatible_profile = self.settings.get("profile") in compatible_profiles.get(recorded_version, set())
         for field in ("molactagent", "rdkit"):
