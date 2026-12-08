@@ -1,143 +1,161 @@
 {
-  "calls": {
-    "query:0:panel:r0_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:0:panel:r0_panel_a0"
-      },
-      "request_sha256": "948eae8b7b0ced61c62bbad716c1204149284da78cc2654e9999a0d97e3b342f",
-      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:0:panel:r1_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:0:panel:r1_panel_a0"
-      },
-      "request_sha256": "948eae8b7b0ced61c62bbad716c1204149284da78cc2654e9999a0d97e3b342f",
-      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:0:panel:r2_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:0:panel:r2_panel_a0"
-      },
-      "request_sha256": "948eae8b7b0ced61c62bbad716c1204149284da78cc2654e9999a0d97e3b342f",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:0:panel:r3_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:0:panel:r3_panel_a0"
-      },
-      "request_sha256": "948eae8b7b0ced61c62bbad716c1204149284da78cc2654e9999a0d97e3b342f",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:0:panel:r4_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:0:panel:r4_panel_a0"
-      },
-      "request_sha256": "948eae8b7b0ced61c62bbad716c1204149284da78cc2654e9999a0d97e3b342f",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:1:panel:r0_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:1:panel:r0_panel_a0"
-      },
-      "request_sha256": "cabb532b0d01c7b66ae0e817c5232d0817589d530e89a0b258447815885e5457",
-      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:1:panel:r1_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:1:panel:r1_panel_a0"
-      },
-      "request_sha256": "cabb532b0d01c7b66ae0e817c5232d0817589d530e89a0b258447815885e5457",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:1:panel:r2_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:1:panel:r2_panel_a0"
-      },
-      "request_sha256": "cabb532b0d01c7b66ae0e817c5232d0817589d530e89a0b258447815885e5457",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:1:panel:r3_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:1:panel:r3_panel_a0"
-      },
-      "request_sha256": "cabb532b0d01c7b66ae0e817c5232d0817589d530e89a0b258447815885e5457",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
-    },
-    "query:1:panel:r4_panel_a0": {
-      "error": null,
-      "metadata": {
-        "error": null,
-        "tag": "query:1:panel:r4_panel_a0"
-      },
-      "request_sha256": "cabb532b0d01c7b66ae0e817c5232d0817589d530e89a0b258447815885e5457",
-      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+  "schema": 2,
+  "model": "scripted-example",
+  "versions": {
+    "molactagent": "0.10.0",
+    "rdkit": "2025.09.6",
+    "python": "3.12.16",
+    "pandas": "2.3.3"
+  },
+  "settings": {
+    "endpoint": "Synthetic labels for an offline vote aggregation example. No assay measurements.",
+    "series": "",
+    "pchembl_threshold": null,
+    "labels_from_pchembl": false,
+    "task_name": "Molecular activity",
+    "profile": "default",
+    "neighbors": 8,
+    "repeats": 5,
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "response_format": true,
+    "workers": 8,
+    "policy": {
+      "name": "default",
+      "neighbors": 8,
+      "small_panel_neighbors": 4,
+      "small_task_limit": 6,
+      "repeats": 5,
+      "active_votes": 2,
+      "workers": 8,
+      "timeout": 180.0,
+      "max_retries": 3,
+      "pair_count": 3,
+      "force_panel_class": true,
+      "sidechain_evidence": true,
+      "sidechain_min_fragments": 4,
+      "constitutional_isomers": true,
+      "linker_type": false,
+      "halogen_deletion": true,
+      "halogen_change_confidence": 0.5,
+      "halogen_agreement_confidence": 0.6,
+      "stereochemical_review": true,
+      "stereo_confidence": 0.6,
+      "external_references": false
     }
   },
   "inputs": {
-    "queries": "1ad5af03d6c7043d8298e90cdcc340fe057f513f2ea88a07158cdff95071831c",
-    "references": "6adf12235a5180da5019d8c917f210977658e3f781bbf1cd29aef49ac3584e80"
+    "references": "6adf12235a5180da5019d8c917f210977658e3f781bbf1cd29aef49ac3584e80",
+    "queries": "1ad5af03d6c7043d8298e90cdcc340fe057f513f2ea88a07158cdff95071831c"
   },
-  "model": "scripted-v7-example",
-  "schema": 2,
-  "settings": {
-    "endpoint": "Synthetic labels for an offline vote aggregation example. No assay measurements.",
-    "labels_from_pchembl": false,
-    "max_tokens": 16384,
-    "neighbors": 8,
-    "pchembl_threshold": null,
-    "policy": {
-      "active_votes": 2,
-      "constitutional_isomers": true,
-      "external_references": false,
-      "force_panel_class": true,
-      "halogen_agreement_confidence": 0.6,
-      "halogen_change_confidence": 0.5,
-      "halogen_deletion": true,
-      "linker_type": false,
-      "max_retries": 3,
-      "name": "unified_v7_final_r5_noextra_two_votes",
-      "neighbors": 8,
-      "pair_count": 3,
-      "repeats": 5,
-      "sidechain_evidence": true,
-      "sidechain_min_fragments": 4,
-      "small_panel_neighbors": 4,
-      "small_task_limit": 6,
-      "stereo_confidence": 0.6,
-      "stereochemical_review": true,
-      "timeout": 180.0,
-      "workers": 8
+  "calls": {
+    "query:0:panel:r0_panel_a0": {
+      "request_sha256": "02a66cf74e720c2de3af5449334f4c47bb5644cbf138438a37004d807750e726",
+      "metadata": {
+        "tag": "query:0:panel:r0_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
     },
-    "profile": "unified_v7_final_r5_noextra_two_votes",
-    "repeats": 5,
-    "response_format": true,
-    "series": "",
-    "task_name": "Molecular activity",
-    "temperature": 0.0,
-    "workers": 8
+    "query:0:panel:r1_panel_a0": {
+      "request_sha256": "02a66cf74e720c2de3af5449334f4c47bb5644cbf138438a37004d807750e726",
+      "metadata": {
+        "tag": "query:0:panel:r1_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:0:panel:r2_panel_a0": {
+      "request_sha256": "02a66cf74e720c2de3af5449334f4c47bb5644cbf138438a37004d807750e726",
+      "metadata": {
+        "tag": "query:0:panel:r2_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:0:panel:r3_panel_a0": {
+      "request_sha256": "02a66cf74e720c2de3af5449334f4c47bb5644cbf138438a37004d807750e726",
+      "metadata": {
+        "tag": "query:0:panel:r3_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:0:panel:r4_panel_a0": {
+      "request_sha256": "02a66cf74e720c2de3af5449334f4c47bb5644cbf138438a37004d807750e726",
+      "metadata": {
+        "tag": "query:0:panel:r4_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:1:panel:r0_panel_a0": {
+      "request_sha256": "3758a2ba273767c96f3f035185a1a43f924b04396ffe99f9b8f0f588c1bb5766",
+      "metadata": {
+        "tag": "query:1:panel:r0_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"active\", \"confidence\": 0.72, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:1:panel:r1_panel_a0": {
+      "request_sha256": "3758a2ba273767c96f3f035185a1a43f924b04396ffe99f9b8f0f588c1bb5766",
+      "metadata": {
+        "tag": "query:1:panel:r1_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:1:panel:r2_panel_a0": {
+      "request_sha256": "3758a2ba273767c96f3f035185a1a43f924b04396ffe99f9b8f0f588c1bb5766",
+      "metadata": {
+        "tag": "query:1:panel:r2_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:1:panel:r3_panel_a0": {
+      "request_sha256": "3758a2ba273767c96f3f035185a1a43f924b04396ffe99f9b8f0f588c1bb5766",
+      "metadata": {
+        "tag": "query:1:panel:r3_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    },
+    "query:1:panel:r4_panel_a0": {
+      "request_sha256": "3758a2ba273767c96f3f035185a1a43f924b04396ffe99f9b8f0f588c1bb5766",
+      "metadata": {
+        "tag": "query:1:panel:r4_panel_a0",
+        "error": null
+      },
+      "error": null,
+      "response": "{\"choice\": \"inactive\", \"confidence\": 0.76, \"class_contrast\": \"The supplied labels in this fixture are synthetic.\", \"test_position\": \"Scripted activity vote for this exercise.\", \"counter_evidence\": \"This example does not contain measured activity.\", \"rationale\": \"The reply tests the recorded voting rule.\"}"
+    }
   },
-  "versions": {
-    "molactagent": "0.9.0",
-    "pandas": "2.3.3",
-    "python": "3.12.16",
-    "rdkit": "2025.09.6"
-  }
+  "command": {
+    "files": {
+      "reference": "c11b1bf2a6e386ade44faaed49c9615cda722ef11370de4673b11d77b24158f2",
+      "test": "5225060d001efdf30327fc12cb8b061c28badd5a19486e29d8e1e4ace96102d9"
+    },
+    "columns": {
+      "smiles_column": "smiles",
+      "label_column": "label",
+      "id_column": "id",
+      "name_column": null,
+      "pchembl_column": null
+    },
+    "transport": {
+      "timeout_seconds": 180.0,
+      "max_retries": 3
+    }
+  },
+  "demonstration": true
 }

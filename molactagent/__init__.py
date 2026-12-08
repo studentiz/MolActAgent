@@ -1,88 +1,19 @@
-"""MolActAgent — LLM-driven contrastive predictor with a layered Python API.
-
-Regression support is experimental, remains under development, and is
-not evaluated in the accompanying manuscript. It is shared for community
-exploration and collaboration; reliability and applicability require
-further validation. See ``docs/experimental-regression.md``.
-
-Public surface, organised by intent:
-
-Engine layer (the original surface — unchanged, every existing test
-exercises this directly):
-
-    molactagent.MolActAgent
-    molactagent.CrossClassificationRegressor
-    molactagent.LLMClient
-
-High-level pipeline (the original "all-in-one" entry point — unchanged):
-
-    molactagent.run_prediction        # auto-detect task
-    molactagent.run_classification
-    molactagent.run_regression
-    molactagent.PipelineOutput, molactagent.SampleOutcome
-
-IO / validation / config (unchanged):
-
-    molactagent.load_table, molactagent.load_feature_descriptions
-    molactagent.load_background
-    molactagent.validate_inputs, molactagent.prepare_for_agent
-    molactagent.ValidationResult, molactagent.PreparedData
-    molactagent.detect_task
-    molactagent.load_llm_config, molactagent.build_llm_client
-    molactagent.LLMConfig
-
-scikit-learn-style estimators (NEW — for users who want fit/predict/
-predict_proba/score and integration with sklearn pipelines):
-
-    molactagent.MolActAgentClassifier
-    molactagent.MolActAgentRegressor
-
-Result wrappers (NEW — typed access to engine output dicts):
-
-    molactagent.ClassificationResult
-    molactagent.RegressionResult
-    molactagent.wrap_result
-
-Scanpy-style analytical namespaces (NEW — discoverable via
-tab-completion):
-
-    molactagent.pp        # preprocessing namespace
-    molactagent.tl        # tools / downstream analysis (+ alias: molactagent.tools)
-    molactagent.metrics   # classification + regression metrics
-    molactagent.datasets  # bundled examples (iris, penguins, BSLT)
-
-The two-letter Scanpy-style names are the canonical import path.
-``molactagent.tools`` is exposed as an alias of ``molactagent.tl`` for
-users who prefer the full-word convention. (We do not ship a
-``molactagent.preprocessing`` alias because the package already has
-an internal ``preprocessing`` submodule — the public preprocessing
-surface is ``molactagent.pp``.) Every namespace is a regular Python
-package — ``ma.pp.<TAB>`` shows what's available.
-
-The CLI (``molactagent run`` / ``molactagent validate`` /
-``molactagent init-config``) and the high-level ``run_*`` functions
-remain the canonical orchestrated entry points and are not
-deprecated. The estimator + namespace layer is purely additive —
-backward-compatible by construction. See ``docs/design.md`` Part III
-for how the layers fit together.
-"""
+"""MolActAgent provides molecular and numeric classification with LLM-based evidence."""
 
 import logging
 import pathlib
 from datetime import datetime
 
 from .agent import MolActAgent
-from .cross_classification import CrossClassificationRegressor
-from .estimators import MolActAgentClassifier, MolActAgentRegressor
+from .estimators import MolActAgentClassifier
 from .llm import LLMClient
 from .report import render_html_report
-from .result import ClassificationResult, DriverEntry, RegressionResult, wrap_result
+from .result import ClassificationResult, DriverEntry, wrap_result
 
-__version__ = "0.9.1"
+__version__ = "0.10.0"
 __all__ = [
     # ── engine ───────────────────────────────────────
     "MolActAgent",
-    "CrossClassificationRegressor",
     "LLMClient",
     # ── reports + logging ────────────────────────────
     "render_html_report",
@@ -90,7 +21,6 @@ __all__ = [
     # ── high-level pipeline ──────────────────────────
     "run_prediction",
     "run_classification",
-    "run_regression",
     "PipelineOutput",
     "SampleOutcome",
     # ── IO + validation ──────────────────────────────
@@ -101,17 +31,14 @@ __all__ = [
     "ValidationResult",
     "PreparedData",
     "prepare_for_agent",
-    "detect_task",
     # ── config ───────────────────────────────────────
     "load_llm_config",
     "build_llm_client",
     "LLMConfig",
-    # ── estimator wrappers (NEW) ─────────────────────
+    # ── estimator wrapper ───────────────────────────
     "MolActAgentClassifier",
-    "MolActAgentRegressor",
-    # ── result wrappers (NEW) ────────────────────────
+    # ── result wrappers ─────────────────────────────
     "ClassificationResult",
-    "RegressionResult",
     "DriverEntry",
     "wrap_result",
 ]
@@ -120,13 +47,7 @@ __all__ = [
 def __getattr__(name):
     """Lazy re-exports for the public surface.
 
-    Importing :mod:`molactagent` should be cheap; the IO / pipeline
-    helpers pull in :mod:`pandas` so we only import them when first
-    accessed. The Scanpy-style namespaces (``pp``, ``tl``, ``metrics``,
-    ``datasets``) and their full-word aliases are also lazy so that a
-    plain ``import molactagent`` doesn't pull in scikit-learn,
-    scipy.stats, RDKit, etc. unless the user actually reaches for
-    them.
+    Load IO, pipeline helpers and analytical namespaces on first access.
     """
     if name in {
         "validate_inputs",
@@ -136,14 +57,12 @@ def __getattr__(name):
         "ValidationResult",
         "PreparedData",
         "prepare_for_agent",
-        "detect_task",
     }:
         from . import io as _io
         return getattr(_io, name)
     if name in {
         "run_prediction",
         "run_classification",
-        "run_regression",
         "PipelineOutput",
         "SampleOutcome",
     }:

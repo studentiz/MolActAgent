@@ -319,8 +319,7 @@ def _decision_summary(result, selected):
         text = (f"The {_view_name(result.selected_view).lower()} supplied the final call. "
                 f"{same_label} of {len(selected)} judgments in that comparison supported {result.label}.")
     elif method == "active_vote_threshold":
-        text = (f"{counts['active']} of {planned} main-panel judgments supported active. "
-                f"This profile prioritizes the candidate at {decision['active_vote_minimum']} active votes.")
+        text = f"{counts['active']} of {planned} planned main-panel judgments supported active."
     elif method == "score_tiebreak":
         text = "The usable votes tied by count. Their total model scores resolved the tie."
     else:
@@ -328,7 +327,9 @@ def _decision_summary(result, selected):
     return text, tally
 
 
-def _run_reading(result):
+def _run_reading(result, *, demonstration=False):
+    if demonstration:
+        return "This decision comes from the saved replies for the demonstration."
     counts = result.decision.get("counts", {})
     if not counts:
         return result.reason or "No model judgment was recorded."
@@ -358,7 +359,7 @@ def _run_reading(result):
     return (", ".join(outcomes) + f'. This run required {result.decision["required"]} usable class judgments.')
 
 
-def _batch_row(anchor, result, name):
+def _batch_row(anchor, result, name, *, demonstration=False):
     panel = {ref["position"]: ref for ref in (result.evidence_references or result.references)}
     rows = dict(panel)
     selected = [v for v in result.judgments if v["view"] == result.selected_view and v["parsed"]]
@@ -395,7 +396,7 @@ def _batch_row(anchor, result, name):
     return f"""<tr><th scope="row"><a href="#{anchor}">{_compound_name(result.identifier, name)}</a></th>
 <td><strong class="status {class_name}">{_text(label)}</strong><small>{state}</small></td>
 <td><strong>{independent} distinct structures</strong><small>{" · ".join(links)}</small></td>
-<td>{evidence or _text(_run_reading(result))}</td>
+<td>{evidence or _text(_run_reading(result, demonstration=demonstration))}</td>
 <td>{limitation or "No chemical limitation recorded."}</td></tr>"""
 
 
@@ -523,7 +524,7 @@ def _call_log(calls):
 </details>"""
 
 
-def _compound_report(anchor, result, name, names, notes):
+def _compound_report(anchor, result, name, names, notes, *, demonstration=False):
     selected = [vote for vote in result.judgments if vote["view"] == result.selected_view]
     decided = result.label in CLASSES
     summary, tally = _decision_summary(result, selected)
@@ -572,12 +573,12 @@ def _compound_report(anchor, result, name, names, notes):
     selected_positions = {row["position"] for row in result.references}
     selected_label = "Selected pair comparison" if result.selected_view == "pairwise" else "Retrieved panel"
     reference_details = f"""<details class="record"><summary>All references shown to the LLM ({len(rows)})</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   {_reference_table(anchor, rows.values(), names, selected_positions, selected_label)}
 </details>""" if rows else ""
     status = f"Predicted {result.label}" if decided else "Inconclusive"
     style = result.label if decided else "inconclusive"
-    meaning = _run_reading(result)
+    meaning = _run_reading(result, demonstration=demonstration)
     comparison_note = ("The closest cited reference in each available class is shown. Where a class has no citation, "
                        "its closest available comparison is shown.") if displayed else ""
     repeats_note = ""
@@ -781,14 +782,15 @@ revealCitation();
 def render_molecular_report(results, *, endpoint, run, series="", reference_names=None, query_names=(),
                             reference_notes=None):
     names = reference_names or {}
+    demonstration = run.get("demonstration", False)
     sections = []
     contents = []
     class_links = {label: [] for label in (*CLASSES, "Inconclusive")}
     for index, result in enumerate(results):
         anchor = f"compound-{index + 1}"
         name = query_names[index] if index < len(query_names) else ""
-        sections.append(_compound_report(anchor, result, name, names, reference_notes or {}))
-        contents.append(_batch_row(anchor, result, name))
+        sections.append(_compound_report(anchor, result, name, names, reference_notes or {}, demonstration=demonstration))
+        contents.append(_batch_row(anchor, result, name, demonstration=demonstration))
         class_links[result.label].append(f'<a href="#{anchor}">{_text(result.identifier)}</a>')
     navigation = ""
     judgment_heading = (
@@ -805,14 +807,20 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
                 groups.append(f'<li><strong>{_text(heading)}</strong> · {entries}</li>')
         active = class_links["active"]
         next_assay = ""
-        if active:
+        if active and not demonstration:
             candidates = ", ".join(active) if len(active) <= 12 else f"{len(active)} candidates below"
             next_assay = (f'<p class="assay-plan"><strong>Prioritize for measurement</strong> · {candidates}. '
                           'Use the cited structures and measured references to decide what fits your assay budget.</p>')
-        navigation = f"""<section class="batch"><h2>Plan the next assay</h2>
+        title = "Recorded decisions" if demonstration else "Plan the next assay"
+        instruction = (
+            "Select a candidate to see how the software displays its decision and references."
+            if demonstration else
+            "Select a candidate to check the measured comparisons and their limitations before allocating an assay slot."
+        )
+        navigation = f"""<section class="batch"><h2>{title}</h2>
 <ul class="batch-index" aria-label="Batch predictions">{"".join(groups)}</ul>
 {next_assay}
-<p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
+<p>{instruction}</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
 <table><thead><tr><th scope="col">Candidate</th><th scope="col">{_text(judgment_heading)}</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
@@ -822,6 +830,9 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
     cutoff_html = f'<p>Assay pChEMBL cutoff · {_text(cutoff)}{rule}</p>' if cutoff is not None else ""
     series_html = f'<p>Compound series · {_text(series)}</p>' if series else ""
     mode = "From saved model responses" if run["mode"] == "replay" else "Live model assessment"
+    if demonstration:
+        mode = "Software demonstration"
+    report_title = "Molecular activity report · demonstration" if demonstration else "Molecular activity report"
     versions = run.get("versions", {})
     build = (f'<p>MolActAgent {_text(versions["molactagent"])} · RDKit {_text(versions["rdkit"])}</p>'
              if versions else "")
@@ -834,16 +845,16 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
                 break
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Molecular activity report | MolActAgent</title>
+<title>{report_title} | MolActAgent</title>
 <style>{_STYLE}</style></head><body><main>
 <header class="masthead"><b>MolActAgent</b><span>{mode}</span></header>
-<h1>Molecular activity report</h1>
+<h1>{report_title}</h1>
 <div class="assay"><strong>Assay and label definition</strong><div><p>{_text(endpoint)}</p>{cutoff_html}{series_html}</div></div>
 {navigation}
 {"".join(sections)}
 <details class="run">
   <summary>Run settings</summary>
-  <p>Requested model <code>{_text(run["model"])}</code> · Profile {_text(run.get("profile"))}
+  <p>Requested model <code>{_text(run["model"])}</code> · Comparison method {_text(run.get("profile"))}
     · Temperature {_text(run["temperature"])} · Maximum output tokens {_text(run["max_tokens"])}</p>
   {build}
 </details>

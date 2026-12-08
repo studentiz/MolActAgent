@@ -23,7 +23,7 @@ caller passed labels), feature names, the human-readable
 the original SMILES, and the scaffold metadata.
 
 A small number of pre-curated domain-background strings (EGFR,
-antiTB, BSLT) are exported as module constants — they're the
+antiTB) are exported as module constants — they're the
 backgrounds used by the project's own benchmarks and are well-
 suited to dropping into ``MolActAgent(background=...)``.
 """
@@ -74,17 +74,6 @@ ANTITB_BACKGROUND = (
     "MolWt), conformational rigidity (rotatable bonds, ring count), "
     "and specific structural motifs (MACCS bits)."
 )
-
-BSLT_BACKGROUND = (
-    "Task: regression / classification of cyclic peptide and polyketide "
-    "compounds for brine-shrimp (Artemia salina) lethality, a "
-    "general toxicity screen.\n"
-    "Target: bioactivity value (continuous regression target) OR "
-    "binary toxicity label (Pos = positive in the lethality assay; "
-    "Neg = negative or low toxicity).\n"
-    "Features: RDKit molecular descriptors and MACCS fingerprints."
-)
-
 
 # ── feature bundle dataclass ────────────────────────────────────────
 

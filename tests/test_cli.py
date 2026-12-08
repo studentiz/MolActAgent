@@ -1192,95 +1192,39 @@ class TestIrisExample:
         assert len(per_sample_html) == 6
 
 
-# ── Regression CLI smoke ────────────────────────────────────────────
+@pytest.mark.parametrize("task_args", [[], ["--task", "classification"]])
+def test_run_with_decimal_class_labels(
+    task_args, csv_pair_with_ids, tmp_workspace, write_fake_llm_config,
+    patch_pipeline_to_fake, capsys,
+):
+    ref_path, test_path = csv_pair_with_ids
+    for path in (ref_path, test_path):
+        data = pd.read_csv(path)
+        data["activity"] = data["activity"].map({"active": 0.5, "inactive": 1.5})
+        data.to_csv(path, index=False)
 
+    output_dir = tmp_workspace / "decimal_classes"
+    status = main([
+        "run", "-r", str(ref_path), "-t", str(test_path),
+        "--label-col", "activity", *_ID_ARG, "--k", "2",
+        "-o", str(output_dir), "--summary-json",
+        "--llm-config", str(write_fake_llm_config),
+        "--format", "json",
+        *task_args,
+    ])
 
-class TestRegressionCLI:
-    """Exercise the regression branch of the CLI end-to-end with the
-    FakeLLM, so a future change to ``--task`` / ``--target-col``
-    / regression output formatting would surface immediately.
-    """
+    assert status == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["class_labels"] == ["0.5", "1.5"]
+    for outcome in output["outcomes"]:
+        assert outcome["task"] == "classification"
+        assert outcome["predicted_label"] in {"0.5", "1.5", "Inconclusive"}
+        assert outcome["vote_summary"]
 
-    def test_run_regression_with_target_col_alias(
-        self,
-        tmp_workspace,
-        regression_csv_pair_with_ids,
-        write_fake_llm_config,
-        patch_pipeline_to_fake,
-    ):
-        ref_path, test_path = regression_csv_pair_with_ids
-        out_dir = tmp_workspace / "reg_out"
-        rc = main([
-            "run",
-            "-r", str(ref_path), "-t", str(test_path),
-            "--target-col", "target",
-            "--id-column", "sample_id",
-            "--k", "3",
-            "-o", str(out_dir),
-            "--llm-config", str(write_fake_llm_config),
-            *_HUMAN,
-        ])
-        assert rc == 0
-        # Standard outputs.
-        assert (out_dir / "summary.csv").exists()
-        assert (out_dir / "interpretability.md").exists()
-        assert (out_dir / "interpretability.html").exists()
-        # CSV carries the regression-specific columns.
-        import pandas as pd
-        df = pd.read_csv(out_dir / "summary.csv")
-        for col in ("task", "predicted_value", "interval_lo", "interval_hi"):
-            assert col in df.columns, (
-                f"summary.csv missing regression column {col!r}; "
-                f"actual columns = {list(df.columns)}"
-            )
-        assert (df["task"] == "regression").all()
-        assert df["predicted_value"].notna().all()
-
-    def test_explicit_task_regression_succeeds(
-        self,
-        tmp_workspace,
-        regression_csv_pair_with_ids,
-        write_fake_llm_config,
-        patch_pipeline_to_fake,
-    ):
-        ref_path, test_path = regression_csv_pair_with_ids
-        out_dir = tmp_workspace / "reg_explicit_out"
-        rc = main([
-            "run",
-            "-r", str(ref_path), "-t", str(test_path),
-            "--label-col", "target",
-            "--task", "regression",
-            "--id-column", "sample_id",
-            "--k", "3",
-            "-o", str(out_dir),
-            "--llm-config", str(write_fake_llm_config),
-            *_HUMAN,
-        ])
-        assert rc == 0
-
-    def test_task_classification_on_regression_data_fails_clearly(
-        self,
-        tmp_workspace,
-        regression_csv_pair_with_ids,
-        write_fake_llm_config,
-        patch_pipeline_to_fake,
-        capsys,
-    ):
-        ref_path, test_path = regression_csv_pair_with_ids
-        out_dir = tmp_workspace / "reg_mismatch_out"
-        rc = main([
-            "run",
-            "-r", str(ref_path), "-t", str(test_path),
-            "--label-col", "target",
-            "--task", "classification",
-            "--id-column", "sample_id",
-            "--k", "3",
-            "-o", str(out_dir),
-            "--llm-config", str(write_fake_llm_config),
-            *_HUMAN,
-        ])
-        # Mismatch should fail with a clear ValueError surfaced as
-        # a non-zero exit code, not a silent success.
-        assert rc != 0
-        err = capsys.readouterr().err.lower()
-        assert "task" in err or "classification" in err
+    summary = json.loads((output_dir / "summary.json").read_text())
+    assert summary["task"] == "classification"
+    assert summary["class_labels"] == ["0.5", "1.5"]
+    assert list(pd.read_csv(output_dir / "summary.csv")) == [
+        "test_index", "sample_id", "task", "predicted_label", "confidence",
+        "true_label", "elapsed_s", "html_report", "error",
+    ]

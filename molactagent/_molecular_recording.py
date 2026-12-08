@@ -9,6 +9,10 @@ from pathlib import Path
 from platform import python_version
 
 from . import __version__
+from ._molecular_profiles import (
+    MOLECULAR_PROFILES,
+    normalize_molecular_policy, normalize_molecular_profile,
+)
 
 
 class ReplayError(ValueError):
@@ -59,7 +63,12 @@ class ReplayClient:
         if not isinstance(payload.get("model"), str):
             raise ReplayError("The recording must contain a model name.")
         self.model_name = payload["model"]
-        self.settings = payload["settings"]
+        self.settings = payload["settings"].copy()
+        if "profile" in self.settings:
+            self.settings["profile"] = normalize_molecular_profile(self.settings["profile"])
+        if "policy" in self.settings:
+            self.settings["policy"] = normalize_molecular_policy(self.settings["policy"])
+        self.demonstration = payload.get("demonstration") is True
         self.command = payload.get("command")
         if self.command is not None and (
             not isinstance(self.command, dict)
@@ -69,6 +78,7 @@ class ReplayClient:
         self.inputs = payload["inputs"]
         versions = runtime_versions()
         recorded_version = payload["versions"].get("molactagent")
+        self.legacy_default_prompt = recorded_version in {"0.9.0", "0.9.1"}
         self.legacy_panel = recorded_version in {"0.5.0", "0.5.1"}
         self.legacy_terminal_similarity = _version_tuple(recorded_version) < (0, 8, 2)
         compatible_profiles = {
@@ -76,7 +86,8 @@ class ReplayClient:
             "0.7.0": {"panel", "focused", "adaptive"},
             "0.8.1": {"panel", "focused", "adaptive", "pairwise"},
             "0.8.2": {"panel", "focused", "adaptive", "pairwise"},
-            "0.9.0": {"panel", "focused", "adaptive", "pairwise", "unified_v7_final_r5_noextra_two_votes"},
+            "0.9.0": MOLECULAR_PROFILES,
+            "0.9.1": MOLECULAR_PROFILES,
         }
         compatible_profile = self.settings.get("profile") in compatible_profiles.get(recorded_version, set())
         for field in ("molactagent", "rdkit"):

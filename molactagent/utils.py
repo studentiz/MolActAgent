@@ -1,55 +1,14 @@
-import numpy as np
-import warnings
 import logging
+import warnings
+
+import numpy as np
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
 
-def _is_regression_target(y_ref: np.ndarray) -> bool:
-    """Decide whether ``y_ref`` should be treated as a regression target.
-
-    Heuristic: numeric dtype with either non-integer values or more
-    than 10 distinct values. Boolean and string targets are always
-    classification. Integer-valued targets with few levels (≤10) are
-    classification by default — including ordinal classification —
-    because the LLM treats the label set as discrete categories.
-    Callers who want to force regression on a small-cardinality
-    integer target can pass ``task="regression"`` explicitly at the
-    pipeline level.
-    """
-    if y_ref.dtype == bool:
-        return False
-    if not np.issubdtype(y_ref.dtype, np.number):
-        return False
-    finite = y_ref[~_isnan_safe(y_ref)] if y_ref.dtype.kind == "f" else y_ref
-    if len(finite) == 0:
-        return False
-    n_distinct = int(np.unique(finite).size)
-    try:
-        all_integer = bool(np.all(finite == finite.astype(int)))
-    except (TypeError, ValueError):
-        all_integer = False
-    if all_integer and n_distinct <= 10:
-        return False
-    return True
-
-
-def _isnan_safe(arr: np.ndarray) -> np.ndarray:
-    """``np.isnan`` that returns all-False for non-float dtypes."""
-    if arr.dtype.kind in ("f", "c"):
-        return np.isnan(arr)
-    return np.zeros(arr.shape, dtype=bool)
-
-
 def validate_inputs(X_ref, y_ref, X_test, feature_names=None):
-    """Inner validator used by ``MolActAgent.fit``.
-
-    Branches on ``y_ref`` dtype: numeric continuous targets are
-    treated as a regression task (no class-count requirements;
-    instead, no missing values, ≥3 distinct values, and a
-    non-degenerate range); everything else is treated as a
-    classification task with the existing per-class checks.
-    """
+    """Validate feature arrays and reference labels for classification."""
     if X_ref.ndim != 2:
         raise ValueError(f"X_ref must be 2D, got shape {X_ref.shape}")
     if y_ref.ndim != 1:
@@ -89,56 +48,11 @@ def validate_inputs(X_ref, y_ref, X_test, feature_names=None):
             UserWarning,
         )
 
-    is_regression = _is_regression_target(y_ref)
-
-    if is_regression:
-        nan_mask = _isnan_safe(y_ref)
-        if nan_mask.any():
-            raise ValueError(
-                f"y_ref (regression target) contains "
-                f"{int(nan_mask.sum())} NaN value(s); every reference "
-                "row must have a finite numeric target."
-            )
-        finite = y_ref.astype(float, copy=False)
-        n_distinct = int(np.unique(finite).size)
-        if n_distinct < 3:
-            raise ValueError(
-                f"y_ref (regression target) has only {n_distinct} "
-                "distinct value(s). Regression needs at least 3 "
-                "distinct values; consider treating this as a "
-                "classification task instead."
-            )
-        target_min, target_max = float(finite.min()), float(finite.max())
-        if target_max - target_min <= 0:
-            raise ValueError(
-                "y_ref (regression target) has a degenerate range "
-                f"(min={target_min}, max={target_max}); cannot perform "
-                "regression on a constant target."
-            )
-        logger.info(
-            f"Input validated [regression]: {X_ref.shape[0]} ref samples, "
-            f"{X_test.shape[0]} test samples, {n_features} features"
-        )
-        logger.info(
-            f"Target stats: min={target_min:.4g}, max={target_max:.4g}, "
-            f"mean={float(finite.mean()):.4g}, distinct={n_distinct}"
-        )
-        return
-
-    # Classification path: any string-coercible class names are
-    # acceptable; we only require at least 2 distinct classes and a
-    # complete (non-missing) label per reference row. The agent treats
-    # the actual class strings as first-class identifiers everywhere
-    # downstream, so there is no internal "Pos"/"Neg" remapping.
-    unique_labels, counts = np.unique(y_ref, return_counts=True)
-    if any(
-        lbl is None or (isinstance(lbl, float) and np.isnan(lbl))
-        for lbl in unique_labels
-    ):
+    if pd.isna(y_ref).any():
         raise ValueError(
-            "y_ref contains missing values; every reference row must "
-            "have a non-empty class label."
+            "y_ref contains missing values. Every reference row needs a class label."
         )
+    unique_labels, counts = np.unique(y_ref.astype(str), return_counts=True)
     if len(unique_labels) < 2:
         raise ValueError(
             f"y_ref must contain at least 2 distinct classes; got "

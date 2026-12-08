@@ -158,5 +158,6 @@
       "timeout_seconds": 55.0,
       "max_retries": 1
     }
-  }
+  },
+  "demonstration": true
 }

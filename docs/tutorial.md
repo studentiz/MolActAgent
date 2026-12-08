@@ -15,18 +15,18 @@ Use MolActAgent when you have measured compounds from an assay and need to decid
 
 ## Predict from SMILES
 
-SMILES is a text representation of a chemical structure. This walkthrough starts with a small offline replay that uses synthetic activity labels and scripted replies to show how the current decision rule works. The command line and Python use `unified_v7_final_r5_noextra_two_votes` by default. [Default policy and rationale](design.md#default-v7-profile)
+SMILES is a text representation of a chemical structure. For your own assay, start with [the input preparation guide](#use-your-own-data). The optional offline demonstration uses artificial labels and scripted replies to show how to open a report and replay a saved run.
 
 <a name="1-what-you-need-before-you-start"></a>
 <a name="2-getting-molactagent-onto-your-computer"></a>
 <a name="2-installing-molactagent"></a>
 
-### Install the example environment
+### Install MolActAgent
 
-This example uses Git and Python 3.12. The v0.9.1 tag supplies the input files, saved responses and pinned chemistry dependencies.
+The following commands use Git and Python 3.12 and install version 0.10.0 with pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.9.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.10.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -44,20 +44,18 @@ Run this command from the repository root after installing the example environme
 
 ```bash
 molactagent molecular \
-  --reference examples/v7-voting/reference.csv \
-  --test examples/v7-voting/query.csv \
+  --reference examples/offline-molecular/reference.csv \
+  --test examples/offline-molecular/query.csv \
   --id-column id \
-  --replay examples/v7-voting/responses.json \
-  --output-dir v7-voting-replay
+  --replay examples/offline-molecular/responses.json \
+  --output-dir molecular-replay
 ```
 
-The example records 1-butanol (`Q1`) as active and diethyl ether (`Q2`) as inactive. Replay uses the supplied inputs and saved replies without connecting to an API.
+Replay uses the supplied inputs and scripted replies without connecting to a model service. The report identifies the run as a software demonstration.
 
 ### Read a molecular prediction
 
-1. Open `v7-voting-replay/report.html` and select `Q1` (1-butanol). Two active and three inactive judgments put this candidate on the shortlist under the default rule.
-2. Select `Q2` (diethyl ether). One active and four inactive judgments give an inactive result. This example has no follow-up comparisons.
-3. Inspect `v7-voting-replay/predictions.json`. `run.profile` and `run.policy` identify the effective profile, and each decision contains the votes and final label.
+Open `molecular-replay/report.html` to see the classifications and how the report presents the selected references and judgments. The JSON file records the decisions and the effective settings.
 
 To replay the same inputs and recorded policy from Python, use the example below from the repository root.
 
@@ -69,7 +67,7 @@ import pandas as pd
 from molactagent._molecular_recording import ReplayClient
 from molactagent.molecular import MolecularClassifier
 
-case = Path("examples/v7-voting")
+case = Path("examples/offline-molecular")
 client = ReplayClient(case / "responses.json")
 classifier = MolecularClassifier(client, **client.settings)
 classifier.fit(pd.read_csv(case / "reference.csv"), id_column="id")
@@ -85,7 +83,7 @@ assert [(row.identifier, row.label) for row in results] == [("Q1", "active"), ("
 
 ### Use your own data
 
-Put the following files in the project folder. The references should share an endpoint and comparable assay conditions. [Install MolActAgent](#install-the-example-environment)
+Put the following files in the project folder. The references should share an endpoint and comparable assay conditions. [Install MolActAgent](#install-molactagent)
 
 | File | Contents |
 | --- | --- |
@@ -119,7 +117,7 @@ molactagent molecular \
   --record assay-responses.json --output-dir assay-output
 ```
 
-Open `assay-output/report.html` to review the predictions and cited measurements. The default `unified_v7_final_r5_noextra_two_votes` profile compares each candidate with references from both classes, applies the two-vote activity threshold, and runs any eligible local comparisons. [Effective defaults](design.md#default-v7-profile) The CLI also writes `predictions.json`. For an inconclusive result, the report gives the reason and the CLI returns exit code `4` after writing both outputs.
+Open `assay-output/report.html` to review the predictions and cited measurements. The CLI also writes `predictions.json`. For an inconclusive result, the report gives the reason and the CLI returns exit code `4` after writing both outputs.
 
 To resume an interrupted run, repeat the original command with `--resume`. Keep the input files, settings, output directory and recording path. Each `compound-*.json` under `.molactagent` holds a completed decision. Use new output and recording paths for an independent run.
 
@@ -149,7 +147,7 @@ molactagent molecular \
   --record cell-assay-live-responses.json --output-dir cell-assay-live
 ```
 
-The new results are written to `cell-assay-live/report.html` and may differ from the recorded run. [Published report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Adaptive retrieval design](design.md#adaptive-retrieval-and-independent-review)
+The new results are written to `cell-assay-live/report.html` and may differ from the recorded run. [Published report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Molecular comparison design](design.md#from-comparisons-to-a-recommendation)
 
 <a id="pairwise-reference-profile"></a>
 
@@ -201,7 +199,7 @@ The close active reference `CHEMBL232557` measured 87 nM, near the 100 nM cutoff
 
 To replay a live run, pass its original CSVs and the response file created with `--record` to `--replay`. The recording supplies the assay description, column names and settings. Replay checks the original files, the RDKit version and the rebuilt model requests. Use a fresh output path.
 
-v0.9.1 supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
+The current release supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 
@@ -276,8 +274,6 @@ Add `--per-sample` to save HTML, Markdown, and JSON for each query. HTML or Mark
 For each query, the numeric engine selects nearby candidate classes. In the Iris example it may compare two species or all three. Each comparison uses one reference row from each candidate class and the query's feature values. The engine checks the model's response against numerical evidence and combines the weighted votes. Inspect the candidate classes and vote evidence when judging a prediction. [Candidate selection, cost, and scores](tutorial-reference.md#how-numeric-classification-works)
 
 <a name="16-using-molactagent-from-python"></a>
-<a name="161--sklearn-style-estimators-molactagentclassifier-molactagentregressor"></a>
-
 ### Classify a numeric table in Python
 
 The bundled loader prepares arrays with consistent feature columns. Pass feature names, descriptions, and background from the loader to preserve that context in the comparisons.
@@ -313,35 +309,3 @@ for sample_id, result in zip(iris.test_index, classifier.predict_full(iris.X_tes
 - <a name="162--compound-chemistry-smiles--molactagent-in-one-call"></a>Build numeric features from SMILES for the feature-table classifier. [SMILES to numeric features](tutorial-reference.md#smiles-to-numeric-features)
 - <a name="163--downstream-analysis-loocv-baselines-calibration-attribution"></a>Inspect batches, calibration, or results on your own measured data. [Downstream analysis](tutorial-reference.md#downstream-analysis)
 - <a name="15-common-error-messages"></a><a name="17-faq"></a>Resolve input, model, and replay errors. [Troubleshooting](tutorial-reference.md#troubleshooting)
-
-<a name="11-predicting-continuous-values-regression"></a>
-
-### Experimental regression example
-
-The experimental numeric-table backend can predict continuous values. The Penguins example uses bill and flipper measurements to estimate body mass. Remove the text `species` column from the CSVs before using the CLI.
-
-```python
-from pathlib import Path
-
-import pandas as pd
-
-source = Path("examples/penguins")
-target = Path("penguins-input")
-target.mkdir(exist_ok=True)
-for filename in ("reference.csv", "test.csv"):
-    table = pd.read_csv(source / filename)
-    table.drop(columns="species").to_csv(target / filename, index=False)
-```
-
-Validate the resulting files. To run a prediction, use the same arguments with `molactagent run` and add `--task regression --llm-config llm_config.jsonc --output-dir penguins-output`.
-
-```bash
-molactagent validate \
-  --reference penguins-input/reference.csv \
-  --test penguins-input/test.csv \
-  --target-col body_mass_g --id-column sample_id \
-  --feature-descriptions examples/penguins/feature_descriptions.json \
-  --background @examples/penguins/background.txt
-```
-
-Inspect the estimated value and evidence range when present. A refused prediction means the engine withheld an estimate. In Python, `ma.datasets.load_penguins()` prepares the tables. [Regression API and outputs](tutorial-reference.md#experimental-regression) · [Current regression scope](experimental-regression.md)

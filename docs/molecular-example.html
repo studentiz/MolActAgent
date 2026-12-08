@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Molecular activity report | MolActAgent</title>
+<title>Molecular activity report · demonstration | MolActAgent</title>
 <style>
 :root {
   color-scheme: light;
@@ -151,8 +151,8 @@ th small { display: block; font-weight: 400; }
   .structures, .counter, h2, h3 { break-inside: avoid; }
 }
 </style></head><body><main>
-<header class="masthead"><b>MolActAgent</b><span>From saved model responses</span></header>
-<h1>Molecular activity report</h1>
+<header class="masthead"><b>MolActAgent</b><span>Software demonstration</span></header>
+<h1>Molecular activity report · demonstration</h1>
 <div class="assay"><strong>Assay and label definition</strong><div><p>Teaching example with synthetic labels. A reference is labelled active when
 its structure has a hydroxyl bonded directly to an aromatic carbon. The
 inactive references have no phenolic hydroxyl. The labels encode this
@@ -161,7 +161,7 @@ structural rule and do not represent measured biological activity.</p></div></di
 <article id="compound-1" aria-labelledby="compound-1-title">
   <header class="decision">
     <div><h2 id="compound-1-title">4-Fluorophenol <small>Q1</small></h2>
-      <p>The comparisons favor the active class in this assay.</p><p class="lead"><strong>Model interpretation.</strong> The test is para-fluorophenol and falls on the active side of the synthetic labeling rule because it retains the phenolic hydroxyl.</p></div>
+      <p>This decision comes from the saved replies for the demonstration.</p><p class="lead"><strong>Model interpretation.</strong> The test is para-fluorophenol and falls on the active side of the synthetic labeling rule because it retains the phenolic hydroxyl.</p></div>
     <strong class="status active">Predicted active</strong>
   </header>
   <section class="reading" id="compound-1-comparison">
@@ -206,7 +206,7 @@ structural rule and do not represent measured biological activity.</p></div></di
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (6)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th>
@@ -269,9 +269,9 @@ structural rule and do not represent measured biological activity.</p></div></di
 </article>
 <details class="run">
   <summary>Run settings</summary>
-  <p>Requested model <code>group/deepseek-free</code> · Profile panel
+  <p>Requested model <code>group/deepseek-free</code> · Comparison method panel
     · Temperature 0.0 · Maximum output tokens 16384</p>
-  <p>MolActAgent 0.9.1 · RDKit 2025.09.6</p>
+  <p>MolActAgent 0.10.0 · RDKit 2025.09.6</p>
 </details>
 
 </main>

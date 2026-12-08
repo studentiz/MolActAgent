@@ -1,12 +1,19 @@
 # Changelog
 
+## 0.10.0 — 2026-12-08
+
+- Focused the public release on molecular and numeric-table classification.
+- Updated the installation guide, command help and evidence reports to describe the default comparison method in plain language.
+- New molecular requests use the supplied assay definition for activity. Compatible saved recordings retain the prompts from their original release.
+- Moved the offline software demonstration to a descriptive path and marked its reports as demonstrations.
+
 ## 0.9.1 — 2026-12-08
 
-- Fixed checkout line endings for the public V7 replay inputs and Pages report so the documented Windows checkout uses the same files as the other platforms. V7 settings, prompts, and recorded predictions are unchanged.
+- Fixed checkout line endings for the public molecular replay inputs and Pages report so the documented Windows checkout uses the same files as the other platforms.
 
 ## 0.9.0 — 2026-12-08
 
-- Added `unified_v7_final_r5_noextra_two_votes` as the default molecular profile. It uses the V7 reference panel, a two-active-vote threshold, and eligible V7 follow-up comparisons. Explicit earlier profiles and their schema 2 recordings remain supported.
+- Updated the default molecular comparison method and retained replay compatibility for earlier methods.
 - Added a public synthetic replay case and a leave-one-out Python entry point. The CLI and Python use the same profile and save effective policy details in recordings.
 - Updated the README, tutorial, design reference, and project site to the same default and pinned installation instructions.
 
@@ -80,20 +87,16 @@
 
 ### Feature-table Documentation and Reports
 
-- Focused the README on classification and evidence reports. Marked the
-  retained regression documentation, examples and API docstrings as an
-  experimental community extension outside the manuscript's evaluation;
-  the regression implementation and interfaces are unchanged.
+- Focused the README on classification and evidence reports.
 - Added an optional interactive HTML evidence viewer for named compounds,
   enabled by presentation metadata in a classification record. The public
-  `render_html_report` signature and existing classification/regression
-  rendering paths remain compatible.
+  `render_html_report` signature and existing classification rendering paths remain compatible.
 - Preserved complete supporting and opposing explanations, feature
   rationales, local comparisons, numerical values, aggregation details
   and the original prediction record in the viewer.
 - Added an offline illustrative example and a report guide covering
   export, reference-name mappings, feature definitions and interpretation.
-- Added report regression tests for lossless records, script delimiter
+- Added report tests for lossless records, script delimiter
   escaping and template-token handling.
 
 ## 0.3.0 — 2026-09-17

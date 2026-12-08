@@ -19,16 +19,14 @@ import json
 import logging
 import pathlib
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from typing import Any, Callable
 
-import numpy as np
 import pandas as pd
 
 from .agent import MolActAgent
 from .config import LLMConfig, LLMConfigError, build_llm_client
 from .io import (
-    PreparedData,
     ValidationResult,
     load_background,
     load_feature_descriptions,
@@ -51,24 +49,12 @@ __all__ = [
     "PipelineOutput",
     "run_prediction",
     "run_classification",
-    "run_regression",
 ]
 
 
 @dataclass
 class SampleOutcome:
-    """One row of results returned to the caller.
-
-    For classification, ``predicted_label`` is the chosen class name
-    (or ``"Inconclusive"``) and ``predicted_value`` is ``None``.
-    For regression, ``predicted_label`` is the predicted value
-    formatted as a string (so summary CSV / JSONL stays one stable
-    column) and ``predicted_value`` is the float, while ``interval``
-    holds the predicted ``(lo, hi)`` range. ``true_label`` carries
-    whichever ground-truth value the test set provided (string class
-    name for classification; float for regression, accepted as a
-    string for column homogeneity).
-    """
+    """One sample's predicted class, confidence, and report paths."""
 
     test_index: int
     sample_id: str
@@ -83,8 +69,6 @@ class SampleOutcome:
     elapsed_s: float = 0.0
     error: str | None = None
     task: str = "classification"
-    predicted_value: float | None = None
-    interval: tuple[float, float] | None = None
 
     def to_summary_row(self) -> dict[str, Any]:
         return {
@@ -92,18 +76,6 @@ class SampleOutcome:
             "sample_id": self.sample_id,
             "task": self.task,
             "predicted_label": self.predicted_label,
-            "predicted_value": (
-                "" if self.predicted_value is None
-                else round(float(self.predicted_value), 4)
-            ),
-            "interval_lo": (
-                "" if self.interval is None or self.interval[0] is None
-                else round(float(self.interval[0]), 4)
-            ),
-            "interval_hi": (
-                "" if self.interval is None or self.interval[1] is None
-                else round(float(self.interval[1]), 4)
-            ),
             "confidence": self.confidence,
             "true_label": self.true_label,
             "elapsed_s": round(self.elapsed_s, 2),
@@ -317,6 +289,8 @@ def run_prediction(
         test dataset may also include this column (used as a
         ground-truth annotation in the summary if present) but is not
         required to.
+    task:
+        Optional. Accepts ``"classification"`` or ``None``.
     k:
         Maximum number of nearest neighbors per class drawn from the
         reference dataset for each test sample.
@@ -383,6 +357,8 @@ def run_prediction(
     :class:`PipelineOutput` carrying the validation result, per-sample
     outcomes, file paths of generated artefacts, and the LLM stats dict.
     """
+    if task not in (None, "classification"):
+        raise ValueError(f"task must be 'classification' or None; got {task!r}")
     if generate_explanations is not None:
         # Back-compat: --no-explanations / generate_explanations=False
         # used to disable the LLM explanation call. The new switch is
@@ -418,22 +394,6 @@ def run_prediction(
         if raise_on_validation_error:
             raise ValueError(msg)
         return PipelineOutput(validation=validation, outcomes=[])
-
-    detected_task = validation.summary.get("task", "classification")
-    if task is not None:
-        if task not in ("classification", "regression"):
-            raise ValueError(
-                f"task must be 'classification', 'regression', or None; "
-                f"got {task!r}"
-            )
-        if task != detected_task:
-            raise ValueError(
-                f"Explicit task={task!r} does not match the dataset's "
-                f"detected task ({detected_task!r}). Either change the "
-                "explicit task to match, or remove the override and "
-                "let the auto-detection take over."
-            )
-    effective_task = detected_task
 
     for w in validation.warnings:
         logger.warning(f"[validation] {w}")
@@ -477,7 +437,7 @@ def run_prediction(
         background=prepared.background,
         max_workers=max_workers,
     )
-    agent.fit(prepared.X_ref, prepared.y_ref, task=effective_task)
+    agent.fit(prepared.X_ref, prepared.y_ref)
 
     n_test = prepared.X_test.shape[0]
     outcomes: list[SampleOutcome] = []
@@ -490,43 +450,17 @@ def run_prediction(
             if prepared.test_true_labels is not None
             else None
         )
-        truth = (
-            None if truth_raw is None
-            else (
-                f"{float(truth_raw):.4g}" if effective_task == "regression"
-                else str(truth_raw)
-            )
-        )
+        truth = None if truth_raw is None else str(truth_raw)
         t0 = time.time()
         try:
             result = agent.predict_one(prepared.X_test[i], test_id=i)
             elapsed = time.time() - t0
-
-            if effective_task == "regression":
-                pv = result.get("predicted_value")
-                iv = result.get("interval") or (None, None)
-                if pv is None:
-                    display_label = "REFUSED"
-                    pv_for_outcome: float | None = None
-                    interval_for_outcome: tuple[float, float] | None = None
-                else:
-                    display_label = f"{float(pv):.4g}"
-                    pv_for_outcome = float(pv)
-                    if iv[0] is not None and iv[1] is not None:
-                        interval_for_outcome = (float(iv[0]), float(iv[1]))
-                    else:
-                        interval_for_outcome = None
-            else:
-                display_label = result.get("final_label", "Inconclusive")
-                pv_for_outcome = None
-                interval_for_outcome = None
 
             md_text = ""
             if needs_explanation_call:
                 md_text = agent.generate_explanation(
                     result,
                     class_labels=prepared.class_labels,
-                    target_name=label_column,
                 )
 
             html_path = md_path = json_path = None
@@ -554,7 +488,7 @@ def run_prediction(
             outcome = SampleOutcome(
                 test_index=i,
                 sample_id=sample_id,
-                predicted_label=display_label,
+                predicted_label=result.get("final_label", "Inconclusive"),
                 confidence=float(result.get("confidence", 0.0)),
                 true_label=truth,
                 raw_result=result,
@@ -563,9 +497,6 @@ def run_prediction(
                 explanation_md_path=md_path,
                 raw_json_path=json_path,
                 elapsed_s=elapsed,
-                task=effective_task,
-                predicted_value=pv_for_outcome,
-                interval=interval_for_outcome,
             )
         except Exception as exc:
             elapsed = time.time() - t0
@@ -581,7 +512,6 @@ def run_prediction(
                 raw_result={},
                 elapsed_s=elapsed,
                 error=str(exc),
-                task=effective_task,
             )
 
         outcomes.append(outcome)
@@ -607,13 +537,8 @@ def run_prediction(
                     {
                         "validation_summary": validation.summary,
                         "validation_warnings": validation.warnings,
-                        "task": effective_task,
+                        "task": prepared.task,
                         "class_labels": list(prepared.class_labels),
-                        "target_range": (
-                            list(prepared.target_range)
-                            if prepared.target_range is not None
-                            else None
-                        ),
                         "rows": rows,
                         "llm_stats": getattr(llm_client, "stats", {}) or {},
                     },
@@ -666,41 +591,5 @@ def run_classification(
     label_column: str,
     **kwargs,
 ) -> PipelineOutput:
-    """Classification-only convenience wrapper around
-    :func:`run_prediction`.
-
-    Asserts the auto-detected task is classification; raises
-    ``ValueError`` otherwise so the caller doesn't accidentally feed
-    a continuous-target dataset into the classification path.
-    """
-    return run_prediction(
-        reference, test, label_column,
-        task="classification",
-        **kwargs,
-    )
-
-
-def run_regression(
-    reference: str | pathlib.Path | pd.DataFrame,
-    test: str | pathlib.Path | pd.DataFrame,
-    target_column: str,
-    **kwargs,
-) -> PipelineOutput:
-    """Experimental regression convenience wrapper around
-    :func:`run_prediction`.
-
-    The regression backend remains under development and is not evaluated
-    in the accompanying manuscript. It is shared for community exploration
-    and collaboration; reliability and applicability require further
-    validation. See ``docs/experimental-regression.md``.
-
-    Argument ``target_column`` is a semantic alias for
-    ``label_column`` — same column-pointer mechanism, different
-    word for the regression case. Asserts the auto-detected task is
-    regression; raises ``ValueError`` otherwise.
-    """
-    return run_prediction(
-        reference, test, target_column,
-        task="regression",
-        **kwargs,
-    )
+    """Convenience wrapper around :func:`run_prediction` for classification."""
+    return run_prediction(reference, test, label_column, **kwargs)

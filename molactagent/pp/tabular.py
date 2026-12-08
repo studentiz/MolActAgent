@@ -48,7 +48,6 @@ class TabularBundle:
     feature_descriptions: dict[str, str] | None
     background: str | None
     class_labels: list[str]
-    target_range: tuple[float, float] | None
     test_index: pd.Index
     task: str
     validation: _io.ValidationResult
@@ -126,7 +125,6 @@ def load_dataset(
             feature_descriptions=fdescs,
             background=bg_text,
             class_labels=[],
-            target_range=None,
             test_index=pd.Index([]),
             task=validation.summary.get("task", "classification"),
             validation=validation,
@@ -148,7 +146,6 @@ def load_dataset(
         feature_descriptions=prepared.feature_descriptions,
         background=prepared.background,
         class_labels=list(prepared.class_labels),
-        target_range=prepared.target_range,
         test_index=prepared.test_index,
         task=prepared.task,
         validation=validation,

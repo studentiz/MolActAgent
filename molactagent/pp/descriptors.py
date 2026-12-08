@@ -3,7 +3,7 @@
 Direct port of the ``DESCRIPTOR_FUNCS`` / ``DESCRIPTOR_DESCRIPTIONS``
 constants from ``scripts/prepare_features.py``. The catalogue is the
 26-descriptor selection that the project's compound-classification
-benchmarks have used since the antiTB / BSLT runs.
+benchmarks use.
 
 Why these 26 specifically? They are LLM-interpretable: each has a
 short, plain-English description that can be surfaced to the LLM

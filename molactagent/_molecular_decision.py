@@ -1,4 +1,4 @@
-"""Reference-panel voting and follow-up decisions for the frozen V7 profile."""
+"""Decisions from the reference comparisons and follow-up reviews."""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -6,9 +6,9 @@ from dataclasses import dataclass
 import numpy as np
 from rdkit import Chem
 
-from ._molecular_profiles import V7
+from ._molecular_profiles import DEFAULT_POLICY
 from ._molecules import CLASSES
-from ._v7_evidence import FinalChoice, PairChoice
+from ._molecular_comparisons import FinalChoice, PairChoice
 
 
 @dataclass
@@ -61,11 +61,11 @@ def _opposite_active(records, fold, indices):
 
 
 def assess(judge, records, fold, indices, *, dataset, tag, neighbors, repeats, pool):
-    size = V7.small_panel_neighbors if neighbors == V7.neighbors and len(indices) + 1 <= V7.small_task_limit else neighbors
+    size = DEFAULT_POLICY.small_panel_neighbors if neighbors == DEFAULT_POLICY.neighbors and len(indices) + 1 <= DEFAULT_POLICY.small_task_limit else neighbors
     active, inactive = judge.select_panel(records, fold, indices, n_per_class=size)
     stereo_prompt = None
     pairs = []
-    if V7.stereochemical_review and _opposite_active(records, fold, indices):
+    if DEFAULT_POLICY.stereochemical_review and _opposite_active(records, fold, indices):
         stereo_prompt = judge.build_stereo_gate_pair_prompt(dataset, records, fold, indices)
         pair_futures = []
         for i, (a, b, score) in enumerate(judge.select_pairs(records, fold, indices, judge.n_pairs, strategy=judge.pair_strategy)):
@@ -76,19 +76,19 @@ def assess(judge, records, fold, indices, *, dataset, tag, neighbors, repeats, p
         pairs = [future.result() for future in pair_futures]
 
     messages = judge.build_panel_prompt(dataset, records, fold, indices, active, inactive)
-    futures = [pool.submit(judge.judge_panel, messages, tag=f"{tag}:panel:r{repeat}", force_decision=V7.force_panel_class)
+    futures = [pool.submit(judge.judge_panel, messages, tag=f"{tag}:panel:r{repeat}", force_decision=DEFAULT_POLICY.force_panel_class)
                for repeat in range(repeats)]
     judgments = [future.result() for future in futures]
-    label, confidence, decision = panel_decision(judgments, minimum_active=V7.active_votes)
+    label, confidence, decision = panel_decision(judgments, minimum_active=DEFAULT_POLICY.active_votes)
     decision["initial_label"] = label
-    decision["active_vote_minimum"] = V7.active_votes
+    decision["active_vote_minimum"] = DEFAULT_POLICY.active_votes
     decision["focused"] = []
     view = "panel"
 
-    deletion_prompt = judge.build_halogen_deletion_prompt(dataset, records, fold, indices) if V7.halogen_deletion else None
+    deletion_prompt = judge.build_halogen_deletion_prompt(dataset, records, fold, indices) if DEFAULT_POLICY.halogen_deletion else None
     deletion = judge.judge_panel(deletion_prompt, tag=f"{tag}:halogen_deletion") if deletion_prompt else None
     if deletion is not None:
-        cutoff = V7.halogen_agreement_confidence if deletion.label == label else V7.halogen_change_confidence
+        cutoff = DEFAULT_POLICY.halogen_agreement_confidence if deletion.label == label else DEFAULT_POLICY.halogen_change_confidence
         applied = deletion.parsed_ok and deletion.label in CLASSES and deletion.confidence >= cutoff
         decision["focused"].append({"view": "halogen_deletion", "label": deletion.label,
                                     "confidence": deletion.confidence, "applied": applied})
@@ -97,7 +97,7 @@ def assess(judge, records, fold, indices, *, dataset, tag, neighbors, repeats, p
 
     stereo = judge.judge_panel(stereo_prompt, tag=f"{tag}:stereo_gate_pair") if stereo_prompt else None
     if pairs:
-        if stereo and stereo.parsed_ok and stereo.label in CLASSES and stereo.confidence >= V7.stereo_confidence:
+        if stereo and stereo.parsed_ok and stereo.label in CLASSES and stereo.confidence >= DEFAULT_POLICY.stereo_confidence:
             view, label, confidence = "stereo_gate_pair", stereo.label, stereo.confidence
         else:
             pair_label, pair_confidence, _ = judge.aggregate(pairs)

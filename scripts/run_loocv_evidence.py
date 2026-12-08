@@ -3,9 +3,9 @@ Leave-one-out cross-validation (LOOCV) on evidence-table CSVs:
   MolActAgent (configurable K, default 3), pure LLM baseline, and ML baselines.
 
 Example:
-  python scripts/run_loocv_evidence.py --dataset both --k 3
+  python scripts/run_loocv_evidence.py --dataset antiTB --k 3
   python scripts/run_loocv_evidence.py --csv data/antiTB_evidence_table.csv --k 3
-  python scripts/run_loocv_evidence.py --dataset both --skip-llm   # ML only
+  python scripts/run_loocv_evidence.py --dataset antiTB --skip-llm   # ML only
 
 NOTE — NOT YET MIGRATED TO THE MULTI-CLASS PIPELINE.
 
@@ -93,15 +93,6 @@ BACKGROUND_ANTITB = (
     "Neg 表示无显著活性（inactive）。\n"
     "特征为 RDKit 分子描述符与 MACCS 结构指纹（与 MolActAgent 默认管线一致）。"
 )
-
-BACKGROUND_BSLT = (
-    "任务背景：数据集包含环肽类与聚酮类化合物，以盐水虾（Artemia salina）"
-    "致死毒性试验衡量与安全性相关的毒性风险。\n"
-    "标签语义：Pos 表示在该毒性试验中呈阳性/有毒性（文献中记为 active）；"
-    "Neg 表示阴性或低毒（inactive）。\n"
-    "特征为 RDKit 分子描述符与 MACCS 结构指纹。"
-)
-
 
 def pure_llm_predict_one(
     llm: LLMClient,
@@ -411,19 +402,19 @@ def main():
     parser = argparse.ArgumentParser(description="LOOCV on evidence CSVs")
     parser.add_argument(
         "--dataset",
-        choices=["antiTB", "BSLT", "both"],
-        default="both",
+        choices=["antiTB"],
+        default="antiTB",
         help="Preset CSVs under data/",
     )
     parser.add_argument(
         "--csv",
         type=str,
         default=None,
-        help="Single CSV path (overrides --dataset). Use --background with antitb|bslt.",
+        help="Single CSV path (overrides --dataset). Uses the antiTB assay background.",
     )
     parser.add_argument(
         "--background",
-        choices=["antitb", "bslt"],
+        choices=["antitb"],
         default="antitb",
         help="Task description for LLM when using --csv (default: antitb)",
     )
@@ -498,23 +489,8 @@ def main():
 
     runs: list[dict] = []
 
-    if args.csv:
-        csv_paths = [pathlib.Path(args.csv).resolve()]
-        backgrounds = [
-            BACKGROUND_ANTITB if args.background == "antitb" else BACKGROUND_BSLT
-        ]
-    elif args.dataset == "antiTB":
-        csv_paths = [project_root / "data" / "antiTB_evidence_table.csv"]
-        backgrounds = [BACKGROUND_ANTITB]
-    elif args.dataset == "BSLT":
-        csv_paths = [project_root / "data" / "BSLT_evidence_table.csv"]
-        backgrounds = [BACKGROUND_BSLT]
-    else:
-        csv_paths = [
-            project_root / "data" / "antiTB_evidence_table.csv",
-            project_root / "data" / "BSLT_evidence_table.csv",
-        ]
-        backgrounds = [BACKGROUND_ANTITB, BACKGROUND_BSLT]
+    csv_paths = [pathlib.Path(args.csv).resolve()] if args.csv else [project_root / "data" / "antiTB_evidence_table.csv"]
+    backgrounds = [BACKGROUND_ANTITB]
 
     for csv_path, bg in zip(csv_paths, backgrounds):
         logger.info(f"\n########## {csv_path.name} ##########")

@@ -334,23 +334,6 @@ def test_classifier_in_code_credentials_fit_predict(
     assert labels.shape == (X_test.shape[0],)
 
 
-# ── MolActAgentRegressor: in-code credentials path ──────────────────
-
-
-def test_regressor_in_code_credentials_construction():
-    reg = ma.MolActAgentRegressor(
-        api_key="sk-fake",
-        base_url="https://example.com/v1",
-        model_name="fake-model",
-        k=5,
-    )
-    assert reg.api_key == "sk-fake"
-    assert reg.base_url == "https://example.com/v1"
-    assert reg.model_name == "fake-model"
-    assert reg.k == 5
-    assert reg._agent is None
-
-
 # ── pandas DataFrame auto-inference of feature_names ───────────────
 
 
@@ -426,9 +409,7 @@ def test_back_compat_llm_config_path_still_works(
     assert clf.predict(X_test).shape == (X_test.shape[0],)
 
 
-# ── sklearn integration smoke tests (regression: real-LLM e2e
-#    revealed that estimators without BaseEstimator inheritance
-#    fail sklearn 1.6+'s tag introspection) ─────────────────────────
+# ── sklearn integration smoke tests ──────────────────────────
 
 
 def test_classifier_passes_sklearn_is_classifier_check():
@@ -448,14 +429,6 @@ def test_classifier_passes_sklearn_is_classifier_check():
     # The tags-system call itself must not raise.
     tags = clf.__sklearn_tags__()
     assert tags.estimator_type == "classifier"
-
-
-def test_regressor_passes_sklearn_is_regressor_check():
-    from sklearn.base import is_regressor
-    reg = ma.MolActAgentRegressor(api_key="sk-x", base_url="u", model_name="m")
-    assert is_regressor(reg)
-    tags = reg.__sklearn_tags__()
-    assert tags.estimator_type == "regressor"
 
 
 def test_classifier_sklearn_clone_round_trip(fake_llm):
@@ -496,23 +469,6 @@ def test_classifier_sklearn_clone_round_trip(fake_llm):
     )
 
 
-def test_regressor_sklearn_clone_round_trip():
-    """Same agent_kwargs round-trip test for the regressor."""
-    from sklearn.base import clone
-    original = ma.MolActAgentRegressor(
-        api_key="sk-x", base_url="u", model_name="m",
-        target_name="body_mass_g",
-        k=5,
-        # Ad-hoc CCR kwarg flows through agent_kwargs:
-        ccr_aggregator="mean",
-    )
-    cloned = clone(original)
-    assert cloned.api_key == "sk-x"
-    assert cloned.target_name == "body_mass_g"
-    assert cloned.k == 5
-    assert cloned.agent_kwargs == {"ccr_aggregator": "mean"}
-
-
 def test_classifier_cross_val_score_doesnt_fail_at_setup(fake_llm, monkeypatch):
     """Smoke-test that ``cross_val_score`` reaches the fit/predict
     stage instead of failing on ``__sklearn_tags__`` lookup. We
@@ -536,3 +492,13 @@ def test_classifier_cross_val_score_doesnt_fail_at_setup(fake_llm, monkeypatch):
     )
     assert scores.shape == (2,)
     assert all(0.0 <= float(s) <= 1.0 for s in scores)
+
+
+
+@pytest.mark.parametrize("task", [None, "classification"])
+def test_agent_fits_decimal_class_labels(fake_llm, task):
+    X = [[1.0, 2.0], [1.1, 2.1], [4.0, 5.0], [4.1, 5.1]]
+    labels = np.array([0.1, 0.1, 0.2, 0.2], dtype=np.float32)
+    agent = ma.MolActAgent(fake_llm).fit(X, labels, task=task)
+    assert agent.class_labels == ["0.1", "0.2"]
+    assert agent.task == "classification"

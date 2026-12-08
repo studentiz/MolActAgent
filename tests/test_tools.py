@@ -6,10 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from molactagent import (
-    MolActAgentClassifier,
-    MolActAgentRegressor,
-)
+from molactagent import MolActAgentClassifier
 from molactagent.tl import (
     aggregate_drivers,
     compare_baselines,
@@ -51,28 +48,6 @@ def test_loocv_classification_runs(
         assert "raw" in r
 
 
-def test_loocv_regression_runs(
-    regression_reference, fake_llm,
-):
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X = regression_reference[feature_cols].to_numpy(dtype=float)
-    y = regression_reference["target"].to_numpy(dtype=float)
-
-    reg = MolActAgentRegressor(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    )
-
-    result = loocv(reg, X, y, progress=False)
-    assert result.task == "regression"
-    assert result.n_folds == len(y)
-    assert result.metrics.n == len(y)
-    # Predictions are floats (or NaN for refusals).
-    assert result.predictions.dtype == float
-
-
 def test_loocv_dataframe_excludes_raw(
     multiclass_reference, fake_llm,
 ):
@@ -110,6 +85,27 @@ def test_kfold_cv_classification(
     assert result.n_folds == 3
     # Stratified split — all 12 rows assigned exactly once.
     assert sum(1 for _ in result.fold_records) == 12
+
+
+@pytest.mark.parametrize(
+    ("run_cv", "cv_kwargs"),
+    [(loocv, {}), (kfold_cv, {"n_splits": 2})],
+)
+def test_cv_treats_float_class_ids_as_labels(run_cv, cv_kwargs):
+    from sklearn.neighbors import KNeighborsClassifier
+
+    class FloatLabelClassifier(KNeighborsClassifier):
+        def fit(self, X, y):
+            return super().fit(X, y.astype(str))
+
+    X = np.repeat([[0.0], [1.0]], 4, axis=0)
+    y = np.repeat([0.5, 1.5], 4)
+
+    report = run_cv(FloatLabelClassifier(n_neighbors=1), X, y, progress=False, **cv_kwargs)
+
+    assert report.metrics.class_labels == ["0.5", "1.5"]
+    assert report.metrics.accuracy == 1.0
+    assert all(isinstance(record["true"], float) for record in report.fold_records)
 
 
 # ── compare_baselines ───────────────────────────────────────────
@@ -169,26 +165,7 @@ def test_compare_baselines_default_keyword():
         _DEFAULT_CLF_BASELINES,
         _resolve_baseline_keyword,
     )
-    assert _resolve_baseline_keyword("default", "classification") == _DEFAULT_CLF_BASELINES
-
-
-def test_compare_baselines_regression(
-    regression_reference, fake_llm,
-):
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X = regression_reference[feature_cols].to_numpy(dtype=float)
-    y = regression_reference["target"].to_numpy(dtype=float)
-
-    comp = compare_baselines(
-        molactagent_estimator=None,
-        X=X, y=y,
-        baselines=["KNN3", "Ridge"],
-        cv="loocv",
-        include_molactagent=False,
-        progress=False,
-    )
-    assert "KNN3" in comp.methods
-    assert "Ridge" in comp.methods
+    assert _resolve_baseline_keyword("default") == _DEFAULT_CLF_BASELINES
 
 
 # ── calibration ──────────────────────────────────────────────────
@@ -240,20 +217,7 @@ def test_expected_calibration_error_scalar():
 
 
 def test_calibration_correctly_handles_binary_integer_labels():
-    """Regression test for an earlier implementation-comment
-    mismatch.
-
-    The previous ``_correctness_array`` heuristic tried floats
-    first and only fell back to string equality on coercion
-    failure. Binary integer labels (``[0, 1, 0, 1]``) coerce to
-    floats, so they were silently treated as a regression task —
-    correctness was computed as ``|y - y_hat| < median(error)``,
-    which is nonsensical for binary classification.
-
-    The fixed implementation routes through
-    :func:`molactagent.tl.evaluation._detect_task` and treats
-    integer labels with ≤10 distinct values as classification.
-    """
+    """Numeric labels use the same correctness rule as string labels."""
     # 3 correct out of 4 — the only honest answer is 75%.
     y_true = [0, 1, 0, 1]
     y_pred = [0, 1, 0, 0]

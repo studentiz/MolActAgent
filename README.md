@@ -4,7 +4,7 @@
 
 **MolActAgent helps chemistry researchers decide which compounds to test next when activity data is limited.** It uses the measurements you already have to suggest a shortlist and shows which measured compounds support each recommendation.
 
-[![Release 0.9.1](https://img.shields.io/badge/release-0.9.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.9.1)
+[![Release 0.10.0](https://img.shields.io/badge/release-0.10.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.10.0)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
@@ -14,7 +14,7 @@
 
 Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.
 
-An inactive compound on the shortlist costs an assay slot. A genuinely active compound left off the shortlist may never get tested. MolActAgent gives more weight to keeping promising candidates under consideration, so you can review the evidence before committing resources. [Rationale for the decision rule](docs/design.md#default-v7-profile)
+An inactive compound on the shortlist costs an assay slot. A genuinely active compound left off the shortlist may never get tested. The shortlist gives you an evidence-based starting point to review before committing resources.
 
 ## How it works
 
@@ -30,7 +30,7 @@ A conventional supervised classifier fits a model to labeled compounds and uses 
 Use Git and Python 3.12 for the pinned release setup. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.9.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.10.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -59,7 +59,7 @@ SMILES is a text representation of a compound's structure. Use unique IDs and ke
 <a name="command-line-usage"></a>
 <a name="run-a-live-prediction"></a>
 
-Create a model configuration with `molactagent init-config --path llm_config.jsonc`. Fill in `api_key`, `base_url` and `model_name` for a compatible service. The service receives the assay description and selected compound data. [Model configuration](docs/tutorial.md#use-a-live-model)
+Create a model configuration with `molactagent init-config --path llm_config.jsonc`. Fill in `api_key`, `base_url` and `model_name` for a compatible service. The service receives the assay description and selected compound data. If you want to replay a run later, keep the input files and the response recording with your lab's records. [Model configuration](docs/tutorial.md#use-a-live-model)
 
 ```bash
 molactagent molecular \
@@ -71,7 +71,7 @@ molactagent molecular \
 
 <a name="read-the-chemistry-behind-the-decision"></a>
 
-The command writes `assay-output/report.html` and `assay-output/predictions.json`. An inconclusive query returns exit code `4` and still produces both files. This command uses `unified_v7_final_r5_noextra_two_votes`. Write `--molecular-profile unified_v7_final_r5_noextra_two_votes` to pin the policy explicitly. [Live-run walkthrough and recovery](docs/tutorial.md#run-your-own-candidate-batch) · [Pairwise comparisons](docs/tutorial.md#pairwise-reference-profile)
+The command writes `assay-output/report.html` and `assay-output/predictions.json`. An inconclusive query returns exit code `4` and still produces both files. [Live-run walkthrough and recovery](docs/tutorial.md#run-your-own-candidate-batch)
 
 <a name="run-the-same-assessment-from-python"></a>
 
@@ -85,7 +85,6 @@ MolActAgent also supports classification from precomputed numeric features, with
 
 - [Tutorial reference](docs/tutorial-reference.md) covers command options, Python interfaces and troubleshooting.
 - [Report guide](docs/reports.md) explains molecular and numeric outputs.
-- [Experimental regression](docs/experimental-regression.md) covers continuous numeric targets.
 - [Changelog](CHANGELOG.md) records algorithm and compatibility changes by release.
 - [Development and tests](docs/tutorial-reference.md#development-and-tests) · [Contributing](CONTRIBUTING.md)
 

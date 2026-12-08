@@ -1,26 +1,16 @@
 """Prompt templates for MolActAgent.
 
-Three prompts drive the system:
+Two prompts drive the system:
 
   1. ``build_tuple_prompt``
      A single per-tuple call that asks the LLM to identify the key
      discriminative drivers, justify why each one matters in domain
      terms, weigh counter-evidence, and emit a structured JSON verdict
-     across M candidate classes. Used by classification directly and
-     — twice per test sample — by the regression backend (CCR), which
-     reformulates regression as two multi-class classifications over
-     target bins and feature clusters.
+     across M candidate classes.
 
   2. ``build_explanation_prompt``
      A single end-of-pipeline call that turns the aggregated per-tuple
-     reasoning into a Markdown report (tables, sections, narrative)
-     for classification.
-
-  3. ``build_regression_explanation_prompt``
-     The regression-flavoured analogue of the explanation prompt;
-     consumes the CCR result schema and produces a numeric-prediction
-     report with per-feature direction (increases / decreases / mixed)
-     derived from the per-feature Pearson correlation with the target.
+     reasoning into a Markdown report with tables and narrative.
 
 A small ``build_feedback_messages`` helper supports retrying the
 contrastive call when a rule-based check fails.
@@ -71,12 +61,9 @@ class PromptBuilder:
         nearest reference-set neighbours, all sharing the same column
         layout. The LLM perceives the local "texture" by reading
         across the neighbour rows: a stable cluster looks like a
-        column of identical values/labels; a boundary looks like a
-        mix; a gradient looks like a monotone trend.
+        column of identical labels, while a boundary looks like a mix.
 
-        ``ref_value`` and ``neighbour_values`` carry whatever the
-        task at hand calls a "value" — class label for
-        classification, target number for regression — already
+        ``ref_value`` and ``neighbour_values`` carry the class labels
         formatted as strings.
         """
         names = feature_names if feature_names is not None else self.feature_names
@@ -647,229 +634,6 @@ class PromptBuilder:
             f"given a {n_total}-sample reference set and {n_comp} "
             "evaluated tuples. Mention whether more reference data "
             "would materially change the picture.\n"
-            "\n"
-            "## Recommended Next Steps\n"
-            "Numbered list (1. 2. 3.) of 2-4 concrete actions a "
-            "domain expert should take next."
-        )
-
-        return [
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": "\n".join(data)},
-        ]
-
-    # ── regression explanation (single Markdown call) ────────────────
-
-    def build_regression_explanation_prompt(
-        self,
-        result: dict,
-        background: str | None = None,
-        target_name: str = "target",
-    ) -> list[dict]:
-        """Build a Markdown report from a CCR regression result.
-
-        Consumes the schema produced by
-        :class:`molactagent.cross_classification.CrossClassificationRegressor`,
-        which is also the schema ``MolActAgent.predict_one`` returns
-        for ``task='regression'``:
-
-          - ``predicted_value`` (float or None for refused predictions)
-          - ``interval`` (tuple)
-          - ``confidence``
-          - ``confidence_basis`` (dict)
-          - ``reference_info`` (target_range, n_target_bins,
-             n_feature_clusters, etc.)
-          - ``test_feature_values`` (feature_name -> value)
-          - ``tuple_results`` (one row per CCR phase — Phase 1 over
-             target bins and Phase 2 over feature clusters — each
-             with the phase's mean target across its picked refs,
-             the empirical interval, the phase's drivers and a
-             rationale; older bootstrap-tuple-shaped results are
-             also rendered correctly)
-          - ``driver_attribution`` (per-feature direction-aware,
-             ``dominant_direction`` set from the feature -> target
-             Pearson correlation)
-        """
-        attribution = result.get("driver_attribution", [])
-        tuples = result.get("tuple_results") or []
-        ri = result.get("reference_info", {})
-        cb = result.get("confidence_basis", {})
-
-        n_total = ri.get("total_reference_samples", "?")
-        n_comp = ri.get("n_comparisons", "?")
-        target_range = ri.get("target_range")
-
-        predicted = result.get("predicted_value")
-        interval = result.get("interval") or (None, None)
-        conf = result.get("confidence", 0.0) or 0.0
-
-        if predicted is None:
-            verdict_line = (
-                f"Predicted {target_name}: REFUSED — the assembled "
-                "evidence was too thin or contradictory to produce a "
-                "responsible estimate."
-            )
-        else:
-            verdict_line = (
-                f"Predicted {target_name}: "
-                f"{self._fmt_value(predicted, 4)} "
-                f"(interval [{self._fmt_value(interval[0], 4)}, "
-                f"{self._fmt_value(interval[1], 4)}])"
-            )
-
-        system_msg = (
-            "You are an analyst writing a regression-prediction "
-            "report for a client who submitted a single sample. The "
-            f"client wants to know: what value of {target_name} does "
-            "the sample most likely take, and WHY?\n\n"
-            "Write the report ABOUT THE SUBMITTED SAMPLE — its "
-            "measured properties, where it sits relative to known "
-            "examples, and what that position implies for the target "
-            "value. Treat yourself as the analyst who personally "
-            "weighed the evidence; do NOT describe the system's "
-            "internals as the topic.\n\n"
-            "RULES\n"
-            "-----\n"
-            "- Output ONLY Markdown. Do not wrap the entire response "
-            "in a code fence.\n"
-            "- Use ## for top-level section headings and ### for "
-            "subsections within sections. Never use # alone.\n"
-            "- When citing a feature, give: the full descriptive "
-            "name, the sample's actual value, AND how the predicted "
-            "value depends on it (increases / decreases / stable). "
-            "Avoid vague claims.\n"
-            "- Use the supplied domain context to explain WHY each "
-            "driver matters in plain language.\n"
-            "- Be honest about uncertainty. A wide interval, a "
-            "low confidence, or an outright REFUSED verdict deserves "
-            "a frank discussion of why the data did not support a "
-            "tighter answer."
-        )
-
-        data: list[str] = []
-
-        bg = background or self.background
-        if bg:
-            data.append(f"=== Domain Context ===\n{bg}\n")
-        if self.feature_descriptions:
-            lines = [f"  {n}: {d}" for n, d in self.feature_descriptions.items()]
-            data.append(
-                "=== Feature Descriptions ===\n" + "\n".join(lines) + "\n"
-            )
-
-        # ── Verdict header ──
-        basis_text = cb.get(
-            "basis_text",
-            f"{len(tuples)} tuple comparisons against {n_total} "
-            "reference samples",
-        )
-        data.append(
-            "=== RESOLVED PREDICTION ===\n"
-            f"{verdict_line}\n"
-            f"Confidence: {conf:.0%}\n"
-            f"Evidence basis: {basis_text}\n"
-            f"Confidence rationale: {cb.get('rationale', '')}\n"
-        )
-
-        # ── Test sample features ──
-        test_vals = result.get("test_feature_values", {})
-        if test_vals:
-            data.append("=== Sample Feature Profile ===")
-            for fn, v in list(test_vals.items())[:25]:
-                data.append(f"  {fn}: {self._fmt_value(v, 4)}")
-            data.append("")
-
-        # ── Reference / target context ──
-        if target_range is not None:
-            data.append(
-                "=== Reference Target Range ===\n"
-                f"Observed target values across the reference set "
-                f"span [{self._fmt_value(target_range[0], 4)}, "
-                f"{self._fmt_value(target_range[1], 4)}].\n"
-            )
-
-        # ── Driver attribution ──
-        if attribution:
-            data.append("=== Cross-tuple Driver Attribution ===")
-            data.append(
-                "Features cited as key drivers across the tuples. "
-                "``direction`` shows whether higher values of this "
-                "feature push the prediction up or down.\n"
-            )
-            for fa in attribution[:12]:
-                desc = f" ({fa['description']})" if fa.get("description") else ""
-                direction = fa.get("dominant_direction") or fa.get("direction") or "mixed"
-                data.append(
-                    f"  {fa['feature']}{desc}: cited in "
-                    f"{fa.get('n_cited', 0)}/{n_comp} tuples, net "
-                    f"weighted strength = "
-                    f"{fa.get('weighted_score', 0):+.2f}, direction "
-                    f"= {direction}"
-                )
-            data.append("")
-
-        # ── Per-tuple narratives ──
-        data.append("=== Per-tuple Reasoning Records ===")
-        for i, tr in enumerate(tuples):
-            pv = tr.get("predicted_value")
-            iv = tr.get("interval") or (None, None)
-            tr_conf = tr.get("confidence", 0.5)
-            rationale = tr.get("rationale", "") or tr.get("summary", "")
-            extrap = " [extrapolation flagged]" if tr.get("extrapolation_flag") else ""
-            data.append(
-                f"[Tuple {i+1}] predicted = "
-                f"{self._fmt_value(pv, 4)}  "
-                f"interval = [{self._fmt_value(iv[0], 4)}, "
-                f"{self._fmt_value(iv[1], 4)}]  "
-                f"confidence = {tr_conf:.0%}{extrap}; "
-                f"{rationale}"
-            )
-            for d in (tr.get("drivers") or [])[:6]:
-                fn = d.get("feature", "?")
-                why = d.get("why", "")
-                direction = d.get("direction", "?")
-                data.append(f"    - {fn} ({direction}): {why}")
-        data.append("")
-
-        # ── Writing instructions ──
-        data.append(
-            "=== Report Instructions ===\n"
-            "Produce a Markdown report with the following sections, "
-            "in this exact order. Do NOT invent extra sections.\n"
-            "\n"
-            "## Executive Summary\n"
-            f"2-3 sentences. State the prediction ({verdict_line}) "
-            f"and the {conf:.0%} confidence honestly. One sentence "
-            "on the headline reason.\n"
-            "\n"
-            "## Where the Sample Sits\n"
-            "Describe in plain language where the sample sits "
-            "relative to the references whose target values "
-            "MolActAgent considered. Mention the observed target "
-            "range and whether the sample's predicted value falls "
-            "comfortably inside it or near the edges.\n"
-            "\n"
-            "## Key Drivers\n"
-            "Render a Markdown table with columns: **Feature** · "
-            "**Sample value** · **Direction** (increases / "
-            "decreases / mixed) · **Net weighted strength**. "
-            "Include 4-6 rows for the strongest drivers from the "
-            "Cross-tuple Driver Attribution.\n"
-            "\n"
-            "## Why These Drivers Matter\n"
-            "For each of the top 3-5 drivers, write a `### "
-            "<Feature>` subsection (1 short paragraph) that weaves "
-            "together: the sample's value, the references' values, "
-            "the local trend (increasing / decreasing / stable), and "
-            "a domain-grounded explanation of WHY this feature "
-            "drives the prediction.\n"
-            "\n"
-            "## Confidence and Caveats\n"
-            "1-2 sentences contextualising the confidence level. "
-            "Mention how tight the interval is, whether any "
-            "extrapolation was flagged, and what would tighten the "
-            "estimate (e.g., more reference data near the sample's "
-            "feature region).\n"
             "\n"
             "## Recommended Next Steps\n"
             "Numbered list (1. 2. 3.) of 2-4 concrete actions a "

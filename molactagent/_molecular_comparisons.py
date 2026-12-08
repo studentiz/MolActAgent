@@ -1,4 +1,4 @@
-"""V7 evidence and response parsing preserved for the published molecular profile.
+"""Molecular evidence and response parsing for the default comparison method.
 
 Prompt text and reference ordering are part of the recorded evaluation contract.
 The profile supplies the assay context and uses only caller-provided references.
@@ -16,8 +16,6 @@ import numpy as np
 from rdkit import Chem
 from rdkit.Chem import AllChem, MACCSkeys, rdFMCS, rdMolDescriptors
 from rdkit.Chem.Scaffolds import MurckoScaffold
-from sklearn.neighbors import KNeighborsRegressor
-from sklearn.preprocessing import StandardScaler
 
 from ._molecular_recording import ReplayError
 from ._molecules import CLASSES, MoleculeRecord, format_value as _fmt, tanimoto
@@ -114,7 +112,7 @@ def safe_parse_json(raw: str) -> dict | None:
     return None
 
 
-class V7ReferenceJudge:
+class MolecularComparisonJudge:
     def __init__(
         self,
         llm_client,
@@ -129,7 +127,7 @@ class V7ReferenceJudge:
         include_class_prior: bool = True,
         include_structural_differences: bool = True,
         include_local_evidence: bool = False,
-        include_local_regression: bool = False,
+        legacy_assay_wording: bool = False,
         include_key_pairs: bool = False,
         include_topology: bool = False,
         include_auxiliary: bool = False,
@@ -158,7 +156,7 @@ class V7ReferenceJudge:
         self.include_class_prior = include_class_prior
         self.include_structural_differences = include_structural_differences
         self.include_local_evidence = include_local_evidence
-        self.include_local_regression = include_local_regression
+        self.legacy_assay_wording = legacy_assay_wording
         self.include_key_pairs = include_key_pairs
         self.include_topology = include_topology
         self.include_auxiliary = include_auxiliary
@@ -311,7 +309,7 @@ class V7ReferenceJudge:
     def _functional_signature(ref: MoleculeRecord) -> str:
         parts = [
             f"{name}={count}"
-            for name, count in V7ReferenceJudge._functional_group_counts(
+            for name, count in MolecularComparisonJudge._functional_group_counts(
                 ref
             ).items()
         ]
@@ -395,7 +393,7 @@ class V7ReferenceJudge:
     @staticmethod
     def _linker_type(ref: MoleculeRecord) -> str:
         """Classify the terminal substituent's attachment/linker chemistry."""
-        fragments = V7ReferenceJudge._sidechain_signature(ref).split(
+        fragments = MolecularComparisonJudge._sidechain_signature(ref).split(
             " | "
         )
         best_text = ""
@@ -589,10 +587,10 @@ class V7ReferenceJudge:
                         f"  [{marker}] active "
                         f"{Chem.MolToSmiles(records[a].mol, isomericSmiles=True)} "
                         f"pChEMBL={_fmt(records[a].pchembl)} "
-                        f"stereo[{V7ReferenceJudge._stereo_signature(records[a])}] "
+                        f"stereo[{MolecularComparisonJudge._stereo_signature(records[a])}] "
                         f"| inactive {Chem.MolToSmiles(records[i].mol, isomericSmiles=True)} "
                         f"pChEMBL={_fmt(records[i].pchembl)} "
-                        f"stereo[{V7ReferenceJudge._stereo_signature(records[i])}]"
+                        f"stereo[{MolecularComparisonJudge._stereo_signature(records[i])}]"
                     )
                     if len(target) >= limit:
                         break
@@ -626,10 +624,10 @@ class V7ReferenceJudge:
                 f"  ref={idx}; label={ref.label}; "
                 f"pChEMBL={_fmt(ref.pchembl)}; "
                 f"similarity={_fmt(tanimoto(query.morgan, ref.morgan))}; "
-                f"halogens={V7ReferenceJudge._halogen_count(ref)}; "
+                f"halogens={MolecularComparisonJudge._halogen_count(ref)}; "
                 f"SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}; "
-                f"linker[{V7ReferenceJudge._linker_type(ref)}]; "
-                f"sidechains[{V7ReferenceJudge._sidechain_signature(ref)}]"
+                f"linker[{MolecularComparisonJudge._linker_type(ref)}]; "
+                f"sidechains[{MolecularComparisonJudge._sidechain_signature(ref)}]"
             )
         return "\n".join(lines) if lines else "  no exact-scaffold reference"
 
@@ -672,10 +670,10 @@ class V7ReferenceJudge:
                 f"{bool(query.scaffold) and ref.scaffold == query.scaffold}; "
                 f"SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}; "
                 f"scaffold={ref.scaffold or '(acyclic)'}; "
-                f"topology[{V7ReferenceJudge._topology_signature(ref)}]; "
-                f"linker[{V7ReferenceJudge._linker_type(ref)}]; "
+                f"topology[{MolecularComparisonJudge._topology_signature(ref)}]; "
+                f"linker[{MolecularComparisonJudge._linker_type(ref)}]; "
                 f"functional_groups["
-                f"{V7ReferenceJudge._functional_signature(ref)}]"
+                f"{MolecularComparisonJudge._functional_signature(ref)}]"
             )
         if not lines:
             return "  no same-formula constitutional isomer"
@@ -690,7 +688,7 @@ class V7ReferenceJudge:
         max_groups: int = 4,
     ) -> str:
         """Show nearest measured references sharing each query functional group."""
-        query_groups = V7ReferenceJudge._functional_group_counts(query)
+        query_groups = MolecularComparisonJudge._functional_group_counts(query)
         priority = (
             "hydroxyl",
             "methoxy",
@@ -713,7 +711,7 @@ class V7ReferenceJudge:
                 idx
                 for idx in train_idx
                 if name
-                in V7ReferenceJudge._functional_group_counts(
+                in MolecularComparisonJudge._functional_group_counts(
                     records[idx]
                 )
             ]
@@ -749,7 +747,7 @@ class V7ReferenceJudge:
         limit: int = 4,
     ) -> str:
         """Show exact-count halogen analogs plus the closest one-halogen neighbor."""
-        query_halogens = V7ReferenceJudge._halogen_count(query)
+        query_halogens = MolecularComparisonJudge._halogen_count(query)
         if not query_halogens:
             return "  no query halogens"
         lines = []
@@ -758,7 +756,7 @@ class V7ReferenceJudge:
                 idx
                 for idx in train_idx
                 if records[idx].label == label
-                and V7ReferenceJudge._halogen_count(records[idx])
+                and MolecularComparisonJudge._halogen_count(records[idx])
                 == query_halogens
             ]
             candidates.sort(
@@ -775,8 +773,8 @@ class V7ReferenceJudge:
                     f"similarity={_fmt(tanimoto(query.morgan, ref.morgan))}; "
                     f"same_murcko_scaffold="
                     f"{bool(query.scaffold) and ref.scaffold == query.scaffold}; "
-                    f"linker[{V7ReferenceJudge._linker_type(ref)}]; "
-                    f"sidechains[{V7ReferenceJudge._sidechain_signature(ref)}]; "
+                    f"linker[{MolecularComparisonJudge._linker_type(ref)}]; "
+                    f"sidechains[{MolecularComparisonJudge._sidechain_signature(ref)}]; "
                     f"SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}"
                 )
         nearest = sorted(
@@ -785,7 +783,7 @@ class V7ReferenceJudge:
         )
         for idx in nearest:
             ref = records[idx]
-            ref_halogens = V7ReferenceJudge._halogen_count(ref)
+            ref_halogens = MolecularComparisonJudge._halogen_count(ref)
             if (
                 abs(ref_halogens - query_halogens) == 1
                 and bool(query.scaffold)
@@ -796,7 +794,7 @@ class V7ReferenceJudge:
                     f"label={ref.label}; halogens={ref_halogens}; "
                     f"pChEMBL={_fmt(ref.pchembl)}; "
                     f"similarity={_fmt(tanimoto(query.morgan, ref.morgan))}; "
-                    f"sidechains[{V7ReferenceJudge._sidechain_signature(ref)}]; "
+                    f"sidechains[{MolecularComparisonJudge._sidechain_signature(ref)}]; "
                     f"SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}"
                 )
                 break
@@ -1006,12 +1004,12 @@ class V7ReferenceJudge:
                 for bit in inactive_only[:3]
             ]
             topology_a = (
-                f"topology[{V7ReferenceJudge._topology_signature(a)}]; "
+                f"topology[{MolecularComparisonJudge._topology_signature(a)}]; "
                 if include_topology
                 else ""
             )
             topology_i = (
-                f"topology[{V7ReferenceJudge._topology_signature(i)}]; "
+                f"topology[{MolecularComparisonJudge._topology_signature(i)}]; "
                 if include_topology
                 else ""
             )
@@ -1028,13 +1026,13 @@ class V7ReferenceJudge:
                         f"heavy_atom_delta={_fmt(item['heavy_delta'])}",
                         f"  active: pChEMBL={_fmt(a.pchembl)}; "
                         f"{topology_a}"
-                        f"functional_groups[{V7ReferenceJudge._functional_signature(a)}]; "
-                        f"sidechains[{V7ReferenceJudge._sidechain_signature(a)}]; "
+                        f"functional_groups[{MolecularComparisonJudge._functional_signature(a)}]; "
+                        f"sidechains[{MolecularComparisonJudge._sidechain_signature(a)}]; "
                         f"SMILES={Chem.MolToSmiles(a.mol, isomericSmiles=True)}",
                         f"  inactive: pChEMBL={_fmt(i.pchembl)}; "
                         f"{topology_i}"
-                        f"functional_groups[{V7ReferenceJudge._functional_signature(i)}]; "
-                        f"sidechains[{V7ReferenceJudge._sidechain_signature(i)}]; "
+                        f"functional_groups[{MolecularComparisonJudge._functional_signature(i)}]; "
+                        f"sidechains[{MolecularComparisonJudge._sidechain_signature(i)}]; "
                         f"SMILES={Chem.MolToSmiles(i.mol, isomericSmiles=True)}",
                         f"  active_only_maccs={active_patterns or 'none'}; "
                         f"inactive_only_maccs={inactive_patterns or 'none'}",
@@ -1056,7 +1054,7 @@ class V7ReferenceJudge:
             key = Chem.MolToSmiles(records[idx].mol, isomericSmiles=False)
             groups.setdefault(key, []).append(idx)
         query_key = Chem.MolToSmiles(query.mol, isomericSmiles=False)
-        query_cip = V7ReferenceJudge._cip_signature(query)
+        query_cip = MolecularComparisonJudge._cip_signature(query)
         candidates = []
         for key, members in groups.items():
             active = [idx for idx in members if records[idx].label == "active"]
@@ -1098,16 +1096,16 @@ class V7ReferenceJudge:
             )
             lines.append(
                 f"  [{marker}] active={a} pChEMBL={_fmt(records[a].pchembl)} "
-                f"stereo={V7ReferenceJudge._cip_signature(records[a])} "
+                f"stereo={MolecularComparisonJudge._cip_signature(records[a])} "
                 f"SMILES={Chem.MolToSmiles(records[a].mol, isomericSmiles=True)}"
                 f" | inactive={i} pChEMBL={_fmt(records[i].pchembl)} "
-                f"stereo={V7ReferenceJudge._cip_signature(records[i])} "
+                f"stereo={MolecularComparisonJudge._cip_signature(records[i])} "
                 f"SMILES={Chem.MolToSmiles(records[i].mol, isomericSmiles=True)}"
                 f" | query_stereo={query_cip} "
                 f"query_matches_active_stereo="
-                f"{query_cip == V7ReferenceJudge._cip_signature(records[a])} "
+                f"{query_cip == MolecularComparisonJudge._cip_signature(records[a])} "
                 f"query_matches_inactive_stereo="
-                f"{query_cip == V7ReferenceJudge._cip_signature(records[i])} "
+                f"{query_cip == MolecularComparisonJudge._cip_signature(records[i])} "
                 f"query_proximity={_fmt(proximity)}"
             )
         return "\n".join(lines) if lines else "  no analogous stereochemical pairs"
@@ -1129,7 +1127,7 @@ class V7ReferenceJudge:
                 f"pChEMBL={_fmt(ref.pchembl)}; "
                 f"isomeric_match="
                 f"{Chem.MolToSmiles(ref.mol, isomericSmiles=True) == Chem.MolToSmiles(query.mol, isomericSmiles=True)}; "
-                f"stereo={V7ReferenceJudge._cip_signature(ref)}; "
+                f"stereo={MolecularComparisonJudge._cip_signature(ref)}; "
                 f"SMILES={Chem.MolToSmiles(ref.mol, isomericSmiles=True)}"
             )
         if not lines:
@@ -1205,7 +1203,7 @@ class V7ReferenceJudge:
             if idx in seen:
                 continue
             seen.add(idx)
-            info = V7ReferenceJudge._mcs_difference(
+            info = MolecularComparisonJudge._mcs_difference(
                 query,
                 records[idx],
             )
@@ -1281,10 +1279,10 @@ class V7ReferenceJudge:
             seen.add(idx)
             if (
                 require_zero_halogen_reference
-                and V7ReferenceJudge._halogen_count(records[idx]) != 0
+                and MolecularComparisonJudge._halogen_count(records[idx]) != 0
             ):
                 continue
-            info = V7ReferenceJudge._mcs_difference(
+            info = MolecularComparisonJudge._mcs_difference(
                 query,
                 records[idx],
             )
@@ -1587,11 +1585,11 @@ OUTPUT (JSON only)
         limit: int = 8,
     ) -> str:
         """Rank training analogs by Murcko sidechain string similarity."""
-        query_sidechains = V7ReferenceJudge._sidechain_signature(query)
+        query_sidechains = MolecularComparisonJudge._sidechain_signature(query)
         candidates = []
         for idx in train_idx:
             ref = records[idx]
-            sidechains = V7ReferenceJudge._sidechain_signature(ref)
+            sidechains = MolecularComparisonJudge._sidechain_signature(ref)
             ratio = SequenceMatcher(
                 None, query_sidechains, sidechains
             ).ratio()
@@ -1616,86 +1614,6 @@ OUTPUT (JSON only)
         return "\n".join(lines)
 
     @staticmethod
-    def _local_regression_evidence(
-        query: MoleculeRecord,
-        records: list[MoleculeRecord],
-        train_idx: list[int],
-    ) -> str:
-        """Small-k potency interpolation using only training measurements.
-
-        This is supporting evidence for the LLM, not a class rule.  The
-        nearest-neighbor sets are fixed a priori (1 descriptor neighbor,
-        2 MACCS neighbors, 2 Morgan neighbors) rather than tuned per task.
-        """
-        measured = [idx for idx in train_idx if records[idx].pchembl is not None]
-        if len(measured) < 2:
-            return "  not enough measured training references for interpolation"
-        descriptor_names = sorted(query.descriptors)
-        descriptor_all = np.asarray(
-            [
-                [records[idx].descriptors[name] for name in descriptor_names]
-                for idx in measured
-            ],
-            dtype=float,
-        )
-        descriptor_query = np.asarray(
-            [query.descriptors[name] for name in descriptor_names],
-            dtype=float,
-        )
-        maccs_all = np.asarray(
-            [np.asarray(MACCSkeys.GenMACCSKeys(records[idx].mol), dtype=int) for idx in measured]
-        )
-        maccs_query = np.asarray(MACCSkeys.GenMACCSKeys(query.mol), dtype=int)
-        morgan_all = np.asarray(
-            [np.asarray(records[idx].morgan, dtype=int) for idx in measured]
-        )
-        morgan_query = np.asarray(query.morgan, dtype=int)
-        views = (
-            ("descriptor_k1", descriptor_all, descriptor_query, 1, True),
-            ("maccs_k2", maccs_all, maccs_query, 2, False),
-            ("morgan_k2", morgan_all, morgan_query, 2, False),
-        )
-        lines = []
-        estimates = []
-        for name, train_x, query_x, k, scale in views:
-            if scale:
-                scaler = StandardScaler().fit(train_x)
-                train_x = scaler.transform(train_x)
-                query_x = scaler.transform(query_x.reshape(1, -1))
-            else:
-                query_x = query_x.reshape(1, -1)
-            n_neighbors = min(k, len(measured))
-            model = KNeighborsRegressor(
-                n_neighbors=n_neighbors,
-                weights="distance",
-                metric="euclidean",
-            )
-            model.fit(train_x, [records[idx].pchembl for idx in measured])
-            estimate = float(model.predict(query_x)[0])
-            neighbor_positions = model.kneighbors(
-                query_x, n_neighbors=n_neighbors, return_distance=False
-            )[0]
-            neighbors = [measured[int(pos)] for pos in neighbor_positions]
-            estimates.append(estimate)
-            neighbor_text = ", ".join(
-                f"{idx}:pChEMBL={_fmt(records[idx].pchembl)}"
-                for idx in neighbors
-            )
-            values = [records[idx].pchembl for idx in neighbors]
-            spread = (
-                float(max(values) - min(values))
-                if len(values) > 1
-                else 0.0
-            )
-            lines.append(
-                f"  {name}: estimate={_fmt(estimate)}; "
-                f"neighbor_spread={_fmt(spread)}; neighbors=[{neighbor_text}]"
-            )
-        lines.append(
-            f"  view_mean: estimate={_fmt(float(np.mean(estimates)))}"
-        )
-        return "\n".join(lines)
-
     def build_prompt(
         self,
         dataset: str,
@@ -1790,6 +1708,9 @@ OUTPUT (JSON only)
             "not as a recommendation to favor the active class. "
             "Return only the requested JSON object."
         )
+        legacy_estimate_field = (
+            '  "pchembl_estimate": estimated test pChEMBL or null,\n' if self.legacy_assay_wording else ""
+        )
         user = f"""TASK
 Dataset: {dataset}
 Endpoint: {context['endpoint']}
@@ -1829,8 +1750,7 @@ OUTPUT (JSON only)
 {{
   "choice": "A" or "B" or "Uncertain",
   "confidence": 0.0 to 1.0,
-  "pchembl_estimate": estimated test pChEMBL or null,
-  "smallest_structural_difference": "one sentence",
+{legacy_estimate_field}  "smallest_structural_difference": "one sentence",
   "why_this_pair_is_relevant": "one sentence",
   "counter_evidence": "strongest reason the other reference might be closer",
   "rationale": "2-4 sentences"
@@ -2153,10 +2073,12 @@ same-scaffold references with the test's linker_type over a broad trend.
             >= self.sidechain_min_fragments
         )
         if use_sidechain_evidence:
-            question_block += """
+            require_inactive = ("measured pChEMBL below 7.0" if self.legacy_assay_wording
+                                else "measured inactive label for the target assay")
+            question_block += f"""
 When a SIDECHAIN NEAREST NEIGHBORS table is present, compare the test's exact
 Murcko sidechain fragments with those references. A close sidechain with a
-measured pChEMBL below 7.0 is stronger local evidence than a broader
+{require_inactive} is stronger local evidence than a broader
 size/lipophilicity trend. Do not treat an extended substituent as active
 merely because it is larger; use the closest measured sidechain values.
 """
@@ -2194,7 +2116,8 @@ different chemical series. A halogen-count change can be an activity cliff,
 so do not dismiss it as a minor property difference.
 """
         if self._has_opposite_exact_reference(query, records, train_idx):
-            question_block += """
+            if self.legacy_assay_wording:
+                question_block += """
 STEREOCHEMICAL CAUTION: the closest exact-constitution reference is an
 opposite enantiomer, not an exact match. Do not transfer its activity
 directly. Estimate the potency gap from analogous matched stereoisomer pairs
@@ -2202,18 +2125,13 @@ and apply that gap; if the active enantiomer is only slightly above the 7.0
 threshold, the opposite enantiomer may fall below it. A different terminal
 substituent class can change the gap, so do not apply one R/S rule globally.
 """
-
-        if self.include_local_regression:
-            regression_block = f"""
-LOCAL POTENCY INTERPOLATION (training references only; supporting evidence)
-These are fixed small-k regression estimates from measured training pChEMBL
-values. They are not target labels and must not be thresholded mechanically.
-Use them only as a consistency check against the structural comparison, and
-explain any disagreement.
-{self._local_regression_evidence(query, records, train_idx)}
+            else:
+                question_block += """
+STEREOCHEMICAL CAUTION: the closest exact-constitution reference is an
+opposite enantiomer. Use measured matched stereoisomer pairs from this assay
+to assess whether the difference could change the activity class. Consider
+the substituent context and the class definition supplied for this assay.
 """
-        else:
-            regression_block = ""
 
         if self.include_key_pairs:
             key_pairs_block = f"""
@@ -2348,13 +2266,14 @@ class.
             if use_bond_signature
             else ""
         )
+        cutoff_reference = "target 7.0 threshold" if self.legacy_assay_wording else "target assay cutoff"
         auxiliary_block = (
-            """
+            f"""
 AUXILIARY ASSAYS
 Values labeled auxiliary_measurements are measured in other assays. They are
 not the target class and may reflect selectivity or a different receptor or
 isoform. Use them only as supporting structural/property evidence; do not
-apply the target 7.0 threshold to them mechanically.
+apply the {cutoff_reference} to them mechanically.
 """
             if self.include_auxiliary
             else ""
@@ -2373,6 +2292,10 @@ override it merely because the substituent is small or polar.
             if self.include_topology
             else ""
         )
+        legacy_prompt_note = (
+            " A local regression estimate is a numerical consistency check, not a final classification rule."
+            if self.legacy_assay_wording else ""
+        )
         system = (
             "You are a medicinal chemist performing a class-contrast analysis. "
             "The active and inactive panels share a chemical series. Identify "
@@ -2383,8 +2306,7 @@ override it merely because the substituent is small or polar.
             "give them priority over a broad prevalence contrast. Return only "
             "the requested JSON object. Auxiliary assays are non-target "
             "measurements; use them as supporting evidence, never as the "
-            "target label. A local regression estimate is a numerical "
-            "consistency check, not a final classification rule. A single "
+            f"target label.{legacy_prompt_note} A single "
             "local terminal-substituent change that flips a matched pair is "
             "stronger evidence than a broad prevalence trend."
         )
@@ -2399,6 +2321,22 @@ override it merely because the substituent is small or polar.
                 " Auxiliary assays are non-target measurements; use them as "
                 "supporting evidence, never as the target label.",
                 "",
+            )
+        legacy_estimate_field = (
+            '  "pchembl_estimate": estimated test pChEMBL or null,\n' if self.legacy_assay_wording else ""
+        )
+        if self.legacy_assay_wording:
+            class_instructions = (
+                "When measured pChEMBL values are available, estimate the test pChEMBL by local\n"
+                "interpolation and use the 7.0 threshold as a calibration check; do not invent\n"
+                "a value when the panel has no measurements. Keep the rationale under 120\n"
+                "words."
+            )
+        else:
+            class_instructions = (
+                "Use measured potency values as evidence for the class definition supplied for\n"
+                "this assay. Base your decision on the measured comparisons and describe any\n"
+                "limitations. Keep the rationale under 120 words."
             )
         user = f"""TASK
 Dataset: {dataset}
@@ -2446,7 +2384,7 @@ These are descriptive prevalence differences, not a decision rule. The test
 value is shown as 0/1.
 {self._class_contrast_features(query, records, train_idx)}
 
-{regression_block}
+
 
 {key_pairs_block}
 
@@ -2474,17 +2412,13 @@ scaffold/series contrast instead of inferring a class from R/S alone.
 QUESTION
 {question_block}
 {topology_question}
-When measured pChEMBL values are available, estimate the test pChEMBL by local
-interpolation and use the 7.0 threshold as a calibration check; do not invent
-a value when the panel has no measurements. Keep the rationale under 120
-words.
+{class_instructions}
 
 OUTPUT (JSON only)
 {{
   "choice": "active" or "inactive" or "Uncertain",
   "confidence": 0.0 to 1.0,
-  "pchembl_estimate": estimated test pChEMBL or null,
-  "class_contrast": "one sentence naming the active-vs-inactive direction",
+{legacy_estimate_field}  "class_contrast": "one sentence naming the active-vs-inactive direction",
   "test_position": "one sentence locating the test on that direction",
   "counter_evidence": "strongest reason the other class might fit",
   "rationale": "2-4 concise sentences"

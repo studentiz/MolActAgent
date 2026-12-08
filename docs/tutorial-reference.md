@@ -1,6 +1,6 @@
 # MolActAgent tutorial reference
 
-Use this reference to look up command options, settings and Python interfaces. The design guide keeps the default values in one place. [Start with your own assay](tutorial.md#use-your-own-data) · [Default settings and rationale](design.md#default-v7-profile)
+Use this reference to look up command options, settings and Python interfaces. [Start with your own assay](tutorial.md#use-your-own-data) · [Default molecular settings](#default-molecular-settings)
 
 - [Model and API configuration](#model-and-api-configuration)
 - [Command-line reference](#command-line-reference)
@@ -36,8 +36,8 @@ JSONC supports line and block comments and requires valid JSON after comments ar
 | --- | --- | --- |
 | `temperature` | `--temperature` | Sampling setting. The default is 0. |
 | `max_tokens` | `--max-tokens` | Output budget. The client default for numeric runs is 2,000 and the molecular CLI defaults to 16,384 when the config omits the field. The generated starter sets 16,384 explicitly. |
-| `timeout` | `--timeout` | Timeout per HTTP attempt in seconds. V7 uses the [molecular default](design.md#default-v7-profile). Earlier profiles and numeric runs default to 120. |
-| `max_retries` | `--max-retries` | Additional HTTP attempts for transient errors. V7 uses the [molecular default](design.md#default-v7-profile). Earlier profiles and numeric runs default to 10. Set it to 0 for a single transport attempt. The molecular engine can still request one format correction after a malformed or truncated reply. |
+| `timeout` | `--timeout` | Timeout per HTTP attempt in seconds. Default molecular comparisons use 180 seconds. Other methods and numeric runs use 120. |
+| `max_retries` | `--max-retries` | Additional HTTP attempts for transient errors. Default molecular comparisons use three retries. Other methods and numeric runs use ten. Set it to 0 for a single transport attempt. The molecular engine can still request one format correction after a malformed or truncated reply. |
 
 The molecular CLI passes its resolved temperature and token limit to comparison calls. Numeric classification tuples honor the client output budget. The optional narrative uses 3,500 tokens. It passes its own temperature, which defaults to 0 and can be set in Python through `llm_temperature` on `MolActAgent` or `MolActAgentClassifier`. The standard numeric pipeline first probes the service with a short request.
 
@@ -66,8 +66,8 @@ Place global options before the subcommand. `--quiet` (`-q`) suppresses informat
 | `--endpoint "@assay.txt"`, `--series TEXT` | Assay and class definitions, with optional series context. `--endpoint` also accepts literal text. |
 | `--pchembl-column pchembl` | Measured numeric potency on the reference rows. The model uses it as reference evidence. Blank entries are allowed when labels are supplied independently. |
 | `--pchembl-threshold VALUE`, `--labels-from-pchembl` | An optional single cutoff, with an optional validation rule that requires every reference to have a potency and expects `active` at or above the cutoff and `inactive` below. Supply the potency column and cutoff when enabling the rule. |
-| `--molecular-profile` | Defaults to `unified_v7_final_r5_noextra_two_votes`. The earlier `panel`, `focused`, `adaptive`, and `pairwise` profiles are available by name. [Default policy](design.md#default-v7-profile) |
-| `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned initial judgments, and parallel calls. The V7 defaults are 8, 5, and 8. Earlier profiles use 4 workers. [Small-task reference cap](design.md#default-v7-profile) |
+| `--molecular-profile` | Omit for the standard comparison method. Use `pairwise` for individual active/inactive comparisons. The names `panel`, `focused` and `adaptive` are supported for prior workflows. |
+| `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned initial judgments, and parallel calls. [See the defaults](#default-molecular-settings). |
 | `--pair-count N` | Number of contrastive pairs per query in pairwise mode (default: 3). Valid only with `--molecular-profile pairwise`. |
 | `--plain-json` | Omit the API's JSON-mode parameter while still asking for a JSON reply. |
 | `--output-dir PATH` (`-o`) | Write `predictions.json` and `report.html`. Without this option, the JSON goes to standard output. |
@@ -77,15 +77,28 @@ Place global options before the subcommand. `--quiet` (`-q`) suppresses informat
 
 Reference CSVs can also include `measurement` (original free-text value with units) and `source_url` (HTTP or HTTPS). These are display fields for people inspecting reference records in the HTML. The model receives assay text and its selected reference evidence, including values supplied through `--pchembl-column`.
 
-The panel excludes exact canonical matches to the query and requires both classes to remain. It requires usable class judgments on more than half of the planned main comparisons. If the usable counts tie, the engine compares their model score totals. A tie after that or too few usable class votes can return `Inconclusive`. The focused profile can change the decision for eligible comparisons. [Molecular design](design.md#molecular-binary-classification) · [Output fields](reports.md#reports-from-smiles)
+The classifier excludes exact structure matches and requires both reference classes to remain.
+
+### Default molecular settings
+
+| Setting | Default |
+| --- | --- |
+| References per class | Up to 8. Up to 4 when the query and eligible references total at most 6 structures. |
+| Planned initial judgments | 5 |
+| Parallel model calls | 8 |
+| Temperature and maximum output tokens | 0 and 16,384 |
+| Timeout per HTTP attempt and additional retries | 180 seconds and 3 retries |
+| Reference source | The supplied reference table |
+
+Eligible follow-up comparisons can review particular structural differences before the final class is recorded. Save the response recording and the original input files for exact offline replay.
 
 ### Numeric CLI
 
-`validate` checks tables without an API call. `run` performs validation and runs the model. Both require `--reference/-r`, `--test/-t`, `--id-column`, and `--label-column/-l` (also `--label-col`). For a continuous target, `--target-col` and `--target-column` are aliases of the label option.
+`validate` checks tables without an API call. `run` performs validation and runs the model. Both require `--reference/-r`, `--test/-t`, `--id-column`, and `--label-column/-l` (also `--label-col`).
 
 - Set the reference cap per class with `--k` (default 3), and supply context through `--feature-descriptions PATH` or `--background @FILE`. Background can also be literal text.
 - In `run`, set the distance metric with `--metric` (default `euclidean`), scaling with `--scaler` (`standard`, `minmax`, or `none`), and concurrent model calls with `--max-workers` (default 8).
-- The validator infers the task from the reference labels. In `run`, an explicit `--task classification` or `--task regression` checks that the requested task matches detection. Read `summary.task` in `validate --format json` to check detection first.
+- The validator checks the reference labels as categories and requires at least two classes.
 - Use `--output-dir` to save reports. Choose the standard output format with `--format` or `-F`. See the output guide below. The legacy `--positive-class` option is ignored in classification.
 
 ### Exit status
@@ -105,7 +118,7 @@ Argument parsing errors return `2`. A keyboard interrupt during the command retu
 - When you supply descriptions, cover every reference feature and the label column. Use JSON or YAML with column names as keys and short definitions as values. The ID column description is optional. Use the background file for method context and the meaning of the classes.
 - CSV and TSV work with the base install. The loader also reads delimited TXT, JSON, JSONL, Excel, and Parquet. Use the `excel` extra for `.xlsx` or the `parquet` extra for Parquet. Older `.xls` files may need a separate Excel reader such as `xlrd`.
 
-Text and boolean labels, or up to ten distinct integer-valued labels, are detected as classes. Numeric columns with fractional values or more than ten distinct values are generally detected as regression targets. For integer codes with many categories, use textual labels such as `class_12` in the CSV. String labels work for two classes or multiple classes.
+Labels can be text, numbers, or Boolean values. The engine treats them as categories.
 
 ### How numeric classification works
 
@@ -204,7 +217,7 @@ for result in classifier.predict(query, id_column="id"):
     print(result.identifier, result.label, result.decision)
 ```
 
-The example explicitly selects the earlier panel profile used in the CDK2 report. Omit `profile` for the [V7 default](design.md#default-v7-profile). For a labelled table, `classifier.fit(table).predict_loocv(record=True)` applies V7 to each held-out structure and can save the full response recording.
+The example explicitly selects the earlier panel profile used in the CDK2 report. Omit `profile` for the standard comparison method. For a labelled table, `classifier.fit(table).predict_loocv(record=True)` assesses each held-out structure and can save the full response recording.
 
 Pass `response_format=False` for providers that need plain JSON text. `predict(..., record=True)` fills the classifier's `recording` with responses and settings. The CLI adds file fingerprints and column choices to its recordings and produces HTML with the reference annotations.
 
@@ -261,27 +274,6 @@ Use the reference bundle's `X`, `y`, feature names, and descriptions with the nu
 
 Use `ma.metrics.classification_metrics` with measured labels and predictions. `ma.tl.loocv` and `ma.tl.kfold_cv` run cross-validation. Each fold may call the model when you pass a model-backed estimator. `ma.tl.compare_baselines` fits conventional models to supplied data. `ma.tl.confidence_calibration` compares scores with observed correctness, and `ma.tl.aggregate_drivers` summarizes which features were cited across predictions. Use these tools with your own measured outcomes. [Analysis API](../molactagent/tl/__init__.py)
 
-### Experimental regression
-
-The experimental numeric backend groups references by measured target ranges and by feature similarity. It uses the selected references to estimate a continuous value, and can withhold an estimate when evidence is weak. The interval describes the range of selected reference targets. Inspect refusals alongside successful estimates.
-
-```python
-import molactagent as ma
-
-penguins = ma.datasets.load_penguins()
-regressor = ma.MolActAgentRegressor(
-    llm_config=ma.load_llm_config("llm_config.jsonc"),
-    feature_names=penguins.feature_names,
-    feature_descriptions=penguins.feature_descriptions,
-    background=penguins.background,
-    target_name="body_mass_g",
-)
-regressor.fit(penguins.X_train, penguins.y_train)
-values, lower, upper = regressor.predict_with_interval(penguins.X_test)
-```
-
-`predict_full` returns `RegressionResult` records with the selected evidence and refusal status. Refusals appear as `NaN` in numeric arrays and `REFUSED` in pipeline verdicts. For reports use `ma.run_regression`. For backend work the package exposes `ma.CrossClassificationRegressor`. [Penguins walkthrough](tutorial.md#experimental-regression-example) · [Regression scope](experimental-regression.md)
-
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -290,7 +282,6 @@ values, lower, upper = regressor.predict_with_interval(penguins.X_test)
 | Invalid SMILES or conflicting labels for identical structures | Find the named compound in the reference or query table. Correct the structure and resolve contradictory labels before retrying. |
 | Missing or overlapping IDs in a numeric run | Check the column header and use a distinct, nonempty ID for every row across both files. |
 | A feature is missing or non-numeric | Match feature headers across files and remove text columns from the reference features. Describe every feature and the label if you supply descriptions. |
-| A category column is detected as a continuous target | Check the JSON validation summary and use text codes for discrete labels that numeric inference treats as continuous. |
 | Model, authentication, or connection error | Verify the provider's API root, API key, and served model name. Check which file and environment variables supplied them. |
 | A service on your own computer is unreachable through a system proxy | Run that command with `NO_PROXY=127.0.0.1,localhost` in its environment. Use this setting for a local API only. |
 | Truncation, invalid JSON, or HTTP 429 | Check the call records. For molecular runs, review `--max-tokens`, try `--plain-json` for a rejected API JSON-mode parameter, or reduce `--workers` for rate limits. For numeric runs reduce `--max-workers` when the service throttles. |

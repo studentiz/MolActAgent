@@ -92,23 +92,14 @@ def _add_common_data_args(p: argparse.ArgumentParser) -> None:
              "or --test is '-').",
     )
     p.add_argument(
-        "--label-col", "--label-column", "--target-col", "--target-column",
-        "-l", required=True,
+        "--label-col", "--label-column", "-l", required=True,
         dest="label_column",
-        help="Name of the column in the reference dataset that holds "
-             "the class labels (classification) or numeric target "
-             "values (regression). The flag is the same for both "
-             "tasks; ``--target-col`` is a semantic alias for "
-             "regression callers.",
+        help="Name of the column containing reference class labels.",
     )
     p.add_argument(
         "--task", default="auto",
-        choices=["auto", "classification", "regression"],
-        help="Task type. Auto-detects from the label column's dtype "
-             "and value distribution by default. Pass "
-             "``classification`` or ``regression`` to override the "
-             "detection (e.g. to force regression on a small-"
-             "cardinality integer target).",
+        choices=["auto", "classification"],
+        help="Classification mode. The value 'auto' is retained for compatibility.",
     )
     p.add_argument(
         "--k", type=int, default=3,
@@ -187,10 +178,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="molactagent",
         description=(
-            "MolActAgent — LLM-driven contrastive predictor for both "
-            "classification (any number of classes) and regression "
-            "(continuous targets). See the tutorial in docs/tutorial.md "
-            "for a step-by-step guide."
+            "MolActAgent — LLM-driven molecular activity prediction and "
+            "contrastive classification with numeric features."
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
@@ -442,16 +431,13 @@ def _outcome_machine_dict(outcome) -> dict:
     Includes the verdict + the most useful interpretability fields
     (vote_summary, confidence_basis, top key drivers) so a downstream
     tool can act on either the verdict alone or the full attribution.
-    Branches on ``outcome.task`` so regression rows surface
-    ``predicted_value`` / ``interval`` instead of vote_summary.
     """
     raw = outcome.raw_result or {}
     drivers = raw.get("driver_attribution") or []
-    task = outcome.task
-    base = {
+    return {
         "test_index": outcome.test_index,
         "sample_id": outcome.sample_id,
-        "task": task,
+        "task": outcome.task,
         "predicted_label": outcome.predicted_label,
         "confidence": round(outcome.confidence, 4),
         "true_label": outcome.true_label,
@@ -462,44 +448,22 @@ def _outcome_machine_dict(outcome) -> dict:
         "explanation_html_path": outcome.explanation_html_path,
         "explanation_md_path": outcome.explanation_md_path,
         "raw_json_path": outcome.raw_json_path,
+        "vote_summary": raw.get("vote_summary") or {},
+        "candidate_classes": raw.get("candidate_classes") or [],
+        "key_drivers": [
+            {
+                "feature": fa.get("feature"),
+                "dominant_class": fa.get("dominant_class"),
+                "class_strength": fa.get("class_strength") or {},
+                "weighted_score": fa.get("weighted_score"),
+                "n_cited": fa.get("n_cited"),
+            }
+            for fa in drivers[:5]
+        ],
+        "key_features_per_class": raw.get("key_features_per_class") or {},
+        "supporting_evidence": raw.get("supporting_evidence", ""),
+        "opposing_evidence": raw.get("opposing_evidence", ""),
     }
-    if task == "regression":
-        base.update({
-            "predicted_value": outcome.predicted_value,
-            "interval": (
-                list(outcome.interval) if outcome.interval is not None else None
-            ),
-            "extrapolation_flagged": raw.get("extrapolation_flagged", False),
-            "predictions": raw.get("predictions", []),
-            "key_drivers": [
-                {
-                    "feature": fa.get("feature"),
-                    "dominant_direction": fa.get("dominant_direction"),
-                    "weighted_score": fa.get("weighted_score"),
-                    "n_cited": fa.get("n_cited"),
-                }
-                for fa in drivers[:5]
-            ],
-        })
-    else:
-        base.update({
-            "vote_summary": raw.get("vote_summary") or {},
-            "candidate_classes": raw.get("candidate_classes") or [],
-            "key_drivers": [
-                {
-                    "feature": fa.get("feature"),
-                    "dominant_class": fa.get("dominant_class"),
-                    "class_strength": fa.get("class_strength") or {},
-                    "weighted_score": fa.get("weighted_score"),
-                    "n_cited": fa.get("n_cited"),
-                }
-                for fa in drivers[:5]
-            ],
-            "key_features_per_class": raw.get("key_features_per_class") or {},
-            "supporting_evidence": raw.get("supporting_evidence", ""),
-            "opposing_evidence": raw.get("opposing_evidence", ""),
-        })
-    return base
 
 
 def _emit_run_jsonl(result) -> None:

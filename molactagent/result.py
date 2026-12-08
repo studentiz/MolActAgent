@@ -1,49 +1,13 @@
-"""Lightweight wrappers around the engine's per-sample result dicts.
+"""Typed wrappers around per-sample classification results.
 
-The classification and regression engines (:class:`molactagent.agent.MolActAgent`
-and :class:`molactagent.cross_classification.CrossClassificationRegressor`)
-return rich Python dicts: ``final_label`` / ``predicted_value``,
-``confidence``, ``vote_summary``, ``tuple_results``,
-``driver_attribution``, ``reference_info``, ``test_feature_values``, and
-so on. Those dicts are the canonical "wire format" for the system —
-everything serialises through them, every test asserts against them,
-and downstream consumers (reports, summaries, the LLM-explanation
-prompt) treat them as the source of truth.
-
-This module adds a typed, attribute-accessible **wrapper** layer on
-top of those dicts. The wrappers exist for one reason: to turn
-result inspection from "remember the dict key" into "look at
-tab-completion". Every wrapper is a thin facade — it stores the raw
-dict verbatim, exposes the most-used fields as named properties, and
-adds a few convenience helpers (Markdown / HTML report rendering,
-tidy-DataFrame export). ``raw`` and :meth:`to_dict` always give back
-the engine's exact dict shape, so any code that already works on
-those dicts continues to work unchanged when it receives a wrapper.
-
-Why a wrapper instead of replacing the dict?
-
-- The engine, the prompt builder, the report renderer, and the test
-  suite all key into the dict by string name. Touching that contract
-  would cascade through the codebase. A wrapper preserves the
-  contract and adds the ergonomics on top.
-- Keeping the dict authoritative means new fields the engine adds
-  later (e.g. additional CCR diagnostics) become immediately
-  available via ``result.raw[new_key]`` with no wrapper change
-  required.
-- Pickle / JSON serialisation still goes through the underlying dict
-  (``to_dict``), so caches and on-disk artefacts remain
-  format-stable across wrapper-only changes.
-
-The wrappers do **not** add any new prediction logic. They are pure
-projections of the engine output. If you find yourself computing
-something derived in a wrapper, ask whether it belongs in the engine
-or in :mod:`molactagent.tl` instead.
+The result wrapper exposes verdicts, confidence and evidence through named
+properties. The original record is available through ``raw`` and
+:meth:`ClassificationResult.to_dict`.
 """
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Iterable
 
 import numpy as np
@@ -51,7 +15,6 @@ import numpy as np
 __all__ = [
     "DriverEntry",
     "ClassificationResult",
-    "RegressionResult",
     "wrap_result",
 ]
 
@@ -327,184 +290,11 @@ class ClassificationResult:
         )
 
 
-# ── regression result ────────────────────────────────────────────────
-
-
-@dataclass
-class RegressionResult:
-    """Attribute-accessible wrapper around a per-sample regression dict.
-
-    The underlying dict is what
-    :func:`molactagent.cross_classification.CrossClassificationRegressor.predict_one`
-    returns. See ``docs/design.md`` §19.9 for the canonical schema.
-    """
-
-    raw: dict[str, Any]
-
-    # ── identity ────────────────────────────────────────────────────
-
-    @property
-    def test_index(self) -> Any:
-        return self.raw.get("test_index")
-
-    @property
-    def task(self) -> str:
-        return self.raw.get("task", "regression")
-
-    @property
-    def method(self) -> str:
-        return self.raw.get("method", "CCR")
-
-    @property
-    def aggregator(self) -> str:
-        return self.raw.get("aggregator", "")
-
-    # ── prediction ─────────────────────────────────────────────────
-
-    @property
-    def predicted_value(self) -> float | None:
-        """The numeric prediction, or ``None`` for a refused prediction.
-
-        See ``docs/design.md`` §19.6 for the refusal policy: CCR
-        returns ``None`` only when both phases produced no usable
-        winner OR the confidence-weighted aggregator returned no
-        usable weight OR a simple aggregator produced a non-finite
-        value.
-        """
-        v = self.raw.get("predicted_value")
-        if v is None:
-            return None
-        try:
-            f = float(v)
-            return f if math.isfinite(f) else None
-        except (TypeError, ValueError):
-            return None
-
-    @property
-    def is_refused(self) -> bool:
-        return self.predicted_value is None
-
-    @property
-    def interval(self) -> tuple[float | None, float | None]:
-        """Empirical [min, max] of the picked references' actual targets.
-
-        See ``docs/design.md`` §19.7 — this is an honest, tight
-        bracket; not a parametric interval.
-        """
-        iv = self.raw.get("interval") or (None, None)
-        try:
-            lo = float(iv[0]) if iv[0] is not None else None
-            hi = float(iv[1]) if iv[1] is not None else None
-        except (TypeError, ValueError):
-            return (None, None)
-        return (lo, hi)
-
-    @property
-    def confidence(self) -> float:
-        return float(self.raw.get("confidence", 0.0) or 0.0)
-
-    @property
-    def confidence_basis(self) -> dict[str, Any]:
-        return dict(self.raw.get("confidence_basis") or {})
-
-    @property
-    def extrapolation_flagged(self) -> bool:
-        """Whether the prediction falls outside the training-target range."""
-        return bool(self.raw.get("extrapolation_flagged", False))
-
-    # ── selected references ────────────────────────────────────────
-
-    @property
-    def selected_indices(self) -> list[int]:
-        return [int(i) for i in (self.raw.get("selected_indices") or [])]
-
-    @property
-    def selected_targets(self) -> list[float]:
-        return [float(t) for t in (self.raw.get("selected_targets") or [])]
-
-    @property
-    def selected_distances(self) -> list[float]:
-        return [float(d) for d in (self.raw.get("selected_distances") or [])]
-
-    # ── per-phase records ─────────────────────────────────────────
-
-    @property
-    def phase_target(self) -> dict[str, Any]:
-        """CCR Phase 1 — target-bin classification result."""
-        return dict(self.raw.get("phase_target") or {})
-
-    @property
-    def phase_feature(self) -> dict[str, Any]:
-        """CCR Phase 2 — feature-cluster classification result."""
-        return dict(self.raw.get("phase_feature") or {})
-
-    @property
-    def phase_views_agree(self) -> bool:
-        """Whether at least one reference was picked by both CCR phases."""
-        return bool(self.raw.get("phase_views_agree", False))
-
-    # ── attribution / context ────────────────────────────────────
-
-    @property
-    def driver_attribution(self) -> list[dict[str, Any]]:
-        return list(self.raw.get("driver_attribution") or [])
-
-    @property
-    def tuple_results(self) -> list[dict[str, Any]]:
-        return list(self.raw.get("tuple_results") or [])
-
-    @property
-    def reference_info(self) -> dict[str, Any]:
-        return dict(self.raw.get("reference_info") or {})
-
-    @property
-    def test_feature_values(self) -> dict[str, float]:
-        return dict(self.raw.get("test_feature_values") or {})
-
-    @property
-    def target_range(self) -> tuple[float, float] | None:
-        """Min/max of the reference target set, captured at fit time."""
-        ri = self.reference_info
-        tr = ri.get("target_range")
-        if tr is None:
-            return None
-        try:
-            return (float(tr[0]), float(tr[1]))
-        except (TypeError, ValueError):
-            return None
-
-    # ── interop ───────────────────────────────────────────────────
-
-    def to_dict(self) -> dict[str, Any]:
-        return dict(self.raw)
-
-    def __repr__(self) -> str:
-        if self.is_refused:
-            return "RegressionResult(REFUSED)"
-        lo, hi = self.interval
-        iv_str = (
-            f"[{lo:.4g}, {hi:.4g}]"
-            if (lo is not None and hi is not None)
-            else "(no interval)"
-        )
-        return (
-            f"RegressionResult(value={self.predicted_value:.4g}, "
-            f"interval={iv_str}, confidence={self.confidence:.3f})"
-        )
-
-
 # ── factory ──────────────────────────────────────────────────────────
 
 
-def wrap_result(raw: dict[str, Any]) -> ClassificationResult | RegressionResult:
-    """Wrap a raw engine result in the appropriate typed wrapper.
-
-    Dispatches on the dict's ``task`` key so callers don't need to
-    know in advance whether they're holding a classification or
-    regression record. Defaults to classification when the key is
-    missing (the legacy contract).
-    """
-    task = (raw or {}).get("task", "classification")
-    if task == "regression":
-        return RegressionResult(raw=raw)
+def wrap_result(raw: dict[str, Any]) -> ClassificationResult:
+    """Wrap a classification result, including records without a task field."""
+    if raw.get("task") not in (None, "classification"):
+        raise ValueError("Expected a classification result.")
     return ClassificationResult(raw=raw)

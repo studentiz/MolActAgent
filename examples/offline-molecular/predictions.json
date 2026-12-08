@@ -5,7 +5,7 @@
     "pchembl_threshold": null,
     "labels_from_pchembl": false,
     "task_name": "Molecular activity",
-    "profile": "unified_v7_final_r5_noextra_two_votes",
+    "profile": "default",
     "neighbors": 8,
     "repeats": 5,
     "temperature": 0.0,
@@ -13,7 +13,7 @@
     "response_format": true,
     "workers": 8,
     "policy": {
-      "name": "unified_v7_final_r5_noextra_two_votes",
+      "name": "default",
       "neighbors": 8,
       "small_panel_neighbors": 4,
       "small_task_limit": 6,
@@ -36,9 +36,9 @@
       "external_references": false
     },
     "mode": "replay",
-    "model": "scripted-v7-example",
+    "model": "scripted-example",
     "versions": {
-      "molactagent": "0.9.0",
+      "molactagent": "0.10.0",
       "rdkit": "2025.09.6",
       "python": "3.12.16",
       "pandas": "2.3.3"
@@ -54,7 +54,11 @@
       "name_column": null,
       "pchembl_column": null
     },
-    "transport": {}
+    "transport": {
+      "timeout_seconds": 180.0,
+      "max_retries": 3
+    },
+    "demonstration": true
   },
   "predictions": [
     {
@@ -192,24 +196,24 @@
       ],
       "calls": [
         {
-          "error": null,
-          "tag": "query:0:panel:r0_panel_a0"
+          "tag": "query:0:panel:r0_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:0:panel:r1_panel_a0"
+          "tag": "query:0:panel:r1_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:0:panel:r2_panel_a0"
+          "tag": "query:0:panel:r2_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:0:panel:r3_panel_a0"
+          "tag": "query:0:panel:r3_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:0:panel:r4_panel_a0"
+          "tag": "query:0:panel:r4_panel_a0",
+          "error": null
         }
       ],
       "reason": null,
@@ -418,24 +422,24 @@
       ],
       "calls": [
         {
-          "error": null,
-          "tag": "query:1:panel:r0_panel_a0"
+          "tag": "query:1:panel:r0_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:1:panel:r1_panel_a0"
+          "tag": "query:1:panel:r1_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:1:panel:r2_panel_a0"
+          "tag": "query:1:panel:r2_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:1:panel:r3_panel_a0"
+          "tag": "query:1:panel:r3_panel_a0",
+          "error": null
         },
         {
-          "error": null,
-          "tag": "query:1:panel:r4_panel_a0"
+          "tag": "query:1:panel:r4_panel_a0",
+          "error": null
         }
       ],
       "reason": null,

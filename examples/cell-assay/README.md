@@ -87,7 +87,7 @@ The archived primary recordings were verified and copied byte for byte.
 
 ## Run a new prediction
 
-Configure your Chat Completions service from the release checkout. The archived run used Magpie's `group/deepseek-free` route. If you have access to that route, select it in your local settings file. The command below specifies the comparison and request settings used in that run. With your own provider or model it performs a new assessment of the same four structures. [API configuration](../../README.md#configuration)
+Configure a compatible Chat Completions service of your choice. The command below starts a new assessment using the comparison and request settings from the archived run. For an exact replay of the saved decisions, use the offline instructions below. [API configuration](../../README.md#configuration)
 
 ```bash
 molactagent molecular \

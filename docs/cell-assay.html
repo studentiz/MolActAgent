@@ -157,7 +157,7 @@ th small { display: block; font-weight: 400; }
 <section class="batch"><h2>Plan the next assay</h2>
 <ul class="batch-index" aria-label="Batch predictions"><li><strong>Predicted active</strong> · <a href="#compound-2">Q2</a>, <a href="#compound-4">Q4</a></li><li><strong>Predicted inactive</strong> · <a href="#compound-1">Q1</a>, <a href="#compound-3">Q3</a></li></ul>
 <p class="assay-plan"><strong>Prioritize for measurement</strong> · <a href="#compound-2">Q2</a>, <a href="#compound-4">Q4</a>. Use the cited structures and measured references to decide what fits your assay budget.</p>
-<p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
+<p>Select a candidate to check the measured comparisons and their limitations before allocating an assay slot.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
 <table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and main-panel judgments</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
@@ -226,7 +226,7 @@ th small { display: block; font-weight: 400; }
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (7)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th><th scope="col">Reference measurement</th>
@@ -342,7 +342,7 @@ th small { display: block; font-weight: 400; }
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (7)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th><th scope="col">Reference measurement</th>
@@ -458,7 +458,7 @@ th small { display: block; font-weight: 400; }
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (7)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th><th scope="col">Reference measurement</th>
@@ -574,7 +574,7 @@ th small { display: block; font-weight: 400; }
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (7)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th><th scope="col">Reference measurement</th>
@@ -645,9 +645,9 @@ th small { display: block; font-weight: 400; }
 </article>
 <details class="run">
   <summary>Run settings</summary>
-  <p>Requested model <code>group/deepseek-free</code> · Profile adaptive
+  <p>Requested model <code>group/deepseek-free</code> · Comparison method adaptive
     · Temperature 0.0 · Maximum output tokens 16384</p>
-  <p>MolActAgent 0.9.1 · RDKit 2025.09.6</p>
+  <p>MolActAgent 0.10.0 · RDKit 2025.09.6</p>
 </details>
 <p>ChEMBL reference data · <a href="https://www.ebi.ac.uk/chembl/">EMBL-EBI</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
 </main>

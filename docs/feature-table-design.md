@@ -1,7 +1,6 @@
 # Feature-table engine design and reference
 
-This reference follows the v0.6.0 implementation from prepared numeric
-tables to structured class judgments and experimental regression estimates.
+This reference describes how prepared numeric tables become structured class judgments.
 For the assay workflow and the differences between the two prediction engines,
 see [Design overview](design.md#feature-table-engine).
 
@@ -10,7 +9,6 @@ see [Design overview](design.md#feature-table-engine).
 - [Preprocessing and contextual retrieval](#preprocessing-and-contextual-retrieval)
 - [Tuple construction and assessment](#tuple-construction-and-assessment)
 - [Aggregation and result fields](#aggregation-and-result-fields)
-- [Experimental cross-classification regression](#experimental-cross-classification-regression)
 - [Defaults and configuration](#defaults-and-configuration)
 - [Public Python interfaces](#public-python-interfaces)
 
@@ -20,12 +18,11 @@ see [Design overview](design.md#feature-table-engine).
 | --- | --- |
 | [`cli.py`](../molactagent/cli.py) | Argument parsing, table input from a file or stdin, model configuration, exit status and stdout formatting. |
 | [`pipeline.py`](../molactagent/pipeline.py) | Orchestrate loading, validation, model preflight, fitting, per-query prediction and optional output. |
-| [`io.py`](../molactagent/io.py) | Read tables and descriptions, detect the task, validate inputs and align feature columns. |
-| [`agent.py`](../molactagent/agent.py) | Fit the feature-table engine, construct and score classification tuples, or dispatch numeric targets to CCR. |
+| [`io.py`](../molactagent/io.py) | Read tables and descriptions, validate inputs and align feature columns. |
+| [`agent.py`](../molactagent/agent.py) | Fit the feature-table engine, construct and score classification tuples. |
 | [`preprocessing.py`](../molactagent/preprocessing.py) and [`neighbors.py`](../molactagent/neighbors.py) | Fit the internal scaler and cache reference neighborhoods. Retrieve local references and select candidate classes. |
 | [`prompts.py`](../molactagent/prompts.py) | Format evidence, response contracts, correction messages and the optional explanation prompt. |
 | [`config.py`](../molactagent/config.py) and [`llm.py`](../molactagent/llm.py) | Resolve and build a Chat Completions client. Handle transport retries, output settings, timing and call statistics. |
-| [`cross_classification.py`](../molactagent/cross_classification.py) | Fit the two views for experimental regression, select references and aggregate observed target values. |
 | [`result.py`](../molactagent/result.py), [`report.py`](../molactagent/report.py) and [`_evidence_report.py`](../molactagent/_evidence_report.py) | Wrap result dictionaries and render per-query or batch evidence. |
 | [`estimators/`](../molactagent/estimators) | Adapt the same engine to the scikit-learn-style fit, predict and score interface. |
 
@@ -37,20 +34,15 @@ flowchart TD
   Direct["Estimator or direct engine API"]
   Fit["MolActAgent.fit"]
   Classify["Retrieve, build and assess tuples"]
-  CCR["CCR target-bin and feature-cluster views"]
   Votes["Weight and aggregate tuple labels"]
-  Estimate["Aggregate selected reference targets"]
   Results["Structured result, optional report"]
 
   Input --> CLI --> Prep --> Fit
   Direct --> Fit
-  Fit -->|Classification| Classify --> Votes --> Results
-  Fit -->|Regression| CCR --> Estimate --> Results
+  Fit --> Classify --> Votes --> Results
 ```
 
-The regression views each run the classification path internally. The
-estimators accept feature matrices and targets directly and use the same
-prediction code. The pipeline also handles file validation, report output
+The classifier estimator accepts feature matrices and labels directly and uses the same prediction code. The pipeline also handles file validation, report output
 and batch-level error reporting.
 
 ## Pipeline and input contract
@@ -64,14 +56,8 @@ input from stdin using `-` and `--stdin-format csv` or `tsv`.
 `load_feature_descriptions` reads a column-to-text mapping.
 `load_background` accepts text or an `@file` reference.
 
-The reference label column determines the detected task. Text and Boolean
-labels are classes. A numeric column is treated as classification if it
-has at most ten distinct integer-valued labels. Fractional values or more
-than ten distinct numeric values route to regression. `run_prediction`
-checks any explicit `task` against the detected one. Its convenience
-functions `run_classification` and `run_regression` assert the corresponding
-task. To choose directly, use the corresponding estimator or call
-`MolActAgent.fit(..., task=...)` on arrays.
+The reference label column supplies categories. Text, Boolean and numeric
+values are accepted as category labels. Use at least two classes.
 
 `validate_inputs` returns a `ValidationResult` with `is_valid`, `errors`,
 `warnings` and `summary`. `molactagent validate` exercises the table checks
@@ -79,11 +65,11 @@ offline. The checks cover these inputs.
 
 | Input | Handling |
 | --- | --- |
-| Reference labels | Required and nonmissing. Classification needs at least two classes. Numeric pipeline validation requires at least three distinct regression targets with a nonzero range. |
+| Reference labels | Required and nonmissing. Classification needs at least two classes. |
 | Query labels | Optional. Values are carried through as known outcomes for reporting when supplied. The engine selects references and evaluates queries from features. |
 | Feature columns | Each reference feature must be present in the query table. Reference column names establish feature order. Extra query columns generate a warning and are ignored. |
 | IDs | `--id-column` is required by the feature-table CLI and optional in the Python pipeline. When specified, both tables need non-empty, unique IDs with no overlap between tables. IDs become the row identifiers in prepared data and are removed from the feature matrix. |
-| Description mapping | If supplied, include every reference column except the ID, including the label or target column. Extra keys generate a warning. |
+| Description mapping | If supplied, include every reference column except the ID, including the label column. Extra keys generate a warning. |
 | `k` and class coverage | `k` must be a positive integer. A class with fewer than `k` references supplies its available rows. |
 | Background | Free-text input supplies context to the prompt. Long text generates a validation warning. |
 
@@ -116,15 +102,13 @@ descriptions, task and optional known query outcomes.
 5. `PipelineOutput` returns validation, outcomes, output paths where written,
    interpretability text and available LLM statistics. `SampleOutcome`
    carries `sample_id`, `predicted_label`, `confidence`, the full
-   `raw_result`, optional truth, paths, elapsed time and any error. Regression
-   outcomes also carry the numeric value and interval.
+   `raw_result`, optional truth, paths, elapsed time and any error.
 
 A query exception becomes a `SampleOutcome` with an error and the display
 label `Error`, and later queries can still run. A model-side tuple failure
 can instead become an `Unknown` tuple inside a completed classification.
 `PipelineOutput.n_succeeded` counts outcomes with no recorded error,
-including `Inconclusive` classifications and regression refusals. Inspect
-the verdicts or numeric values to count decisive predictions. Numeric CLI
+including `Inconclusive` classifications. Inspect the labels to count decisive predictions. Numeric CLI
 `run` returns status 4 when any outcome records an error.
 
 An output directory enables `summary.csv` and batch interpretability
@@ -325,101 +309,19 @@ up to three rationales per feature. Individual tuples preserve their
 own driver rationales. Driver rankings describe which features the
 models cited. Causal interpretation requires experimental evidence.
 
-## Experimental cross-classification regression
-
-CCR is part of the feature-table engine. It remains experimental and
-outside the accompanying manuscript's evaluation. For status and the
-available entry points, see [Experimental regression support](experimental-regression.md).
-
-### Fit the target and feature views
-
-- **Target view.** Group the reference targets into approximately
-  equal-frequency bins using `pandas.qcut`. Limit the number of
-  requested bins by the number of distinct targets and drop duplicate
-  edges. The fitted labels are `bin_0`, `bin_1` and so on, in target
-  order.
-- **Feature view.** Standardize the retained feature matrix, form
-  cosine distances and apply average-linkage agglomerative clustering.
-  The cluster labels are `fc_0`, `fc_1` and so on. Their numbers identify
-  groups and carry no target order.
-
-The default `n_mode="sqrt"` requests `floor(sqrt(n)) + 1` classes per
-view, with the request bounded to `max(2, n − 1)` and floored at two.
-The actual number of groups can be lower when values tie or the
-reference set is very small. `sqrt-floor` uses `floor(sqrt(n))`,
-`sqrt-capped-10` also caps that number at ten and `fixed` requests
-five before applying the bounds. At the backend level, `n_target_bins` and
-`n_feature_clusters` set the requested count independently. Through
-`MolActAgent`, use the corresponding `ccr_n_target_bins` and
-`ccr_n_feature_clusters` options.
-
-The backend fits one `MolActAgent` classifier per view with Euclidean
-distance, its own reference scaling and `agent_k` references per
-candidate class. The inner classifiers inherit the normal adaptive
-candidate-class cap of four. `k_per_class` is the separate number of
-references drawn from the selected class after each view's prediction.
-Both counts default to two. The outer regressor's `k` and `metric`
-do not set these inner choices.
-[View construction](../molactagent/cross_classification.py)
-
-### Select targets and aggregate
-
-1. Run classification once for the target-bin view and once for the
-   feature-cluster view. If a view gives an inconclusive result and
-   has a per-class vote summary, CCR can select the class with the
-   largest recorded weight. The fallback can select a class even if
-   all those weights are zero. Inspect the view's `final_label`
-   alongside its `predicted_class`.
-2. Draw up to `k_per_class` contextual nearest references from each
-   selected class. For the merged evidence list, keep each reference
-   index once, with its smallest contextual distance if selected by
-   both views.
-3. Compute the numeric estimate from the selected references' observed
-   target values. With `aggregator="conf"`, a reference's contribution
-   from a view is weighted by that view's reported classification
-   confidence. If both views picked it, their contributions are
-   summed before computing the weighted mean.
-4. For `conf-distance`, divide each view's weight by its selected
-   reference distance plus `1e-6`. The `mean`, `median` and `weighted`
-   modes operate on the deduplicated list. `weighted` uses the inverse
-   contextual distance with the same offset. CCR refuses when no
-   references survive or the selected aggregation cannot produce a
-   usable value.
-
-### Read the regression record
-
-| Field | Meaning |
-| --- | --- |
-| `predicted_value` and `interval` | The numeric estimate and the minimum and maximum of the selected reference targets. The interval describes their spread and carries no statistical coverage guarantee. A refusal gives `None` and `(None, None)`. |
-| `phase_target` and `phase_feature` | The view's selected class, original classification label and confidence, candidate classes and chosen neighbor indices and distances. |
-| `selected_indices`, `selected_targets`, `selected_distances` | Parallel lists for the merged references. `aggregator` records the rule that produced the estimate. |
-| `confidence` and `confidence_basis` | The score is the mean of the classification scores for the views with selected classes. A refusal gives zero. The basis includes per-view details. |
-| `phase_views_agree` | True if at least one reference was picked by both views. |
-| `tuple_results` and `driver_attribution` | The outer result represents each contributing view as a report row and summarizes features cited in either view. |
-| `reference_info` and `extrapolation_flagged` | Fitted target range, grouping and reference details, and whether the estimate lies outside the fitted target range. A refused result sets the flag and records its reason. |
-
-The regression attribution combines cited strengths across the two
-views. It labels a feature `increases` when its Pearson correlation with
-the fitted target exceeds `0.15`, `decreases` below `−0.15` and `mixed`
-otherwise. These directions describe reference-table associations.
-[CCR inference and result source](../molactagent/cross_classification.py)
-
 ## Defaults and configuration
 
 ### Numeric entry points
 
-| Setting | CLI `run` and pipeline | Classifier estimator | Regressor estimator | Direct `MolActAgent` |
-| --- | --- | --- | --- | --- |
-| `k` | 3 | 3 | 5 | 6 |
-| `metric` | `euclidean` | `euclidean` | `euclidean` | `euclidean` |
-| `scaler` | `standard` | `standard` | `standard` | `standard` |
-| `max_workers` | 8 | 8 | 8 | 100 |
-| Task | Detect from label column, optionally check a requested task | Classification | Regression | Detect from target array or pass `task` to `fit` |
+| Setting | CLI `run` and pipeline | Classifier estimator | Direct `MolActAgent` |
+| --- | --- | --- | --- |
+| `k` | 3 | 3 | 6 |
+| `metric` | `euclidean` | `euclidean` | `euclidean` |
+| `scaler` | `standard` | `standard` | `standard` |
+| `max_workers` | 8 | 8 | 100 |
 
 `NeighborFinder` used directly has its own `k=5` default. When invoked by
-the engine it receives that engine's `k` argument. In regression, the
-inner `ccr_agent_k` and retrieval settings described above determine
-the two classification views.
+the engine it receives that engine's `k` argument.
 
 | Engine option | Default | Effect |
 | --- | --- | --- |
@@ -485,42 +387,37 @@ depends on which request options the service implements.
 
 | Entry point | Inputs and outputs |
 | --- | --- |
-| `run_prediction`, `run_classification`, `run_regression` | Paths or DataFrames, a label column and a client or client config. Return `PipelineOutput` and optionally write reports. |
+| `run_prediction`, `run_classification` | Paths or DataFrames, a label column and a client or client config. Return `PipelineOutput` and optionally write reports. |
 | `MolActAgent` | Fit numeric reference arrays and call `predict` or `predict_one` to get raw result dictionaries. `generate_explanation` requests a separate narrative from a result. |
 | `MolActAgentClassifier` | Fit `X, y` and use `predict` for class labels, `predict_full` for `ClassificationResult` objects, `predict_proba` or `predict_log_proba` for class support, and `predict_with_confidence` for labels and heuristic scores. `score` returns classification accuracy for supplied known labels. |
-| `MolActAgentRegressor` | Fit `X, y` and use `predict` for estimates, `predict_full` for `RegressionResult` objects, `predict_with_interval` for estimates and empirical limits, or `predict_with_confidence` for estimates and scores. Refused estimates are `nan` in these arrays. `score` uses paired finite values for R². |
-| `CrossClassificationRegressor` | Direct access to the two-view numeric-target backend and its configuration. Use `fit` and `predict_one` for the raw CCR dictionary. |
 | `render_html_report` | Render one saved result dictionary with an optional explanation and title. A classification `report_context` dictionary supplies presentation metadata for the named-compound viewer. |
 
-Both estimators infer feature names from a DataFrame at fit time when
+The estimator infers feature names from a DataFrame at fit time when
 names are omitted. Pass prediction columns in the same order as at fit
-time. Both accept `sample_weight` for API compatibility and ignore it.
-They build the engine during `fit`. A supplied `llm_client` takes
+time. The estimator accepts `sample_weight` for API compatibility and ignores it.
+It builds the engine during `fit`. A supplied `llm_client` takes
 precedence over `llm_config` or inline credentials. A complete inline
 `api_key`, `base_url` and `model_name` combination can build a client
 without config discovery. Partial inline connection settings use the
 usual loader to fill missing fields. The estimator fit does not run the
 pipeline preflight.
-[Classifier estimator](../molactagent/estimators/classifier.py) · [Regressor estimator](../molactagent/estimators/regressor.py) · [Client resolution](../molactagent/estimators/_base.py)
+[Classifier estimator](../molactagent/estimators/classifier.py) · [Client resolution](../molactagent/estimators/_base.py)
 
 ### Typed access and downstream tools
 
-`wrap_result(raw)` selects `ClassificationResult` or `RegressionResult`
-from the result task. `to_dict()` returns a shallow copy of the raw
-record. For classification, `drivers` reads the first tuple's driver
-entries and `driver_attribution` gives the aggregate. Class support uses
-the recorded class weights and falls back to uniform support over
-available candidates when totals vanish. For regression, use
-`is_refused`, `interval`, `phase_target`, `phase_feature` and the selected
-reference properties to inspect a prediction. See the field definitions
-in [Result wrappers](../molactagent/result.py).
+`wrap_result(raw)` returns a `ClassificationResult`. `to_dict()`
+returns a shallow copy of the raw record. `drivers` reads the first
+comparison's driver entries and `driver_attribution` gives the aggregate.
+Class support uses the recorded class weights and falls back to uniform
+support over available candidates when totals vanish.
+[Result wrapper](../molactagent/result.py)
 
 | Namespace | Functions and use |
 | --- | --- |
 | [`molactagent.pp`](../molactagent/pp) | `load_dataset` prepares inputs for the feature-table API. With the chemistry extra, `smiles_to_features` builds aligned descriptor and fingerprint columns, and `scaffold_split` groups related structures when splitting a dataset. The descriptor, fingerprint and scaffold submodules expose the underlying routines. |
-| [`molactagent.metrics`](../molactagent/metrics) | `classification_metrics`, `binary_classification_metrics` and `regression_metrics` summarize results against known outcomes. `format_comparison_table` formats supplied metrics. |
+| [`molactagent.metrics`](../molactagent/metrics) | `classification_metrics` and `binary_classification_metrics` summarize results against known outcomes. `format_comparison_table` formats supplied metrics. |
 | [`molactagent.tl`](../molactagent/tl) | `loocv` and `kfold_cv` run evaluation splits, `compare_baselines` fits conventional comparison models, `aggregate_drivers` summarizes result sets, and `confidence_calibration` and `expected_calibration_error` diagnose scores against outcomes. These diagnostics evaluate scores supplied by the caller. |
-| [`molactagent.datasets`](../molactagent/datasets) | Example data loaders `load_iris_flowers`, `load_penguins` and `load_bslt_regression`. |
+| [`molactagent.datasets`](../molactagent/datasets) | The `load_iris_flowers` classification example loader. |
 
 The package also exposes `molactagent.tools` as an attribute alias for
 `molactagent.tl`. The public preprocessing namespace is `molactagent.pp`.

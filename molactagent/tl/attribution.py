@@ -1,11 +1,8 @@
 """Cohort-level driver attribution synthesis.
 
-The engine returns a per-sample driver attribution list (see
-``MolActAgent._compute_driver_attribution`` for classification and
-``CrossClassificationRegressor._synthesize_driver_attribution`` for
-regression). This module aggregates those per-sample lists across a
-batch of predictions so the user can ask "across this whole test
-set, which features drove decisions, and in which direction?".
+Aggregate the engine's per-sample driver attributions across a batch
+of predictions to identify the features that drove decisions and the
+classes those features favoured.
 
 Two callers benefit:
 
@@ -46,7 +43,7 @@ class DriverAggregation:
                 columns=[
                     "feature", "n_cited", "abs_strength",
                     "weighted_score", "dominant_class",
-                    "dominant_direction", "description",
+                    "description",
                 ]
             )
         # Drop the bulky ``rationales`` list to keep the frame
@@ -59,12 +56,7 @@ class DriverAggregation:
         return pd.DataFrame(cleaned)
 
     def per_class_top_features(self, n: int = 6) -> dict[str, list[str]]:
-        """Top ``n`` feature names per dominant class.
-
-        Only meaningful for classification aggregations (regression
-        records have ``dominant_direction``, not ``dominant_class``).
-        Returns an empty dict for regression-style records.
-        """
+        """Top ``n`` feature names per dominant class."""
         per_class: dict[str, list[str]] = {}
         for r in self.records:
             cls = r.get("dominant_class")
@@ -86,19 +78,14 @@ def aggregate_drivers(
       ``[ [{feature: ..., ...}, ...],   # sample 0
           [{feature: ..., ...}, ...],   # sample 1
           ... ]``
-    - A list of result wrappers (:class:`ClassificationResult` or
-      :class:`RegressionResult`); we extract ``driver_attribution``
-      from each.
+    - A list of :class:`ClassificationResult` wrappers. Each wrapper
+      provides its ``driver_attribution`` list.
     - A list of fold-record dicts from
       :class:`molactagent.tl.LOOCVResult.fold_records`; we look at
       each record's ``raw['driver_attribution']``.
 
-    The aggregation logic itself is identical to the per-batch
-    aggregator in
-    :func:`molactagent.estimators.classifier._aggregate_driver_attribution`
-    (and the regression analogue) — kept here as the canonical
-    standalone entry point so users don't need an estimator
-    instance just to roll up an existing prediction batch.
+    Use this helper to summarise saved predictions or cross-validation
+    results.
     """
     rows = _coerce_to_attribution_lists(per_sample)
     if not rows:
@@ -119,7 +106,6 @@ def aggregate_drivers(
                     "abs_strength": 0.0,
                     "weighted_score": 0.0,
                     "dominant_classes": set(),
-                    "dominant_directions": set(),
                     "rationales": [],
                 },
             )
@@ -131,9 +117,6 @@ def aggregate_drivers(
             dom = entry.get("dominant_class")
             if dom:
                 slot["dominant_classes"].add(str(dom))
-            direction = entry.get("dominant_direction")
-            if direction:
-                slot["dominant_directions"].add(str(direction))
             for r in (entry.get("rationales") or [])[:1]:
                 if r and len(slot["rationales"]) < 3:
                     slot["rationales"].append(r)
@@ -141,15 +124,10 @@ def aggregate_drivers(
     out: list[dict[str, Any]] = []
     for slot in by_feature.values():
         dom_classes = slot.pop("dominant_classes")
-        dom_dirs = slot.pop("dominant_directions")
         if dom_classes:
             slot["dominant_class"] = (
                 next(iter(dom_classes)) if len(dom_classes) == 1
                 else "Mixed"
-            )
-        if dom_dirs:
-            slot["dominant_direction"] = (
-                next(iter(dom_dirs)) if len(dom_dirs) == 1 else "mixed"
             )
         slot["abs_strength"] = round(slot["abs_strength"], 3)
         slot["weighted_score"] = round(slot["weighted_score"], 3)

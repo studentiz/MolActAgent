@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Molecular activity report | MolActAgent</title>
+<title>Molecular activity report · demonstration | MolActAgent</title>
 <style>
 :root {
   color-scheme: light;
@@ -151,13 +151,13 @@ th small { display: block; font-weight: 400; }
   .structures, .counter, h2, h3 { break-inside: avoid; }
 }
 </style></head><body><main>
-<header class="masthead"><b>MolActAgent</b><span>From saved model responses</span></header>
-<h1>Molecular activity report</h1>
+<header class="masthead"><b>MolActAgent</b><span>Software demonstration</span></header>
+<h1>Molecular activity report · demonstration</h1>
 <div class="assay"><strong>Assay and label definition</strong><div><p>Synthetic labels for an offline vote aggregation example. No assay measurements.</p></div></div>
-<section class="batch"><h2>Plan the next assay</h2>
+<section class="batch"><h2>Recorded decisions</h2>
 <ul class="batch-index" aria-label="Batch predictions"><li><strong>Predicted active</strong> · <a href="#compound-1">Q1</a></li><li><strong>Predicted inactive</strong> · <a href="#compound-2">Q2</a></li></ul>
-<p class="assay-plan"><strong>Prioritize for measurement</strong> · <a href="#compound-1">Q1</a>. Use the cited structures and measured references to decide what fits your assay budget.</p>
-<p>Select a candidate to check the key measured comparisons and their limitations before allocating an assay slot.</p>
+
+<p>Select a candidate to see how the software displays its decision and references.</p>
 <div class="table-scroll" role="region" tabindex="0" aria-label="Candidate decisions">
 <table><thead><tr><th scope="col">Candidate</th><th scope="col">Decision and main-panel judgments</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
@@ -173,7 +173,7 @@ th small { display: block; font-weight: 400; }
 <article id="compound-1" aria-labelledby="compound-1-title">
   <header class="decision">
     <div><h2 id="compound-1-title">Q1</h2>
-      <p>The comparisons favor the active class in this assay.</p><p class="lead"><strong>Model interpretation.</strong> Scripted activity vote for this exercise.</p></div>
+      <p>This decision comes from the saved replies for the demonstration.</p><p class="lead"><strong>Model interpretation.</strong> Scripted activity vote for this exercise.</p></div>
     <strong class="status active">Predicted active</strong>
   </header>
   <section class="reading" id="compound-1-comparison">
@@ -205,11 +205,11 @@ th small { display: block; font-weight: 400; }
   <div><p>The reply tests the recorded voting rule.</p><p class="source"><a href="#compound-1-panel-3">Read reference panel judgment 3</a> · Identical evidence in 3 judgments</p></div>
   <aside class="counter"><h5>What limits this interpretation?</h5><p>This example does not contain measured activity.</p></aside>
 </div></section>
-    <details class="record"><summary>How the final call was reached</summary><p>2 of 5 main-panel judgments supported active. This profile prioritizes the candidate at 2 active votes.</p><ul class="evidence-counts" aria-label="Main panel judgments"><li><strong>2</strong> active</li><li><strong>3</strong> inactive</li><li><strong>0</strong> abstained</li><li><strong>0</strong> failed</li></ul><p class="scale-note">Repeated requests examine the same main-panel compounds. Identical written interpretations are shown together.</p></details>
+    <details class="record"><summary>How the final call was reached</summary><p>2 of 5 planned main-panel judgments supported active.</p><ul class="evidence-counts" aria-label="Main panel judgments"><li><strong>2</strong> active</li><li><strong>3</strong> inactive</li><li><strong>0</strong> abstained</li><li><strong>0</strong> failed</li></ul><p class="scale-note">Repeated requests examine the same main-panel compounds. Identical written interpretations are shown together.</p></details>
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (6)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th>
@@ -272,7 +272,7 @@ th small { display: block; font-weight: 400; }
 </article><article id="compound-2" aria-labelledby="compound-2-title">
   <header class="decision">
     <div><h2 id="compound-2-title">Q2</h2>
-      <p>The comparisons favor the inactive class in this assay.</p><p class="lead"><strong>Model interpretation.</strong> Scripted activity vote for this exercise.</p></div>
+      <p>This decision comes from the saved replies for the demonstration.</p><p class="lead"><strong>Model interpretation.</strong> Scripted activity vote for this exercise.</p></div>
     <strong class="status inactive">Predicted inactive</strong>
   </header>
   <section class="reading" id="compound-2-comparison">
@@ -308,7 +308,7 @@ th small { display: block; font-weight: 400; }
   </section>
   <div class="records">
     <details class="record"><summary>All references shown to the LLM (6)</summary>
-  <p>Labels are measured activity classes. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
+  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
   <div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th>
@@ -371,9 +371,9 @@ th small { display: block; font-weight: 400; }
 </article>
 <details class="run">
   <summary>Run settings</summary>
-  <p>Requested model <code>scripted-v7-example</code> · Profile unified_v7_final_r5_noextra_two_votes
+  <p>Requested model <code>scripted-example</code> · Comparison method default
     · Temperature 0.0 · Maximum output tokens 16384</p>
-  <p>MolActAgent 0.9.1 · RDKit 2025.09.6</p>
+  <p>MolActAgent 0.10.0 · RDKit 2025.09.6</p>
 </details>
 
 </main>

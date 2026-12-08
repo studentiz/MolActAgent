@@ -91,7 +91,6 @@ __all__ = [
     "validate_inputs",
     "prepare_for_agent",
     "canonical_class_order",
-    "detect_task",
     "apply_id_column",
 ]
 
@@ -155,31 +154,11 @@ class ValidationResult:
 
 @dataclass
 class PreparedData:
-    """Numeric arrays + metadata ready to feed into ``MolActAgent``.
+    """Numeric features and class labels prepared for ``MolActAgent``.
 
-    ``task`` is either ``"classification"`` or ``"regression"``,
-    auto-detected from the dtype and value distribution of the label
-    column. The two tasks share the same downstream pipeline; only
-    the type of value sitting at each reference (and therefore the
-    type the LLM emits) differs.
-
-    For classification:
-      - ``y_ref`` carries the original user class labels (e.g.
-        ``"active"`` / ``"inactive"`` / ``"setosa"``); MolActAgent no
-        longer remaps them to internal ``"Pos"`` / ``"Neg"`` strings.
-      - ``class_labels`` is the canonical ordered list of distinct
-        class names — used by reports, summaries, and colour
-        assignment so output is deterministic across runs.
-      - ``target_range`` is ``None``.
-
-    For regression:
-      - ``y_ref`` carries the user's continuous target values as
-        ``float64``.
-      - ``class_labels`` is an empty list (kept for backward
-        compatibility of the dataclass shape).
-      - ``target_range`` is ``(min, max)`` of the observed reference
-        targets — surfaced to the LLM so it can place its predictions
-        on a known scale.
+    ``y_ref`` contains the user-supplied class labels as strings.
+    ``class_labels`` provides their deterministic order for reports
+    and summaries.
     """
 
     X_ref: np.ndarray
@@ -192,7 +171,6 @@ class PreparedData:
     test_true_labels: np.ndarray | None
     test_index: pd.Index
     task: str = "classification"
-    target_range: tuple[float, float] | None = None
 
 
 # ── file loaders ──────────────────────────────────────────────────────
@@ -434,44 +412,6 @@ def canonical_class_order(classes) -> list[str]:
     return sorted({_normalise_label_value(c) for c in classes if c is not None})
 
 
-def detect_task(label_series: pd.Series) -> str:
-    """Auto-detect whether the prediction task is ``"classification"``
-    or ``"regression"`` from the label column.
-
-    Heuristic:
-
-    - Non-numeric dtype (string / object / categorical) →
-      ``"classification"``.
-    - Boolean dtype → ``"classification"``.
-    - Numeric dtype with ≤10 distinct integer values →
-      ``"classification"`` (covers binary 0/1, multi-class 1..K, and
-      ordinal scores like 1-5 or 1-10 — all of which the LLM treats
-      as discrete categories).
-    - Numeric dtype with non-integer values OR more than 10 distinct
-      values → ``"regression"``.
-
-    Empty / all-NaN inputs default to ``"classification"`` so the
-    main validator still surfaces the underlying empty-label problem.
-    Callers who want to override the heuristic can pass ``task=``
-    explicitly at the pipeline level (Phase 5).
-    """
-    s = label_series.dropna()
-    if len(s) == 0:
-        return "classification"
-    if pd.api.types.is_bool_dtype(s):
-        return "classification"
-    if not pd.api.types.is_numeric_dtype(s):
-        return "classification"
-    n_distinct = int(s.nunique())
-    try:
-        all_integer = bool(np.all(s.values == s.values.astype(int)))
-    except (TypeError, ValueError):
-        all_integer = False
-    if all_integer and n_distinct <= 10:
-        return "classification"
-    return "regression"
-
-
 # ── core validation ───────────────────────────────────────────────────
 
 def _is_numeric_dtype(series: pd.Series) -> bool:
@@ -599,16 +539,14 @@ def validate_inputs(
         return ValidationResult(False, errors, warnings_, summary)
 
     # ── label semantics in the reference set ─────────────────────
+    summary["task"] = "classification"
     label_series = reference_df[label_column]
     n_label_nan = int(label_series.isna().sum())
     if n_label_nan == len(label_series):
         errors.append(
             f"Every value in the label column {label_column!r} is "
-            "missing (NaN). The reference set must have a label/value "
-            "for every row."
+            "missing (NaN). The reference set must have a label for every row."
         )
-        # Cannot continue meaningful semantic checks without any data.
-        summary["task"] = "classification"
     else:
         if n_label_nan > 0:
             errors.append(
@@ -617,96 +555,31 @@ def validate_inputs(
                 "fill them before running MolActAgent."
             )
 
-        # Auto-detect classification vs regression from the column.
-        task = detect_task(label_series)
-        summary["task"] = task
+        norm_labels = _stringify_label_series(label_series.dropna())
+        per_class = norm_labels.value_counts()
+        distinct = sorted(per_class.index.tolist())
+        summary["reference_classes"] = distinct
+        summary["reference_class_counts"] = {
+            cls: int(per_class[cls]) for cls in distinct
+        }
 
-        if task == "regression":
-            # Regression: continuous numeric target. Validate range
-            # and distinct-value count instead of per-class structure.
-            finite = label_series.dropna().astype(float)
-            n_distinct = int(finite.nunique())
-            target_min, target_max = float(finite.min()), float(finite.max())
-            summary["n_distinct_targets"] = n_distinct
-            summary["target_range"] = (target_min, target_max)
-            summary["target_mean"] = float(finite.mean())
+        if len(distinct) == 1:
+            errors.append(
+                f"Reference dataset only contains one class: "
+                f"{distinct[0]!r}. MolActAgent needs at least 2 "
+                "distinct classes to perform contrastive comparisons."
+            )
+        elif len(distinct) > 10:
+            warnings_.append(
+                f"Reference dataset has {len(distinct)} "
+                "distinct classes. Multi-class MolActAgent "
+                "works best with up to ~5 classes. Larger label sets may "
+                "reduce reasoning stability. Consider grouping classes "
+                "if appropriate."
+            )
 
-            if n_distinct < 3:
-                errors.append(
-                    f"Regression target {label_column!r} has only "
-                    f"{n_distinct} distinct value(s); regression needs "
-                    "at least 3. Consider treating this as a "
-                    "classification task instead."
-                )
-            if target_max - target_min <= 0:
-                errors.append(
-                    f"Regression target {label_column!r} has a "
-                    f"degenerate range (min={target_min}, "
-                    f"max={target_max}); cannot regress on a constant."
-                )
-            if reference_df.shape[0] < 2:
-                errors.append(
-                    f"Reference dataset has {reference_df.shape[0]} "
-                    "sample(s); MolActAgent requires a minimum of 2 "
-                    "reference samples for regression."
-                )
-            # ``class_labels`` is a no-op for regression but kept in
-            # the summary for downstream code that expects the key.
-            summary["class_labels"] = []
-        else:
-            norm_labels = _stringify_label_series(label_series.dropna())
-            distinct = sorted(norm_labels.unique().tolist())
-            summary["reference_classes"] = distinct
-            summary["reference_class_counts"] = {
-                c: int((norm_labels == c).sum()) for c in distinct
-            }
-
-            if len(distinct) == 0:
-                if not any("missing (NaN)" in e for e in errors):
-                    errors.append(
-                        f"Label column {label_column!r} has no usable "
-                        "values."
-                    )
-            elif len(distinct) == 1:
-                errors.append(
-                    f"Reference dataset only contains one class: "
-                    f"{distinct[0]!r}. MolActAgent needs at least 2 "
-                    "distinct classes to perform contrastive "
-                    "comparisons."
-                )
-            else:
-                per_class = summary["reference_class_counts"]
-                too_small = [c for c, n in per_class.items() if n < 1]
-                if too_small:
-                    errors.append(
-                        f"Class(es) {too_small} appear in the reference "
-                        "dataset with 0 samples after stripping NaN "
-                        "labels. Each class needs at least one sample."
-                    )
-                if reference_df.shape[0] < 2:
-                    errors.append(
-                        f"Reference dataset has "
-                        f"{reference_df.shape[0]} sample(s); "
-                        "MolActAgent requires a minimum of 2 reference "
-                        "samples (at least one per class)."
-                    )
-                if len(distinct) > 10:
-                    warnings_.append(
-                        f"Reference dataset has {len(distinct)} "
-                        "distinct classes. Multi-class MolActAgent "
-                        "works best with up to ~5 classes; with this "
-                        "many candidates the LLM must weigh more "
-                        "references per call and reasoning stability "
-                        "may suffer. Consider grouping classes if "
-                        "appropriate."
-                    )
-
-            # Capture the canonical class order for downstream code
-            # (reports, summaries, colour assignment).
-            if len(distinct) >= 2 and not any(
-                "Reference dataset" in e for e in errors
-            ):
-                summary["class_labels"] = canonical_class_order(distinct)
+        if len(distinct) >= 2:
+            summary["class_labels"] = canonical_class_order(distinct)
 
     # ``positive_class`` is no longer meaningful under the multi-class
     # pipeline. Surface a warning when callers still pass one (so they
@@ -718,12 +591,11 @@ def validate_inputs(
             "kept as-is throughout the system."
         )
 
-    # ── k against per-class size (classification only) ───────────
+    # ── k against per-class size ───────────
     if (
         isinstance(k, (int, np.integer))
         and not isinstance(k, bool)
         and int(k) >= 1
-        and summary.get("task") == "classification"
     ):
         per_class = summary.get("reference_class_counts", {}) or {}
         for cls, n in per_class.items():
@@ -1001,24 +873,8 @@ def prepare_for_agent(
     ref_num = reference_df[keep_cols].apply(pd.to_numeric, errors="coerce")
     X_ref = ref_num.to_numpy(dtype=float)
 
-    raw_label = reference_df[label_column]
-    task = detect_task(raw_label)
-
-    if task == "regression":
-        y_ref = raw_label.astype(float).to_numpy()
-        class_labels: list[str] = []
-        finite = y_ref[~np.isnan(y_ref)] if y_ref.dtype.kind == "f" else y_ref
-        if len(finite) > 0:
-            target_range: tuple[float, float] | None = (
-                float(finite.min()), float(finite.max()),
-            )
-        else:
-            target_range = None
-    else:
-        label_str = _stringify_label_series(raw_label)
-        class_labels = canonical_class_order(label_str.unique().tolist())
-        y_ref = label_str.to_numpy()
-        target_range = None
+    label_str = _stringify_label_series(reference_df[label_column])
+    class_labels = canonical_class_order(label_str.unique().tolist())
 
     # Reorder/select test columns and coerce
     test_aligned = test_df.reindex(columns=keep_cols)
@@ -1027,18 +883,14 @@ def prepare_for_agent(
 
     test_true: np.ndarray | None = None
     if label_column in test_df.columns:
-        # Capture original test labels/values (if any) for downstream
-        # display; they are not used during prediction.
+        # Ground-truth labels are used only for display.
         raw = test_df[label_column]
         if raw.notna().any():
-            if task == "regression":
-                test_true = raw.astype(float).to_numpy()
-            else:
-                test_true = _stringify_label_series(raw).to_numpy()
+            test_true = _stringify_label_series(raw).to_numpy()
 
     return PreparedData(
         X_ref=X_ref,
-        y_ref=y_ref,
+        y_ref=label_str.to_numpy(),
         X_test=X_test,
         feature_names=list(keep_cols),
         feature_descriptions=feature_descriptions,
@@ -1046,6 +898,4 @@ def prepare_for_agent(
         class_labels=class_labels,
         test_true_labels=test_true,
         test_index=test_df.index,
-        task=task,
-        target_range=target_range,
     )

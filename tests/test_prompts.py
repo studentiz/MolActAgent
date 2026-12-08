@@ -1,12 +1,4 @@
-"""Unit tests for :class:`molactagent.prompts.PromptBuilder`.
-
-Covers the helpers added in the contextual-similarity / regression
-refactor — ``format_reference_neighbourhood_block``,
-``build_tuple_prompt`` (with texture), and
-``build_regression_tuple_prompt`` — at the structural level so that
-later prompt edits don't silently drop the witness baseline,
-texture, or schema instructions the agent's validator depends on.
-"""
+"""Tests for classification prompt formatting and neighbourhood context."""
 
 from __future__ import annotations
 

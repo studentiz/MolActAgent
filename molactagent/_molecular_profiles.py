@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class V7Policy:
-    name: str = "unified_v7_final_r5_noextra_two_votes"
+class DefaultMolecularPolicy:
+    name: str = "default"
     neighbors: int = 8
     small_panel_neighbors: int = 4
     small_task_limit: int = 6
@@ -28,6 +28,17 @@ class V7Policy:
     external_references: bool = False
 
 
-V7 = V7Policy()
-DEFAULT_MOLECULAR_PROFILE = V7.name
+DEFAULT_POLICY = DefaultMolecularPolicy()
+DEFAULT_MOLECULAR_PROFILE = DEFAULT_POLICY.name
+_LEGACY_DEFAULT_NAME = "unified_v7_final_r5_noextra_two_votes"
 MOLECULAR_PROFILES = (DEFAULT_MOLECULAR_PROFILE, "panel", "focused", "adaptive", "pairwise")
+
+
+def normalize_molecular_profile(profile: str) -> str:
+    return DEFAULT_MOLECULAR_PROFILE if profile == _LEGACY_DEFAULT_NAME else profile
+
+
+def normalize_molecular_policy(policy):
+    if isinstance(policy, dict) and policy.get("name") == _LEGACY_DEFAULT_NAME:
+        return {**policy, "name": DEFAULT_MOLECULAR_PROFILE}
+    return policy

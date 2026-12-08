@@ -1265,7 +1265,6 @@ measured pChEMBL and comparable chemistry can support a stronger local
 comparison than a broader size or lipophilicity trend. Do not treat an extended substituent as active
 merely because it is larger; use the closest measured sidechain values.
 """
-        regression_block = ""
         key_pairs_block = ""
         if use_sidechain_evidence:
             sidechain_block = f"""
@@ -1409,7 +1408,7 @@ These are descriptive prevalence differences, not a decision rule. The test
 value is shown as 0/1.
 {self._class_contrast_features(query, records, train_idx)}
 
-{regression_block}
+
 
 {key_pairs_block}
 

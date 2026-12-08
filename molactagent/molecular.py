@@ -22,7 +22,10 @@ except ModuleNotFoundError as exc:
         raise ImportError("Install MolActAgent with the [chem] extra to classify SMILES.") from exc
     raise
 
-from ._molecular_profiles import DEFAULT_MOLECULAR_PROFILE, MOLECULAR_PROFILES, V7
+from ._molecular_profiles import (
+    DEFAULT_MOLECULAR_PROFILE, DEFAULT_POLICY, MOLECULAR_PROFILES, normalize_molecular_profile,
+    normalize_molecular_policy,
+)
 from ._molecular_recording import CallRecorder, ReplayClient, digest, runtime_versions
 from .config import MOLECULAR_MAX_TOKENS
 
@@ -91,7 +94,8 @@ def _reference_rows(records, query_index, indices, reference_ids, similarities=N
 class MolecularClassifier:
     """Predict active or inactive by contrasting groups of measured references.
 
-    The default is the V7 two-active-vote profile with focused follow-ups.
+    The default compares references from both classes and can review
+    specific chemical differences before returning a final decision.
     The focused profile enables local halogen and stereo views. The adaptive
     profile ranks analogs with measured labels and reviews conflicting evidence.
     """
@@ -104,8 +108,8 @@ class MolecularClassifier:
         series: str = "",
         task_name: str = "Molecular activity",
         profile: str = DEFAULT_MOLECULAR_PROFILE,
-        neighbors: int = V7.neighbors,
-        repeats: int = V7.repeats,
+        neighbors: int = DEFAULT_POLICY.neighbors,
+        repeats: int = DEFAULT_POLICY.repeats,
         pair_count: int = 3,
         temperature: float = 0.0,
         max_tokens: int = MOLECULAR_MAX_TOKENS,
@@ -115,13 +119,15 @@ class MolecularClassifier:
         workers: int | None = None,
         policy: dict | None = None,
     ):
+        profile = normalize_molecular_profile(profile)
+        policy = normalize_molecular_policy(policy)
         if profile not in MOLECULAR_PROFILES:
             raise ValueError(f"Profile must be one of {', '.join(MOLECULAR_PROFILES)}.")
-        expected_policy = asdict(V7) if profile == V7.name else None
+        expected_policy = asdict(DEFAULT_POLICY) if profile == DEFAULT_POLICY.name else None
         if policy is not None and policy != expected_policy:
             raise ValueError("The recorded molecular policy does not match this release.")
         if workers is None:
-            workers = V7.workers if profile == V7.name else 4
+            workers = DEFAULT_POLICY.workers if profile == DEFAULT_POLICY.name else 4
         for name, value in (
             ("neighbors", neighbors), ("repeats", repeats), ("pair_count", pair_count),
             ("max_tokens", max_tokens),
@@ -178,8 +184,8 @@ class MolecularClassifier:
             "response_format": self.response_format,
             "workers": self.workers,
         }
-        if self.profile == V7.name:
-            settings["policy"] = asdict(V7)
+        if self.profile == DEFAULT_POLICY.name:
+            settings["policy"] = asdict(DEFAULT_POLICY)
         if self.profile == "pairwise":
             settings["pair_count"] = self.pair_count
         return settings
@@ -341,15 +347,15 @@ class MolecularClassifier:
         }
 
     def predict_loocv(self, *, record: bool = False) -> list[MolecularResult]:
-        """Predict each fitted V7 molecule using the other labelled structures.
+        """Predict each fitted molecule using the other labelled structures.
 
         The held-out structure and its replicate measurements are excluded from
         the reference set. Fitted row order supplies the fold and prompt indices.
         """
         if self._records is None:
             raise ValueError("Call fit with labelled reference molecules first.")
-        if self.profile != V7.name:
-            raise ValueError(f"Leave-one-out evaluation uses profile {V7.name!r}.")
+        if self.profile != DEFAULT_POLICY.name:
+            raise ValueError("Leave-one-out evaluation uses the default comparison method.")
         self.recording = None
         inputs = {"references": self._reference_digest, "evaluation": "leave_one_structure_out"}
         if isinstance(self.client, ReplayClient):
@@ -372,20 +378,21 @@ class MolecularClassifier:
         return results
 
     def _make_judge(self, recorder):
-        if self.profile == V7.name:
-            from ._v7_evidence import V7ReferenceJudge
+        if self.profile == DEFAULT_POLICY.name:
+            from ._molecular_comparisons import MolecularComparisonJudge
 
             endpoint = self._context["endpoint"]
             if self._context["labels_from_pchembl"]:
                 endpoint = f"{endpoint} Active at pChEMBL ≥ {self._context['threshold']:g}."
             elif self._context["threshold"] is not None:
                 endpoint = f"{endpoint} Assay pChEMBL cutoff: {self._context['threshold']:g}."
-            return V7ReferenceJudge(
+            return MolecularComparisonJudge(
                 recorder, endpoint=endpoint, series=self._context["series"],
-                n_pairs=V7.pair_count, max_tokens=self.max_tokens, temperature=self.temperature,
-                response_format=self.response_format, include_sidechain_evidence=V7.sidechain_evidence,
-                sidechain_min_fragments=V7.sidechain_min_fragments, include_linker_type=V7.linker_type,
-                include_constitutional_isomers=V7.constitutional_isomers,
+                n_pairs=DEFAULT_POLICY.pair_count, max_tokens=self.max_tokens, temperature=self.temperature,
+                response_format=self.response_format, include_sidechain_evidence=DEFAULT_POLICY.sidechain_evidence,
+                sidechain_min_fragments=DEFAULT_POLICY.sidechain_min_fragments, include_linker_type=DEFAULT_POLICY.linker_type,
+                include_constitutional_isomers=DEFAULT_POLICY.constitutional_isomers,
+                legacy_assay_wording=isinstance(self.client, ReplayClient) and self.client.legacy_default_prompt,
             )
         return ReferenceJudge(
             recorder, self._context, self.temperature, self.max_tokens, self.response_format,
@@ -402,8 +409,8 @@ class MolecularClassifier:
                 {"method": "missing_reference_class"},
             )
 
-        if self.profile == V7.name:
-            return self._predict_v7_fold(records, query_index, indices, reference_ids, identifier, tag, judge, pool)
+        if self.profile == DEFAULT_POLICY.name:
+            return self._predict_default_fold(records, query_index, indices, reference_ids, identifier, tag, judge, pool)
 
         if self.profile == "pairwise":
             return self._predict_pairwise_fold(
@@ -514,8 +521,8 @@ class MolecularClassifier:
             panel, judgments, calls, reason, decision, references,
         )
 
-    def _predict_v7_fold(self, records, fold, indices, reference_ids, identifier, tag, judge, pool):
-        from ._v7_activity import assess
+    def _predict_default_fold(self, records, fold, indices, reference_ids, identifier, tag, judge, pool):
+        from ._molecular_decision import assess
 
         result = assess(judge, records, fold, indices, dataset=self.task_name, tag=tag,
                         neighbors=self.neighbors, repeats=self.repeats, pool=pool)
@@ -533,7 +540,11 @@ class MolecularClassifier:
             if vote:
                 judgments.append(self._judgment(view, 0, vote))
         calls = [call["metadata"] for key, call in sorted(judge.llm.calls.items()) if key.startswith(tag + ":")]
-        reason = "The V7 evidence did not produce a usable class decision." if result.label not in CLASSES else None
+        reason = None
+        if result.label not in CLASSES:
+            reason = "The molecular comparisons did not produce a usable class decision."
+            if isinstance(self.client, ReplayClient) and self.client.legacy_default_prompt:
+                reason = "The V7 evidence did not produce a usable class decision."
         return MolecularResult(identifier, records[fold].canonical, result.label, result.confidence, result.view,
                                references, judgments, calls, reason, result.decision, evidence)
 

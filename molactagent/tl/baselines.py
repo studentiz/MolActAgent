@@ -1,23 +1,4 @@
-"""ML baseline comparisons.
-
-Direct port of ``_make_ml_classifiers`` / ``_make_ml_regressors``
-and the per-fold loops from ``scripts/run_loocv_metrics.py``,
-restructured so the user can:
-
-- pick a curated list (``baselines=["KNN3", "RF", "LR"]``),
-- ask for everything (``baselines="all"`` / ``"all-clf"`` /
-  ``"all-reg"``),
-- pass their own sklearn estimators
-  (``baselines={"MyTree": DecisionTreeClassifier()}``),
-- omit MolActAgent entirely (``include_molactagent=False``) for
-  ML-only sanity checks that don't burn LLM tokens.
-
-Returns a typed :class:`BaselineComparison` whose
-``metrics_table()`` reproduces the legacy fixed-width comparison
-output exactly. Per-method per-fold predictions are kept so the
-caller can do their own analyses (calibration curves, fold-level
-error breakdowns, etc.).
-"""
+"""Compare classifiers with the same cross-validation splits."""
 
 from __future__ import annotations
 
@@ -28,12 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..metrics import (
-    ClassificationReport,
-    RegressionReport,
-    format_comparison_table,
-)
-from .evaluation import LOOCVResult, _detect_task, kfold_cv, loocv
+from ..metrics import format_comparison_table
+from .evaluation import LOOCVResult, kfold_cv, loocv
 
 logger = logging.getLogger(__name__)
 
@@ -45,12 +22,6 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_CLF_BASELINES = ["KNN3", "RF", "LR", "SVM"]
 _ALL_CLF_BASELINES = ["KNN1", "KNN3", "KNN5", "NB", "RF", "SVM", "LR", "GBC"]
-
-_DEFAULT_REG_BASELINES = ["KNN3", "Ridge", "RF"]
-_ALL_REG_BASELINES = [
-    "KNN1", "KNN3", "KNN5", "Linear", "Ridge", "Lasso", "RF", "GBR",
-]
-
 
 def _build_classifier(name: str, y_train: np.ndarray) -> Any:
     """Return a fresh classifier instance.
@@ -105,42 +76,6 @@ def _build_classifier(name: str, y_train: np.ndarray) -> Any:
     if name not in factories:
         raise KeyError(
             f"Unknown classifier baseline {name!r}; choose from "
-            f"{sorted(factories.keys())}."
-        )
-    return factories[name]()
-
-
-def _build_regressor(name: str) -> Any:
-    """Return a fresh regressor instance."""
-    from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
-    from sklearn.linear_model import Lasso, LinearRegression, Ridge
-    from sklearn.neighbors import KNeighborsRegressor
-
-    factories: dict[str, Any] = {
-        "KNN1": lambda: KNeighborsRegressor(n_neighbors=1),
-        "KNN3": lambda: KNeighborsRegressor(n_neighbors=3),
-        "KNN5": lambda: KNeighborsRegressor(n_neighbors=5),
-        "Linear": lambda: LinearRegression(),
-        "Ridge": lambda: Ridge(alpha=1.0),
-        "Lasso": lambda: Lasso(alpha=0.1, max_iter=10000),
-        "RF": lambda: RandomForestRegressor(
-            n_estimators=200, random_state=42,
-        ),
-        "GBR": lambda: GradientBoostingRegressor(
-            n_estimators=200, random_state=42,
-        ),
-    }
-    try:
-        from xgboost import XGBRegressor
-        factories["XGB"] = lambda: XGBRegressor(
-            n_estimators=200, random_state=42, verbosity=0,
-        )
-    except ImportError:  # pragma: no cover - depends on env
-        pass
-
-    if name not in factories:
-        raise KeyError(
-            f"Unknown regressor baseline {name!r}; choose from "
             f"{sorted(factories.keys())}."
         )
     return factories[name]()
@@ -213,14 +148,13 @@ def compare_baselines(
     Parameters
     ----------
     molactagent_estimator :
-        A fitted-or-unfitted :class:`molactagent.MolActAgentClassifier`
-        / :class:`molactagent.MolActAgentRegressor`. Pass ``None``
-        with ``include_molactagent=False`` for ML-only runs.
+        A :class:`molactagent.MolActAgentClassifier` instance. Pass
+        ``None`` with ``include_molactagent=False`` for ML-only runs.
     X, y :
         The reference dataset.
     baselines :
-        Either ``"default"`` (curated subset for the task),
-        ``"all"`` / ``"all-clf"`` / ``"all-reg"`` (everything),
+        Either ``"default"`` (curated subset),
+        ``"all"`` / ``"all-clf"`` (all curated classifiers),
         a list of name strings, or a custom
         ``{name: estimator_factory_or_instance}`` dict. Custom
         estimators must implement the sklearn ``fit`` / ``predict``
@@ -247,7 +181,6 @@ def compare_baselines(
     """
     X = np.asarray(X)
     y = np.asarray(y)
-    task = _detect_task(y)
 
     # Resolve the requested baseline set.
     if isinstance(baselines, dict):
@@ -257,14 +190,14 @@ def compare_baselines(
             for name, est in baselines.items()
         }
     elif isinstance(baselines, str):
-        names = _resolve_baseline_keyword(baselines, task)
+        names = _resolve_baseline_keyword(baselines)
         baseline_estimators = {
-            name: _build_baseline(name, task, y) for name in names
+            name: _build_classifier(name, y) for name in names
         }
     else:
         # List of names.
         baseline_estimators = {
-            name: _build_baseline(name, task, y) for name in baselines
+            name: _build_classifier(name, y) for name in baselines
         }
 
     cv = cv.lower()
@@ -320,35 +253,21 @@ def compare_baselines(
                 f"dropped from the comparison: {exc}"
             )
 
-    return BaselineComparison(task=task, results=out_results)
+    return BaselineComparison(task="classification", results=out_results)
 
 
 # ── helpers ────────────────────────────────────────────────────────
 
 
-def _resolve_baseline_keyword(keyword: str, task: str) -> list[str]:
+def _resolve_baseline_keyword(keyword: str) -> list[str]:
     keyword = keyword.lower()
     if keyword == "default":
-        return list(
-            _DEFAULT_CLF_BASELINES if task == "classification"
-            else _DEFAULT_REG_BASELINES
-        )
+        return list(_DEFAULT_CLF_BASELINES)
     if keyword in ("all", "all-clf"):
-        if task == "regression" and keyword == "all":
-            return list(_ALL_REG_BASELINES)
         return list(_ALL_CLF_BASELINES)
-    if keyword == "all-reg":
-        return list(_ALL_REG_BASELINES)
     raise ValueError(
         f"Unknown baseline keyword {keyword!r}. Use 'default', "
-        f"'all', 'all-clf', 'all-reg', a list, or a dict."
-    )
-
-
-def _build_baseline(name: str, task: str, y: np.ndarray) -> Any:
-    return (
-        _build_classifier(name, y) if task == "classification"
-        else _build_regressor(name)
+        "'all', 'all-clf', a list, or a dict."
     )
 
 

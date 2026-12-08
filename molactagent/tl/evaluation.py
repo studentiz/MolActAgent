@@ -1,28 +1,4 @@
-"""Cross-validation runners for MolActAgent estimators.
-
-This module ports the per-fold orchestration from
-``scripts/run_loocv_metrics.py`` into a generic, estimator-agnostic
-form. The estimator-agnostic part matters because the same runner
-should work for both:
-
-- :class:`molactagent.estimators.MolActAgentClassifier` /
-  :class:`molactagent.estimators.MolActAgentRegressor` — the LLM-backed
-  estimators.
-- ``sklearn.base.ClassifierMixin`` / ``sklearn.base.RegressorMixin``
-  subclasses — for head-to-head baseline comparisons.
-
-The estimator's ``fit(X, y)`` -> ``predict(X)`` shape is everything
-the runner needs; whether the underlying engine is an LLM or a
-random forest is opaque.
-
-Parallelism: the runner deliberately does NOT add another layer of
-parallelism on top of MolActAgent's per-tuple thread pool. For
-LLM-backed estimators we expose ``fold_workers`` to run multiple
-folds concurrently (each fold itself fans out tuple calls); for
-sklearn baselines parallelism is whatever the underlying classifier
-provides (e.g. ``n_jobs`` on RF). This keeps token budgets
-predictable and avoids fighting between layers of thread pools.
-"""
+"""Leave-one-out and stratified k-fold evaluation for classifiers."""
 
 from __future__ import annotations
 
@@ -36,12 +12,7 @@ from typing import Any, Callable
 import numpy as np
 import pandas as pd
 
-from ..metrics import (
-    ClassificationReport,
-    RegressionReport,
-    classification_metrics,
-    regression_metrics,
-)
+from ..metrics import ClassificationReport, classification_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +31,9 @@ class LOOCVResult:
 
     Attributes
     ----------
-    task : "classification" or "regression"
+    task : "classification"
     n_folds : int
-    metrics : ClassificationReport | RegressionReport
+    metrics : ClassificationReport
         Aggregate metrics over all folds.
     fold_records : list[dict]
         One record per fold: ``{fold, true, pred, confidence,
@@ -79,7 +50,7 @@ class LOOCVResult:
 
     task: str
     n_folds: int
-    metrics: ClassificationReport | RegressionReport
+    metrics: ClassificationReport
     fold_records: list[dict[str, Any]] = field(default_factory=list)
     predictions: np.ndarray = field(default_factory=lambda: np.array([]))
     confidences: np.ndarray = field(default_factory=lambda: np.array([]))
@@ -128,7 +99,7 @@ def loocv(
     Parameters
     ----------
     estimator :
-        A MolActAgent estimator (or any sklearn estimator with the
+        A MolActAgent classifier (or any sklearn classifier with the
         same ``fit`` / ``predict`` shape). The estimator is
         ``copy()``-ed for each fold so per-fold ``fit`` calls do
         not mutate the caller's instance. MolActAgent estimators
@@ -154,16 +125,6 @@ def loocv(
     Returns
     -------
     :class:`LOOCVResult`
-
-    Notes
-    -----
-    The task (classification vs. regression) is auto-detected from
-    the y dtype:
-    - numeric with > 10 distinct values OR non-integer values →
-      regression.
-    - everything else → classification.
-    The detection mirrors :func:`molactagent.io.detect_task` so
-    behaviour is consistent across the package.
     """
     X = np.asarray(X)
     y = np.asarray(y)
@@ -172,7 +133,6 @@ def loocv(
             f"X has {X.shape[0]} rows but y has {y.shape[0]}."
         )
 
-    task = _detect_task(y)
     n = len(y)
     fold_records: list[dict[str, Any]] = [None] * n  # type: ignore[list-item]
 
@@ -182,15 +142,10 @@ def loocv(
     def _on_done(rec: dict[str, Any]) -> None:
         completed[0] += 1
         if progress:
-            pred = rec.get("pred")
-            if isinstance(pred, float):
-                pred_str = f"{pred:.4g}" if np.isfinite(pred) else "REFUSED"
-            else:
-                pred_str = str(pred)
             logger.info(
                 f"  fold {rec['fold'] + 1}/{n} done in "
                 f"{rec['elapsed_s']:.1f}s  true={rec['true']!r}  "
-                f"pred={pred_str}  conf={rec.get('confidence', 0):.2f}  "
+                f"pred={rec['pred']}  conf={rec.get('confidence', 0):.2f}  "
                 f"({completed[0]}/{n} folds finished)"
             )
         if progress_callback is not None:
@@ -204,7 +159,7 @@ def loocv(
     if fold_workers > 1:
         with ThreadPoolExecutor(max_workers=fold_workers) as pool:
             futures = {
-                pool.submit(_run_one_fold, estimator, X, y, i, task): i
+                pool.submit(_run_one_fold, estimator, X, y, i): i
                 for i in range(n)
             }
             for fut in as_completed(futures):
@@ -213,43 +168,33 @@ def loocv(
                 _on_done(rec)
     else:
         for i in range(n):
-            rec = _run_one_fold(estimator, X, y, i, task)
+            rec = _run_one_fold(estimator, X, y, i)
             fold_records[i] = rec
             _on_done(rec)
 
     # Aggregate.
-    if task == "classification":
-        y_true = [r["true"] for r in fold_records]
-        y_pred = [r["pred"] for r in fold_records]
-        proba_pos: list[float] | None = None
-        # For binary classification, the per-fold record carries a
-        # ``score_pos`` field that we can wire into ROC AUC / PR AUC.
-        if all(r.get("score_pos") is not None for r in fold_records):
-            proba_pos = [r["score_pos"] for r in fold_records]
-        report: ClassificationReport | RegressionReport = classification_metrics(
-            y_true,
-            y_pred,
-            proba=np.array(proba_pos) if proba_pos is not None else None,
-            positive_class=positive_class,
-            negative_class=negative_class,
-        )
-        predictions = np.array(y_pred, dtype=object)
-    else:
-        y_true_f = [r["true"] for r in fold_records]
-        y_pred_f = [r["pred"] for r in fold_records]
-        intervals = [r.get("interval") for r in fold_records]
-        report = regression_metrics(y_true_f, y_pred_f, intervals=intervals)
-        predictions = np.array(
-            [np.nan if p is None else float(p) for p in y_pred_f],
-            dtype=float,
-        )
+    y_true = y.astype(str)
+    y_pred = [r["pred"] for r in fold_records]
+    proba_pos: list[float] | None = None
+    # For binary classification, the per-fold record carries a
+    # ``score_pos`` field that we can wire into ROC AUC / PR AUC.
+    if all(r.get("score_pos") is not None for r in fold_records):
+        proba_pos = [r["score_pos"] for r in fold_records]
+    report = classification_metrics(
+        y_true,
+        y_pred,
+        proba=np.array(proba_pos) if proba_pos is not None else None,
+        positive_class=positive_class,
+        negative_class=negative_class,
+    )
+    predictions = np.array(y_pred, dtype=object)
 
     confidences = np.array(
         [r.get("confidence", 0.0) for r in fold_records], dtype=float,
     )
 
     return LOOCVResult(
-        task=task,
+        task="classification",
         n_folds=n,
         metrics=report,
         fold_records=fold_records,
@@ -272,27 +217,22 @@ def kfold_cv(
     positive_class: str | None = None,
     negative_class: str | None = None,
 ) -> LOOCVResult:
-    """Stratified k-fold CV (classification) or k-fold CV (regression).
+    """Stratified k-fold cross-validation.
 
     Same return contract as :func:`loocv`; ``n_folds`` reflects the
     actual number of splits the underlying CV iterator produced.
     """
-    from sklearn.model_selection import KFold, StratifiedKFold
+    from sklearn.model_selection import StratifiedKFold
 
     X = np.asarray(X)
     y = np.asarray(y)
-    task = _detect_task(y)
 
-    if task == "classification":
-        cv = StratifiedKFold(
-            n_splits=n_splits, shuffle=shuffle, random_state=random_state,
-        )
-        splits = list(cv.split(X, y))
-    else:
-        cv = KFold(
-            n_splits=n_splits, shuffle=shuffle, random_state=random_state,
-        )
-        splits = list(cv.split(X))
+    cv = StratifiedKFold(
+        n_splits=n_splits, shuffle=shuffle, random_state=random_state,
+    )
+    # Stratify numeric and string labels as discrete class identifiers.
+    class_labels = y.astype(str)
+    splits = list(cv.split(X, class_labels))
 
     n_folds = len(splits)
     t_start = time.time()
@@ -312,7 +252,7 @@ def kfold_cv(
                 futures = [
                     pool.submit(
                         _run_one_test_in_fold,
-                        estimator, X, y, train_idx, ti, fi, task,
+                        estimator, X, y, train_idx, ti, fi,
                     )
                     for ti in test_idx
                 ]
@@ -322,7 +262,7 @@ def kfold_cv(
         else:
             for ti in test_idx:
                 rec = _run_one_test_in_fold(
-                    estimator, X, y, train_idx, ti, fi, task,
+                    estimator, X, y, train_idx, ti, fi,
                 )
                 fold_records.append(rec)
                 completed[0] += 1
@@ -335,31 +275,21 @@ def kfold_cv(
     # Sort by ``fold`` then by original ``test_index`` for stable order.
     fold_records.sort(key=lambda r: (r["fold"], r.get("test_index", 0)))
 
-    if task == "classification":
-        y_true = [r["true"] for r in fold_records]
-        y_pred = [r["pred"] for r in fold_records]
-        report: ClassificationReport | RegressionReport = classification_metrics(
-            y_true, y_pred,
-            positive_class=positive_class,
-            negative_class=negative_class,
-        )
-        predictions = np.array(y_pred, dtype=object)
-    else:
-        y_true_f = [r["true"] for r in fold_records]
-        y_pred_f = [r["pred"] for r in fold_records]
-        intervals = [r.get("interval") for r in fold_records]
-        report = regression_metrics(y_true_f, y_pred_f, intervals=intervals)
-        predictions = np.array(
-            [np.nan if p is None else float(p) for p in y_pred_f],
-            dtype=float,
-        )
+    y_true = class_labels[[r["test_index"] for r in fold_records]]
+    y_pred = [r["pred"] for r in fold_records]
+    report = classification_metrics(
+        y_true, y_pred,
+        positive_class=positive_class,
+        negative_class=negative_class,
+    )
+    predictions = np.array(y_pred, dtype=object)
 
     confidences = np.array(
         [r.get("confidence", 0.0) for r in fold_records], dtype=float,
     )
 
     return LOOCVResult(
-        task=task,
+        task="classification",
         n_folds=n_folds,
         metrics=report,
         fold_records=fold_records,
@@ -377,13 +307,12 @@ def _run_one_fold(
     X: np.ndarray,
     y: np.ndarray,
     fold_idx: int,
-    task: str,
 ) -> dict[str, Any]:
     """Standard LOOCV fold: hold out one row, fit on the rest, predict."""
     n = len(y)
     train_idx = np.array([j for j in range(n) if j != fold_idx], dtype=int)
     return _fit_and_predict_one(
-        estimator, X, y, train_idx, fold_idx, fold_idx, task,
+        estimator, X, y, train_idx, fold_idx, fold_idx,
     )
 
 
@@ -394,12 +323,11 @@ def _run_one_test_in_fold(
     train_idx: np.ndarray,
     test_idx: int,
     fold_idx: int,
-    task: str,
 ) -> dict[str, Any]:
     """k-fold CV inner worker — fit on ``train_idx``, predict on
     ``test_idx``."""
     return _fit_and_predict_one(
-        estimator, X, y, train_idx, test_idx, fold_idx, task,
+        estimator, X, y, train_idx, test_idx, fold_idx,
     )
 
 
@@ -410,7 +338,6 @@ def _fit_and_predict_one(
     train_idx: np.ndarray,
     test_idx: int,
     fold_idx: int,
-    task: str,
 ) -> dict[str, Any]:
     """Shared per-(fold, test-sample) worker.
 
@@ -434,109 +361,57 @@ def _fit_and_predict_one(
         "elapsed_s": 0.0,
     }
 
-    if task == "classification":
-        # Try to extract per-class probability if the estimator
-        # supports predict_proba — we'll wire it into the binary
-        # AUC computations downstream.
-        pred_label = str(est.predict(x_test)[0])
-        score_pos = None
-        confidence = None
-        if hasattr(est, "predict_with_confidence"):
-            _, conf_arr = est.predict_with_confidence(x_test)
-            confidence = float(conf_arr[0])
-        if hasattr(est, "predict_proba"):
-            try:
-                proba = est.predict_proba(x_test)[0]
-                # Binary positive-class score: pick the column for
-                # the lexicographically larger class (or "active"
-                # if present, matching the script convention).
-                classes = list(getattr(est, "classes_", []))
-                if classes:
-                    if "active" in classes:
-                        pos_idx = classes.index("active")
-                    elif len(classes) == 2:
-                        pos_idx = 1  # second of two sorted classes
-                    else:
-                        pos_idx = None
-                    if pos_idx is not None:
-                        score_pos = float(proba[pos_idx])
-            except Exception:
-                score_pos = None
+    # Try to extract per-class probability if the estimator
+    # supports predict_proba — we'll wire it into the binary
+    # AUC computations downstream.
+    pred_label = str(est.predict(x_test)[0])
+    score_pos = None
+    confidence = None
+    if hasattr(est, "predict_with_confidence"):
+        _, conf_arr = est.predict_with_confidence(x_test)
+        confidence = float(conf_arr[0])
+    if hasattr(est, "predict_proba"):
+        try:
+            proba = est.predict_proba(x_test)[0]
+            # Binary positive-class score: pick the column for
+            # the lexicographically larger class (or "active"
+            # if present, matching the script convention).
+            classes = list(getattr(est, "classes_", []))
+            if classes:
+                if "active" in classes:
+                    pos_idx = classes.index("active")
+                elif len(classes) == 2:
+                    pos_idx = 1  # second of two sorted classes
+                else:
+                    pos_idx = None
+                if pos_idx is not None:
+                    score_pos = float(proba[pos_idx])
+        except Exception:
+            score_pos = None
 
-        # ``predict_full`` is a MolActAgent extension; sklearn
-        # baselines won't have it.
-        raw = {}
-        if hasattr(est, "predict_full"):
-            raw_results = est.predict_full(x_test)
-            if raw_results:
-                raw = raw_results[0].to_dict()
+    # ``predict_full`` is a MolActAgent extension; sklearn
+    # baselines won't have it.
+    raw = {}
+    if hasattr(est, "predict_full"):
+        raw_results = est.predict_full(x_test)
+        if raw_results:
+            raw = raw_results[0].to_dict()
 
-        rec.update({
-            "pred": pred_label,
-            "score_pos": score_pos,
-            "confidence": (
-                confidence if confidence is not None else
-                (score_pos if score_pos is not None else 0.5)
-            ),
-            "raw": raw,
-        })
-    else:
-        if hasattr(est, "predict_with_interval"):
-            preds, lo, hi = est.predict_with_interval(x_test)
-            pv = float(preds[0])
-            rec["pred"] = None if not np.isfinite(pv) else pv
-            if np.isfinite(lo[0]) and np.isfinite(hi[0]):
-                rec["interval"] = (float(lo[0]), float(hi[0]))
-            else:
-                rec["interval"] = None
-        else:
-            pv = float(est.predict(x_test)[0])
-            rec["pred"] = None if not np.isfinite(pv) else pv
-            rec["interval"] = None
-
-        if hasattr(est, "predict_with_confidence"):
-            _, conf_arr = est.predict_with_confidence(x_test)
-            rec["confidence"] = float(conf_arr[0])
-        else:
-            rec["confidence"] = 0.5
-
-        raw = {}
-        if hasattr(est, "predict_full"):
-            raw_results = est.predict_full(x_test)
-            if raw_results:
-                raw = raw_results[0].to_dict()
-        rec["raw"] = raw
+    rec.update({
+        "pred": pred_label,
+        "score_pos": score_pos,
+        "confidence": (
+            confidence if confidence is not None else
+            (score_pos if score_pos is not None else 0.5)
+        ),
+        "raw": raw,
+    })
 
     rec["elapsed_s"] = round(time.time() - t0, 2)
     return rec
 
 
 # ── helpers ────────────────────────────────────────────────────────
-
-
-def _detect_task(y: np.ndarray) -> str:
-    """Mirror :func:`molactagent.io.detect_task` for arrays.
-
-    We re-implement instead of importing because the script-side
-    helper takes a pandas Series and we want to avoid forcing pandas
-    on this code path.
-    """
-    arr = np.asarray(y)
-    if arr.dtype == bool:
-        return "classification"
-    if not np.issubdtype(arr.dtype, np.number):
-        return "classification"
-    finite = arr[~np.isnan(arr.astype(float, copy=False))] if arr.dtype.kind == "f" else arr
-    if len(finite) == 0:
-        return "classification"
-    n_distinct = int(np.unique(finite).size)
-    try:
-        all_integer = bool(np.all(finite == finite.astype(int)))
-    except (TypeError, ValueError):
-        all_integer = False
-    if all_integer and n_distinct <= 10:
-        return "classification"
-    return "regression"
 
 
 def _shallow_copy_estimator(estimator: Any) -> Any:

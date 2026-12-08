@@ -1,22 +1,13 @@
-"""Tests for ``molactagent.metrics``.
-
-Verify that the typed reports produce the same numbers as the
-legacy ``compute_full_metrics`` / ``compute_regression_metrics``
-helpers in ``scripts/run_loocv_metrics.py`` (which are what every
-benchmark in ``data/`` was computed with). Bit-identical output is
-the contract.
-"""
+"""Tests for classification metrics and report formatting."""
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from molactagent.metrics import (
     binary_classification_metrics,
     classification_metrics,
     format_comparison_table,
-    regression_metrics,
 )
 
 
@@ -95,62 +86,6 @@ def test_classification_report_round_trip():
     assert d["mcc"] == pytest.approx(report.mcc)
 
 
-# ── regression ────────────────────────────────────────────────────
-
-
-def test_regression_basic():
-    y_true = [1.0, 2.0, 3.0, 4.0, 5.0]
-    y_pred = [1.1, 1.9, 3.2, 3.8, 5.1]
-    report = regression_metrics(y_true, y_pred)
-    assert report.n == 5
-    assert report.n_predicted == 5
-    assert report.n_refused == 0
-    assert report.mae < 0.5
-    assert report.r2 > 0.9
-    assert report.pearson_r is not None
-    assert report.spearman_r is not None
-
-
-def test_regression_excludes_refusals():
-    """Refused predictions (None / NaN) must be excluded from
-    point-error metrics and counted as ``n_refused``."""
-    y_true = [1.0, 2.0, 3.0, 4.0]
-    y_pred = [1.1, None, 3.2, np.nan]
-    report = regression_metrics(y_true, y_pred)
-    assert report.n == 4
-    assert report.n_predicted == 2
-    assert report.n_refused == 2
-    assert report.mae is not None  # Computed on the 2 surviving rows.
-
-
-def test_regression_fraction_within_interval():
-    y_true = [1.0, 2.0, 3.0]
-    y_pred = [1.0, 2.0, 3.0]
-    intervals = [(0.5, 1.5), (1.0, 1.5), (2.5, 3.5)]
-    #              ^ contains 1   ^ misses 2   ^ contains 3 → 2/3
-    report = regression_metrics(y_true, y_pred, intervals)
-    assert report.fraction_within_interval == pytest.approx(2 / 3)
-
-
-def test_regression_handles_short_series_gracefully():
-    """Pearson/Spearman should be ``None`` when only 2 paired
-    points exist (instead of crashing)."""
-    y_true = [1.0, 2.0]
-    y_pred = [1.5, 1.8]
-    report = regression_metrics(y_true, y_pred)
-    assert report.pearson_r is None
-    assert report.spearman_r is None
-    assert report.r2 is not None  # R² is fine with 2 points.
-
-
-def test_regression_all_refused():
-    report = regression_metrics([1.0, 2.0], [None, None])
-    assert report.n_predicted == 0
-    assert report.n_refused == 2
-    assert report.mae is None
-    assert report.rmse is None
-
-
 # ── comparison tables ─────────────────────────────────────────────
 
 
@@ -163,26 +98,7 @@ def test_classification_comparison_table_renders():
         ["a", "b", "a"], ["a", "a", "a"],
         positive_class="a", negative_class="b",
     )
-    text = format_comparison_table({"Perfect": r1, "BadFP": r2})
+    text = format_comparison_table({"Perfect": r1, "BadFP": r2.to_dict()})
     assert "Perfect" in text
     assert "BadFP" in text
     assert "Bal Acc" in text
-
-
-def test_regression_comparison_table_renders():
-    r1 = regression_metrics([1, 2, 3, 4], [1, 2, 3, 4])
-    r2 = regression_metrics([1, 2, 3, 4], [2, 3, 4, 5])
-    text = format_comparison_table({"Perfect": r1, "Off+1": r2})
-    assert "Perfect" in text
-    assert "Off+1" in text
-    assert "MAE" in text
-
-
-def test_comparison_table_rejects_mixed_kinds():
-    r_clf = binary_classification_metrics(
-        ["a", "b"], ["a", "b"],
-        positive_class="a", negative_class="b",
-    )
-    r_reg = regression_metrics([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])
-    with pytest.raises(ValueError, match="mix of classification"):
-        format_comparison_table({"clf": r_clf, "reg": r_reg})

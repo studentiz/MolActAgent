@@ -22,7 +22,7 @@ def check(name, report, expected_exit, nimages):
             "--reference", str(inputs / "reference.csv"), "--test", str(inputs / "query.csv"),
             "--replay", str(inputs / "responses.json"), "--output-dir", str(output),
         ]
-        if name == "v7-voting":
+        if name == "offline-molecular":
             command.extend(("--id-column", "id"))
         run = subprocess.run(command, cwd=ROOT, check=False)
         assert run.returncode == expected_exit, (name, run.returncode)
@@ -48,38 +48,35 @@ def check(name, report, expected_exit, nimages):
         print(f"Verified {name} decisions, structures and report.")
 
 
-def verify_v7_docs():
+def verify_default_docs():
     import shlex
     from molactagent import __version__
     from molactagent.config import MOLECULAR_MAX_TOKENS
-    from molactagent._molecular_profiles import DEFAULT_MOLECULAR_PROFILE, V7
+    from molactagent._molecular_profiles import DEFAULT_POLICY, _LEGACY_DEFAULT_NAME
     from molactagent.molecular import MolecularClassifier
 
-    doc = (ROOT / "docs/design.md").read_text(encoding="utf-8")
+    reference = (ROOT / "docs/tutorial-reference.md").read_text(encoding="utf-8")
     expected_rows = [
-        ("Molecular profile", f"`{DEFAULT_MOLECULAR_PROFILE}`"),
-        ("Reference cap per class", f"{V7.neighbors}, reduced to {V7.small_panel_neighbors} for at most {V7.small_task_limit} structures including the query"),
-        ("Initial panel judgments", str(V7.repeats)),
-        ("Active vote threshold", f"{V7.active_votes} valid active judgments"),
-        ("Subsequent reviews", "Eligible halogen deletion and stereochemical comparisons"),
-        ("External reference sources", "None"),
-        ("Concurrent model calls", str(V7.workers)),
+        ("References per class", f"Up to {DEFAULT_POLICY.neighbors}. Up to {DEFAULT_POLICY.small_panel_neighbors} when the query and eligible references total at most {DEFAULT_POLICY.small_task_limit} structures."),
+        ("Planned initial judgments", str(DEFAULT_POLICY.repeats)),
+        ("Parallel model calls", str(DEFAULT_POLICY.workers)),
         ("Temperature and maximum output tokens", f"{MolecularClassifier(None).temperature:g} and {MOLECULAR_MAX_TOKENS:,}"),
-        ("Default HTTP attempt timeout and retries", f"{V7.timeout:g} seconds and {V7.max_retries} retries"),
+        ("Timeout per HTTP attempt and additional retries", f"{DEFAULT_POLICY.timeout:g} seconds and {DEFAULT_POLICY.max_retries} retries"),
+        ("Reference source", "The supplied reference table"),
     ]
-    assert V7.halogen_deletion and V7.stereochemical_review and not V7.external_references
-    block = doc.split("<!-- v7-defaults:begin -->", 1)[1].split("<!-- v7-defaults:end -->", 1)[0]
-    table = [tuple(cell.strip() for cell in row.split("|")[1:-1]) for row in block.strip().splitlines()[2:]]
-    assert table == expected_rows, "The documented default configuration differs from the package."
+    section = reference.split("### Default molecular settings", 1)[1].split("### Numeric CLI", 1)[0]
+    rows = [line for line in section.splitlines() if line.startswith("|")][2:]
+    table = [tuple(cell.strip() for cell in row.split("|")[1:-1]) for row in rows]
+    assert table == expected_rows, "The documented default settings differ from the package."
 
     tutorial = (ROOT / "docs/tutorial.md").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     site = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    for surface in (tutorial, readme):
-        assert V7.name in surface and __version__ in surface
-    reference = (ROOT / "docs/tutorial-reference.md").read_text(encoding="utf-8")
-    assert V7.name in reference
-    assert __version__ in site and 'href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"' in site
+    for surface in (tutorial, readme, site, reference):
+        assert _LEGACY_DEFAULT_NAME not in surface
+    for surface in (tutorial, readme, site):
+        assert __version__ in surface
+    assert 'href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"' in site
 
     command_blocks = [re.findall(r"```bash\n(.*?)\n```", surface, flags=re.S) for surface in (readme, tutorial)]
     install_commands = [next(command for command in blocks if "git clone --branch" in command) for blocks in command_blocks]
@@ -90,7 +87,7 @@ def verify_v7_docs():
     ]
     assert live_commands[0] == live_commands[1], "The README and tutorial live commands differ."
     tutorial_replay = next(
-        command for command in command_blocks[1] if "--replay examples/v7-voting/responses.json" in command
+        command for command in command_blocks[1] if "--replay examples/offline-molecular/responses.json" in command
     )
     with TemporaryDirectory() as tmp:
         argv = shlex.split(tutorial_replay.replace("\\\n", ""))
@@ -99,18 +96,21 @@ def verify_v7_docs():
         argv[argv.index("--output-dir") + 1] = str(output)
         subprocess.run([sys.executable, "-m", "molactagent", *argv], cwd=ROOT, check=True)
         result = json.loads((output / "predictions.json").read_text(encoding="utf-8"))
-        expected = json.loads((ROOT / "examples/v7-voting/predictions.json").read_text(encoding="utf-8"))
+        expected = json.loads((ROOT / "examples/offline-molecular/predictions.json").read_text(encoding="utf-8"))
         assert result["predictions"] == expected["predictions"]
         assert result["run"]["policy"] == expected["run"]["policy"]
+        report = (output / "report.html").read_text(encoding="utf-8")
+        assert "Software demonstration" in report
+        assert "Prioritize for measurement" not in report and _LEGACY_DEFAULT_NAME not in report
         assert PNG.sub(b"[PNG]", (output / "report.html").read_bytes()) == PNG.sub(
-            b"[PNG]", (ROOT / "docs/v7-voting-report.html").read_bytes())
-    code = next(block for block in re.findall(r"```python\n(.*?)\n```", tutorial, flags=re.S) if 'Path("examples/v7-voting")' in block)
+            b"[PNG]", (ROOT / "docs/offline-molecular-report.html").read_bytes())
+    code = next(block for block in re.findall(r"```python\n(.*?)\n```", tutorial, flags=re.S) if 'Path("examples/offline-molecular")' in block)
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
-    print("Verified V7 defaults, published commands, Python tutorial, and Pages report.")
+    print("Verified default settings, published commands, Python tutorial, and demonstration report.")
 
 
 if __name__ == "__main__":
     check("molecular", "molecular-example.html", 0, 9)
     check("cdk2", "cdk2-report.html", 4, 7)
     check("cell-assay", "cell-assay.html", 0, 40)
-    verify_v7_docs()
+    verify_default_docs()

@@ -1,14 +1,7 @@
 """Shared sklearn plumbing for MolActAgent estimators.
 
-The two estimators (:class:`MolActAgentClassifier`,
-:class:`MolActAgentRegressor`) need the same boilerplate: input
-validation, LLM client resolution, fitted-state checks, a place to
-stash diagnostic state. This module factors that out.
-
-Intentionally light on dependencies — we avoid importing
-:mod:`sklearn.base` lazily-but-eagerly so that ``import molactagent``
-stays cheap. The full sklearn ``BaseEstimator`` machinery is only
-imported when an estimator is instantiated.
+Contains input coercion, LLM client resolution and fitted-state checks
+for :class:`MolActAgentClassifier`.
 """
 
 from __future__ import annotations
@@ -197,18 +190,6 @@ def _coerce_y_classification(y) -> np.ndarray:
     """
     arr = np.asarray(y)
     return arr.astype(str)
-
-
-def _coerce_y_regression(y) -> np.ndarray:
-    """Coerce the regression target to ``float64``.
-
-    The engine requires a finite, numeric target. NaN handling is
-    delegated to the engine's own validators (see
-    :func:`molactagent.utils.validate_inputs`) so the error messages
-    stay consistent regardless of which entry point the user came
-    from.
-    """
-    return np.asarray(y, dtype=np.float64)
 
 
 class _NotFittedError(RuntimeError):

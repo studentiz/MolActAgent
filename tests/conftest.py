@@ -262,28 +262,9 @@ class FakeLLM:
         self.calls.append({"id": cid, "tag": tag, "messages": messages})
         self._call_log.append({"call_id": cid, "tag": tag})
 
-        joined = "\n".join(m.get("content", "") for m in messages)
-        # Regression EXPLAIN prompts carry the unique
-        # "regression-prediction report" phrase from the system
-        # message; the legacy bootstrap-tuple regression prompt's
-        # "WITNESS BASELINE" marker is also matched for backwards
-        # compatibility with any caller that still constructs the
-        # old prompt directly.
-        is_regression_prompt = (
-            "regression-prediction" in joined
-            or "WITNESS BASELINE" in joined
-        )
         if "EXPLAIN" in tag.upper():
-            if is_regression_prompt or "_REG" in tag.upper():
-                return _build_fake_regression_explanation()
             return _build_fake_explanation()
-        if "WITNESS BASELINE" in joined:
-            # Legacy regression-tuple prompt path — not used by the
-            # deployed CCR backend, kept for historical callers.
-            return _build_fake_regression_tuple_json(joined)
-        # Default: classification tuple prompt. CCR's two phases also
-        # land here because they delegate to the same multi-class
-        # contrastive engine.
+        joined = "\n".join(m.get("content", "") for m in messages)
         return _build_fake_tuple_json(joined)
 
     def ping(self, *, timeout: float = 30.0) -> dict:
@@ -464,7 +445,7 @@ def fake_llm():
 @pytest.fixture()
 def patched_pipeline_llm(monkeypatch):
     """Fixture: monkey-patch the pipeline's LLM client builder so any
-    ``run_classification`` / ``run_regression`` / ``molactagent.cli``
+    ``run_classification`` or ``molactagent.cli``
     invocation transparently uses a ``FakeLLM`` (or any client the
     test supplies).
 
@@ -488,183 +469,6 @@ def patched_pipeline_llm(monkeypatch):
             lambda cfg: client,
         )
     return _patch
-
-
-# ── Regression FakeLLM helpers ───────────────────────────────────────
-
-_REG_BASELINE_RE = re.compile(
-    r"Median target of the \d+ chosen references:\s*([0-9.\-eE+]+)"
-)
-_REG_RANGE_RE = re.compile(
-    r"Observed target range[^:]*:\s*\[([0-9.\-eE+]+),\s*([0-9.\-eE+]+)\]"
-)
-
-
-def _parse_regression_main_table(prompt: str) -> list[str]:
-    """Find the feature names listed in the regression prompt's main
-    table header. Returns the column names in the order they appear,
-    excluding the ``Identifier`` and ``Target`` columns.
-    """
-    for line in prompt.splitlines():
-        if "|" not in line or "Identifier" not in line:
-            continue
-        parts = [p.strip() for p in line.split("|")]
-        if len(parts) >= 3 and parts[0] == "Identifier" and parts[1] == "Target":
-            return parts[2:]
-    return []
-
-
-def _build_fake_regression_tuple_json(prompt: str) -> str:
-    """Echo the witness baseline prediction with two simple drivers
-    referencing features from the prompt's main table."""
-    bm = _REG_BASELINE_RE.search(prompt)
-    baseline = float(bm.group(1)) if bm else 0.0
-    rm = _REG_RANGE_RE.search(prompt)
-    target_min = float(rm.group(1)) if rm else baseline - 1.0
-    target_max = float(rm.group(2)) if rm else baseline + 1.0
-
-    feature_names = _parse_regression_main_table(prompt)
-    if len(feature_names) < 2:
-        feature_names = (feature_names + ["f0", "f1"])[:2]
-
-    drivers = []
-    for i, fname in enumerate(feature_names[:3]):
-        direction = "increases" if i % 2 == 0 else "decreases"
-        drivers.append({
-            "feature": fname,
-            "direction": direction,
-            "strength": 0.7 - 0.1 * i,
-            "test_value": 0.0,
-            "why": f"feature {fname} positions Test in the local landscape",
-        })
-    if len(drivers) < 2:
-        drivers.append({
-            "feature": "_pad_0",
-            "direction": "mixed",
-            "strength": 0.5,
-            "test_value": 0.0,
-            "why": "synthetic padding so the validator has 2+ drivers",
-        })
-
-    # Snap the predicted value into the observed target range so the
-    # validator never flags extrapolation on synthetic prompts.
-    predicted = max(min(baseline, target_max), target_min)
-    return json.dumps({
-        "predicted_value": predicted,
-        "interval": [
-            max(target_min, predicted - 1.0),
-            min(target_max, predicted + 1.0),
-        ],
-        "confidence": 0.8,
-        "extrapolation_flag": False,
-        "drivers": drivers,
-        "rationale": "Synthetic regression: echoed witness baseline.",
-        "uncertainty": "Synthetic FakeLLM emits the witness baseline.",
-    })
-
-
-def _build_fake_regression_explanation() -> str:
-    return (
-        "## Executive Summary\n\n"
-        "Synthetic regression demo: the predicted value matches the "
-        "witness baseline.\n\n"
-        "## Where the Sample Sits\n\n"
-        "The sample sits comfortably inside the observed target "
-        "range; the references collectively bracket it from both "
-        "sides.\n\n"
-        "## Key Drivers\n\n"
-        "| Feature | Sample value | Direction | Net weighted strength |\n"
-        "|---------|--------------|-----------|-----------------------|\n"
-        "| f1      | 0.0          | increases | +0.70                 |\n"
-        "| f2      | 0.0          | decreases | -0.50                 |\n\n"
-        "## Why These Drivers Matter\n\n"
-        "### f1\n\n"
-        "Feature f1 pushes the prediction up.\n\n"
-        "## Confidence and Caveats\n\n"
-        "Synthetic confidence reflects FakeLLM agreement.\n\n"
-        "## Recommended Next Steps\n\n"
-        "1. Use a real LLM to validate.\n"
-    )
-
-
-# ── Regression fixtures ──────────────────────────────────────────────
-
-
-@pytest.fixture()
-def regression_reference() -> pd.DataFrame:
-    """A 24-row, 4-feature reference set with a continuous target.
-
-    The target is a smooth function of the first two features so a
-    competent regressor should track it; the noise term keeps it
-    realistic.
-    """
-    rng = np.random.default_rng(2026)
-    n = 24
-    X = rng.normal(loc=0.0, scale=1.5, size=(n, 4))
-    target = (
-        5.0 * X[:, 0]
-        + 2.0 * X[:, 1]
-        + 0.3 * X[:, 2] * X[:, 3]
-        + rng.normal(0.0, 0.5, size=n)
-        + 50.0
-    )
-    df = pd.DataFrame(X, columns=["alpha", "beta", "gamma", "delta"])
-    df["target"] = target.astype(float)
-    return df
-
-
-@pytest.fixture()
-def regression_test() -> pd.DataFrame:
-    """Three test rows with known true target values."""
-    rng = np.random.default_rng(99)
-    X = rng.normal(loc=0.0, scale=1.5, size=(3, 4))
-    target = 5.0 * X[:, 0] + 2.0 * X[:, 1] + 50.0
-    df = pd.DataFrame(X, columns=["alpha", "beta", "gamma", "delta"])
-    df["target"] = target.astype(float)
-    return df
-
-
-@pytest.fixture()
-def regression_reference_with_ids(regression_reference) -> pd.DataFrame:
-    return _with_sample_ids(regression_reference, "R")
-
-
-@pytest.fixture()
-def regression_test_with_ids(regression_test) -> pd.DataFrame:
-    return _with_sample_ids(regression_test, "T")
-
-
-@pytest.fixture()
-def regression_csv_pair(
-    tmp_workspace, regression_reference, regression_test,
-):
-    ref = _write_csv(tmp_workspace / "reg_ref.csv", regression_reference)
-    tst = _write_csv(tmp_workspace / "reg_test.csv", regression_test)
-    return ref, tst
-
-
-@pytest.fixture()
-def regression_csv_pair_with_ids(
-    tmp_workspace,
-    regression_reference_with_ids,
-    regression_test_with_ids,
-):
-    """Regression CSVs with a ``sample_id`` column — used by CLI
-    tests, which require ``--id-column``."""
-    ref = _write_csv(tmp_workspace / "reg_ref.csv", regression_reference_with_ids)
-    tst = _write_csv(tmp_workspace / "reg_test.csv", regression_test_with_ids)
-    return ref, tst
-
-
-@pytest.fixture()
-def regression_descriptions() -> dict[str, str]:
-    return {
-        "alpha": "First measurement (drives the target up)",
-        "beta": "Second measurement (smaller positive influence)",
-        "gamma": "Third measurement (interaction effect)",
-        "delta": "Fourth measurement (interaction partner)",
-        "target": "Continuous target value to predict.",
-    }
 
 
 # ── Logging quietness for the test session ───────────────────────────

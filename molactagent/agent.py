@@ -1,5 +1,4 @@
-"""MolActAgent — contrastive predictor for both classification and
-regression, with rich, evidence-based explanations.
+"""MolActAgent — contrastive classification with evidence-based explanations.
 
 Classification path (per test sample):
   1. Find k nearest neighbours per class.
@@ -21,23 +20,6 @@ Binary classification falls out as the M=2 special case: the same
 code paths run with two candidate classes whose actual user labels
 (e.g. ``"active"`` / ``"inactive"``) flow through the prompts and
 reports verbatim.
-
-Regression path (per test sample) — delegated to the Cross-
-Classification Regressor (CCR), see
-:class:`molactagent.cross_classification.CrossClassificationRegressor`:
-  Phase 1 ("target view")  : equal-frequency bin the targets into
-      N=floor(sqrt(n))+1 classes; classify with MolActAgent (top-M=2).
-  Phase 2 ("feature view") : hierarchical / average-linkage cluster
-      the standardised features under cosine distance into M=
-      floor(sqrt(n))+1 clusters; classify with MolActAgent (top-M=2).
-  Selection                : top-2 nearest references in each
-      predicted class via the project's contextual distance.
-  Aggregation              : confidence-weighted mean of those
-      references' actual target values; refs picked by both phases
-      get summed weights.
-The classification engine above is reused twice per test sample as
-the regression backend, so the same contrastive + adaptive-top-M
-machinery serves both tasks.
 """
 
 import logging
@@ -50,13 +32,6 @@ from itertools import product
 
 import numpy as np
 
-from .cross_classification import (
-    DEFAULT_AGENT_K as CCR_DEFAULT_AGENT_K,
-    DEFAULT_AGGREGATOR as CCR_DEFAULT_AGGREGATOR,
-    DEFAULT_K_PER_CLASS as CCR_DEFAULT_K_PER_CLASS,
-    DEFAULT_N_MODE as CCR_DEFAULT_N_MODE,
-    CrossClassificationRegressor,
-)
 from .neighbors import (
     DEFAULT_K_LOCAL,
     DEFAULT_SIMILARITY_BLEND,
@@ -102,21 +77,11 @@ class MolActAgent:
         max_m: int = 4,
         k_local: int = DEFAULT_K_LOCAL,
         similarity_blend: float = DEFAULT_SIMILARITY_BLEND,
-        # ── regression backend (CCR — Cross-Classification Regressor) ──
-        ccr_aggregator: str = CCR_DEFAULT_AGGREGATOR,
-        ccr_k_per_class: int = CCR_DEFAULT_K_PER_CLASS,
-        ccr_agent_k: int = CCR_DEFAULT_AGENT_K,
-        ccr_n_mode: str = CCR_DEFAULT_N_MODE,
-        ccr_n_target_bins: int | None = None,
-        ccr_n_feature_clusters: int | None = None,
         **_legacy_kwargs,
     ):
         # Silently absorb legacy kwargs (use_reflection,
-        # use_json_formatter, use_distance_weighted_agg, the old
-        # bootstrap-tuple regression knobs ``regression_n_tuples`` /
-        # ``regression_local_slopes``, etc.) so existing caller
-        # scripts keep working without touching them. DEBUG-level
-        # so this doesn't pollute INFO logs during evaluation.
+        # use_json_formatter, use_distance_weighted_agg, etc.) for
+        # compatibility with existing scripts.
         if _legacy_kwargs:
             ignored = sorted(_legacy_kwargs.keys())
             logger.debug(
@@ -142,18 +107,6 @@ class MolActAgent:
         self.max_m = max_m
         self.k_local = k_local
         self.similarity_blend = similarity_blend
-        # CCR (regression backend) configuration. The defaults bake
-        # in the choices that earned their place in the BSLT n=16
-        # and penguins n=24 ablation suites: confidence-weighted
-        # aggregation, top-2 nearest per predicted class, MolActAgent
-        # k=2 per phase, floor(sqrt(n))+1 bins/clusters per phase.
-        self.ccr_aggregator = ccr_aggregator
-        self.ccr_k_per_class = ccr_k_per_class
-        self.ccr_agent_k = ccr_agent_k
-        self.ccr_n_mode = ccr_n_mode
-        self.ccr_n_target_bins = ccr_n_target_bins
-        self.ccr_n_feature_clusters = ccr_n_feature_clusters
-        self._regression_backend: CrossClassificationRegressor | None = None
 
         self._feature_mask: np.ndarray | None = None
         self._preprocessor: DataPreprocessor | None = None
@@ -165,37 +118,20 @@ class MolActAgent:
         self._is_fitted = False
         self.class_labels: list[str] = []
         self.task: str = "classification"
-        self.target_range: tuple[float, float] | None = None
 
     # ── public API ───────────────────────────────────────────────────
 
     def fit(self, X_ref, y_ref, task: str | None = None):
         """Fit the agent on a labelled reference set.
 
-        ``task`` auto-detects from ``y_ref`` dtype + cardinality when
-        not given. Pass ``task="classification"`` or
-        ``task="regression"`` to override the detection (e.g. to
-        force regression on a small-cardinality integer target).
+        The optional ``task`` argument accepts ``"classification"``
+        or ``None``.
         """
+        if task not in (None, "classification"):
+            raise ValueError(f"task must be 'classification' or None; got {task!r}")
+
         X_ref = np.array(X_ref, dtype=np.float64)
-        y_ref_raw = np.asarray(y_ref)
-
-        # Detect (or accept) the task before dtype coercion, so we
-        # don't accidentally stringify a continuous numeric target.
-        if task is None:
-            self.task = self._detect_task_from_array(y_ref_raw)
-        elif task in ("classification", "regression"):
-            self.task = task
-        else:
-            raise ValueError(
-                f"task must be 'classification' or 'regression'; "
-                f"got {task!r}"
-            )
-
-        if self.task == "regression":
-            y_ref = y_ref_raw.astype(np.float64)
-        else:
-            y_ref = y_ref_raw.astype(str)
+        y_ref = np.asarray(y_ref)
 
         if self.feature_names is None:
             self.feature_names = [f"f{i}" for i in range(X_ref.shape[1])]
@@ -220,21 +156,15 @@ class MolActAgent:
                 }
 
         validate_inputs(X_ref, y_ref, X_ref, self.feature_names)
+        y_ref = y_ref.astype(str)
 
         self._preprocessor = DataPreprocessor(self.scaler_type)
         self._X_ref_scaled = self._preprocessor.fit_transform(X_ref)
         self._X_ref = X_ref
         self._y_ref = y_ref
 
-        if self.task == "regression":
-            self.class_labels = []
-            self.target_range = (
-                float(y_ref.min()), float(y_ref.max()),
-            )
-        else:
-            unique_classes, _ = np.unique(y_ref, return_counts=True)
-            self.class_labels = sorted(unique_classes.tolist())
-            self.target_range = None
+        unique_classes, counts = np.unique(y_ref, return_counts=True)
+        self.class_labels = unique_classes.tolist()
 
         self._neighbor_finder = NeighborFinder(
             k=self.k,
@@ -252,78 +182,16 @@ class MolActAgent:
             background=self.background,
         )
 
-        # Regression backend (CCR — Cross-Classification Regressor):
-        # in regression mode, ``predict_one`` delegates to a CCR
-        # instance constructed here. CCR internally builds two of
-        # its own MolActAgent classifiers — one over equal-frequency
-        # target bins, one over feature-space clusters — and
-        # aggregates their picks via confidence-weighted mean. The
-        # outer MolActAgent stays the user-facing API; the bootstrap-
-        # tuple regression backend is removed.
-        if self.task == "regression":
-            self._regression_backend = CrossClassificationRegressor(
-                llm_client=self.llm,
-                feature_names=list(self.feature_names),
-                feature_descriptions=dict(self.feature_descriptions or {}),
-                background=self.background,
-                n_target_bins=self.ccr_n_target_bins,
-                n_feature_clusters=self.ccr_n_feature_clusters,
-                n_mode=self.ccr_n_mode,
-                k_per_class=self.ccr_k_per_class,
-                agent_k=self.ccr_agent_k,
-                max_workers=self.max_workers,
-                llm_temperature=self.llm_temperature,
-                aggregator=self.ccr_aggregator,
-                random_state=self.random_state,
-            ).fit(X_ref, y_ref)
-        else:
-            self._regression_backend = None
-
         self._is_fitted = True
-
-        if self.task == "regression":
-            logger.info(
-                f"MolActAgent fitted [regression / CCR]: "
-                f"{X_ref.shape[0]} samples, {X_ref.shape[1]} features, "
-                f"target range [{self.target_range[0]:.4g}, "
-                f"{self.target_range[1]:.4g}], "
-                f"N={self._regression_backend._n_bins_used} bins, "
-                f"M={self._regression_backend._n_clusters_used} clusters, "
-                f"aggregator={self.ccr_aggregator!r}"
-            )
-        else:
-            unique_classes, counts = np.unique(y_ref, return_counts=True)
-            per_class = ", ".join(
-                f"{lbl}={int(c)}" for lbl, c in zip(unique_classes, counts)
-            )
-            logger.info(
-                f"MolActAgent fitted [classification]: {X_ref.shape[0]} "
-                f"samples ({per_class}), {X_ref.shape[1]} features, "
-                f"{len(self.class_labels)} classes"
-            )
+        per_class = ", ".join(
+            f"{lbl}={int(c)}" for lbl, c in zip(unique_classes, counts)
+        )
+        logger.info(
+            f"MolActAgent fitted [classification]: {X_ref.shape[0]} "
+            f"samples ({per_class}), {X_ref.shape[1]} features, "
+            f"{len(self.class_labels)} classes"
+        )
         return self
-
-    @staticmethod
-    def _detect_task_from_array(y_ref: np.ndarray) -> str:
-        """Auto-detect task from a numpy y_ref array."""
-        if y_ref.dtype == bool:
-            return "classification"
-        if not np.issubdtype(y_ref.dtype, np.number):
-            return "classification"
-        try:
-            finite = y_ref[~np.isnan(y_ref.astype(float, copy=False))]
-        except (TypeError, ValueError):
-            finite = y_ref
-        if len(finite) == 0:
-            return "classification"
-        n_distinct = int(np.unique(finite).size)
-        try:
-            all_integer = bool(np.all(finite == finite.astype(int)))
-        except (TypeError, ValueError):
-            all_integer = False
-        if all_integer and n_distinct <= 10:
-            return "classification"
-        return "regression"
 
     def predict(self, X_test) -> list[dict]:
         if not self._is_fitted:
@@ -357,11 +225,6 @@ class MolActAgent:
         if not self._is_fitted:
             raise RuntimeError("MolActAgent is not fitted. Call fit() first.")
 
-        if self.task == "regression":
-            return self._predict_one_regression(x_test, test_id=test_id)
-        return self._predict_one_classification(x_test, test_id=test_id)
-
-    def _predict_one_classification(self, x_test, test_id=None) -> dict:
         x_test = np.array(x_test, dtype=np.float64)
         if self._feature_mask is not None and x_test.shape[0] == len(self._feature_mask):
             x_test = x_test[self._feature_mask]
@@ -484,50 +347,6 @@ class MolActAgent:
             n: float(v) for n, v in zip(self.feature_names, x_prompt)
         }
         return result
-
-    # ── regression path ─────────────────────────────────────────────
-
-    def _predict_one_regression(self, x_test, test_id=None) -> dict:
-        """Regression prediction — delegates to the CCR backend
-        (Cross-Classification Regressor) constructed at fit time.
-
-        CCR runs two MolActAgent classifications under the hood:
-        Phase 1 over equal-frequency target bins, Phase 2 over
-        feature-space clusters. The picks from each phase are
-        combined into a single numeric verdict by the configured
-        ``ccr_aggregator`` (default: confidence-weighted mean).
-
-        See :class:`molactagent.cross_classification.CrossClassificationRegressor`
-        for the full schema.
-
-        Variance-mask handling: when this method is called directly
-        with a full-dimensional ``x_test`` (e.g. by
-        ``molactagent.pipeline.run_prediction``, which dispatches per-
-        sample via ``predict_one`` rather than the batch ``predict``),
-        we MUST apply the outer agent's ``_feature_mask`` here. CCR
-        was fit on the already-filtered reference matrix, so its
-        inner classifiers expect the filtered dimension; passing the
-        original (pre-filter) ``x_test`` straight through would
-        fail at the inner ``StandardScaler.transform`` call. The
-        check mirrors the same dim-match guard used in
-        :meth:`_predict_one_classification`, so callers that have
-        already applied the mask (e.g. ``self.predict(X_test)``)
-        are not double-masked.
-        """
-        if self._regression_backend is None:
-            raise RuntimeError(
-                "Regression backend is not initialised. Did you call "
-                "fit() with a continuous-numeric target?"
-            )
-        x_test = np.asarray(x_test, dtype=np.float64)
-        if (
-            self._feature_mask is not None
-            and x_test.shape[0] == len(self._feature_mask)
-        ):
-            x_test = x_test[self._feature_mask]
-        return self._regression_backend.predict_one(
-            x_test, test_id=test_id,
-        )
 
     def analyze(
         self,
@@ -1366,62 +1185,42 @@ class MolActAgent:
         self,
         result: dict,
         class_labels: list[str] | None = None,
-        target_name: str = "target",
     ) -> str:
-        """Produce a Markdown analysis report from an aggregated
-        result. Branches on the result's ``task`` field; falls back
-        to the agent's own ``self.task`` if absent.
+        """Produce a Markdown report with reference statistics for each class."""
+        attribution = result.get("driver_attribution", [])
+        cls_list = (
+            class_labels
+            or result.get("candidate_classes")
+            or self.class_labels
+        )
 
-        Classification: per-class reference statistics for top driver
-        features so the LLM can cite concrete value ranges for every
-        candidate class.
-        Regression: a numeric report — predicted value, interval,
-        per-feature direction (increases/decreases), with an honest
-        treatment of refused predictions.
-        """
-        task = result.get("task", self.task)
-
-        if task == "regression":
-            messages = self._prompt_builder.build_regression_explanation_prompt(
-                result=result,
-                background=self.background,
-                target_name=target_name,
-            )
-        else:
-            attribution = result.get("driver_attribution", [])
-            cls_list = (
-                class_labels
-                or result.get("candidate_classes")
-                or self.class_labels
-            )
-
-            ref_stats: dict[str, dict] = {}
-            if self._is_fitted:
-                X = self._X_ref
-                for fa in attribution[:15]:
-                    fname = fa["feature"]
-                    if fname not in self.feature_names:
+        ref_stats: dict[str, dict] = {}
+        if self._is_fitted:
+            X = self._X_ref
+            for fa in attribution[:15]:
+                fname = fa["feature"]
+                if fname not in self.feature_names:
+                    continue
+                idx = self.feature_names.index(fname)
+                per_class_stats = {}
+                for cls in cls_list:
+                    mask = self._y_ref == cls
+                    vals = X[mask, idx]
+                    if len(vals) == 0:
+                        per_class_stats[cls] = {"mean": None, "range": None}
                         continue
-                    idx = self.feature_names.index(fname)
-                    per_class_stats = {}
-                    for cls in cls_list:
-                        mask = self._y_ref == cls
-                        vals = X[mask, idx]
-                        if len(vals) == 0:
-                            per_class_stats[cls] = {"mean": None, "range": None}
-                            continue
-                        per_class_stats[cls] = {
-                            "mean": float(np.mean(vals)),
-                            "range": (float(np.min(vals)), float(np.max(vals))),
-                        }
-                    ref_stats[fname] = per_class_stats
+                    per_class_stats[cls] = {
+                        "mean": float(np.mean(vals)),
+                        "range": (float(np.min(vals)), float(np.max(vals))),
+                    }
+                ref_stats[fname] = per_class_stats
 
-            messages = self._prompt_builder.build_explanation_prompt(
-                result=result,
-                background=self.background,
-                class_labels=list(cls_list),
-                ref_feature_stats=ref_stats,
-            )
+        messages = self._prompt_builder.build_explanation_prompt(
+            result=result,
+            background=self.background,
+            class_labels=list(cls_list),
+            ref_feature_stats=ref_stats,
+        )
 
         tag = f"t{result.get('test_index', '?')}_EXPLAIN"
         text = self.llm.chat(

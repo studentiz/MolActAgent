@@ -38,13 +38,6 @@ def test_existing_classification_path_is_unchanged_without_context():
     assert 'active' in rendered
 
 
-def test_regression_dispatch_has_priority_over_optional_context():
-    rendered = render_html_report({'task': 'regression', 'predicted_value': 1.5,
-                                  'confidence': .8, 'report_context': {'sample_name': 'Example'}})
-    assert 'evidence-data' not in rendered
-    assert '1.5' in rendered
-
-
 def test_template_tokens_in_user_text_remain_literal():
     record = {'final_label': 'active', 'reason': '__TITLE__ __PAYLOAD__',
               'report_context': {'sample_name': '__PAYLOAD__ __TITLE__'}}

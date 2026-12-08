@@ -1,33 +1,7 @@
-"""End-to-end real-LLM smoke tests against DeepSeek.
+"""Opt-in end-to-end Iris classification tests against a live LLM endpoint.
 
-These tests are **opt-in** — they require a working LLM endpoint
-and burn real tokens, so they are skipped by default. Enable via
-``MOLACTAGENT_REAL_LLM=1`` (or by setting it in your shell before
-``pytest``).
-
-Layout matches the offline ``test_validation_iris_bslt.py`` so the
-two suites are parallel evidence: the offline suite proves the
-plumbing is correct (every interface wires through to the engine),
-and this suite proves the engine actually does useful work when
-hooked up to a real model.
-
-What we assert:
-
-- Every interface produces a complete output (no exceptions, no
-  REFUSED-everywhere outcomes).
-- Iris classification reaches ≥ 75% accuracy on a small holdout
-  split (a real-world floor — DeepSeek is a competent
-  reasoner; the engine is good; the dataset is well-separated).
-- BSLT regression produces finite predictions for every test
-  sample with intervals containing the prediction.
-- Predictions across interfaces (Pipeline / Estimator / CLI) are
-  CONSISTENT (i.e. matching predictions for the same inputs given
-  the same LLM and temperature=0). Real LLMs may have tiny
-  non-determinism even at temperature=0, so we assert "≥ 80%
-  identical" rather than 100%.
-
-The tests are kept small (8 train + 4 test) so a single run costs
-a few cents and finishes in a minute or two.
+Set ``MOLACTAGENT_REAL_LLM=1`` and provide LLM configuration to run the
+pipeline, estimator, and CLI checks. The tests use a small holdout split.
 """
 
 from __future__ import annotations
@@ -35,14 +9,13 @@ from __future__ import annotations
 import json
 import os
 import pathlib
-import sys
 
 import numpy as np
 import pandas as pd
 import pytest
 
 import molactagent as ma
-from molactagent.metrics import classification_metrics, regression_metrics
+from molactagent.metrics import classification_metrics
 
 
 # ── opt-in gate ───────────────────────────────────────────────────
@@ -293,134 +266,3 @@ def test_real_llm_iris_cli_inprocess(
     print(f"  predictions: {y_pred}")
     print(f"  artefacts written to: {cli_dir}")
     assert report.accuracy >= 0.66
-
-
-# ── BSLT regression: real LLM ─────────────────────────────────────
-
-
-@pytest.fixture(scope="module")
-def bslt_real_csvs(tmp_path_factory):
-    """Featurise BSLT and split for a real-LLM run.
-
-    Skip when RDKit / BSLT data unavailable.
-    """
-    try:
-        import rdkit  # noqa: F401
-    except ImportError:
-        pytest.skip("RDKit required.")
-    try:
-        bundle = ma.datasets.load_bslt_regression(
-            descriptors=True, maccs=True, morgan=False,
-        )
-    except FileNotFoundError as e:
-        pytest.skip(f"BSLT dataset missing: {e}")
-
-    n_total = bundle.X.shape[0]
-    n_train = max(8, n_total - 4)
-    df = pd.DataFrame(bundle.X, columns=bundle.feature_names)
-    df.insert(0, "sample_id", [f"S{i}" for i in range(n_total)])
-    df["standard_value"] = bundle.y
-
-    tmp = tmp_path_factory.mktemp("real_bslt")
-    ref_path = tmp / "reference.csv"
-    test_path = tmp / "test.csv"
-    df.iloc[:n_train].to_csv(ref_path, index=False)
-    df.iloc[n_train:].to_csv(test_path, index=False)
-
-    fd = dict(bundle.feature_descriptions)
-    fd["standard_value"] = (
-        "Brine-shrimp lethality bioactivity value (continuous "
-        "regression target)."
-    )
-    fd_path = tmp / "feature_descriptions.json"
-    fd_path.write_text(json.dumps(fd, indent=2))
-
-    return {
-        "reference": ref_path,
-        "test": test_path,
-        "feature_descriptions_path": fd_path,
-        "feature_names": list(bundle.feature_names),
-        "feature_descriptions": fd,
-        "y_train": bundle.y[:n_train],
-        "y_test": bundle.y[n_train:],
-        "X_train": bundle.X[:n_train],
-        "X_test": bundle.X[n_train:],
-        "background": ma.pp.chemistry.BSLT_BACKGROUND,
-    }
-
-
-def test_real_llm_bslt_pipeline(real_llm_client, bslt_real_csvs, tmp_path):
-    """BSLT regression end-to-end through the pipeline against a real
-    LLM. Verifies: completes, every sample gets a finite prediction
-    OR a clean refusal, the metric suite computes."""
-    out_dir = tmp_path / "real_bslt_pipe"
-    result = ma.run_regression(
-        reference=bslt_real_csvs["reference"],
-        test=bslt_real_csvs["test"],
-        target_column="standard_value",
-        id_column="sample_id",
-        feature_descriptions=bslt_real_csvs["feature_descriptions_path"],
-        background=bslt_real_csvs["background"],
-        output_dir=out_dir,
-        llm_client=real_llm_client,
-        k=3, max_workers=4,
-        per_sample_reports=False,
-    )
-    assert result.validation.is_valid
-    assert all(o.error is None for o in result.outcomes), (
-        f"Some samples errored: {[o.error for o in result.outcomes if o.error]}"
-    )
-
-    y_pred = [o.predicted_value for o in result.outcomes]
-    y_true = bslt_real_csvs["y_test"].tolist()
-    intervals = [o.interval for o in result.outcomes]
-    report = regression_metrics(y_true, y_pred, intervals=intervals)
-
-    print(f"\n[REAL LLM][bslt/pipeline] n={report.n} predicted={report.n_predicted} "
-          f"refused={report.n_refused}")
-    if report.mae is not None:
-        print(f"  MAE={report.mae:.4f}  RMSE={report.rmse:.4f}  "
-              f"R²={report.r2:.4f}  Pearson={report.pearson_r}")
-    print(f"  predictions: {[None if p is None else round(p, 3) for p in y_pred]}")
-    print(f"  truth      : {[round(t, 3) for t in y_true]}")
-
-    assert report.n_predicted >= 1, "Every sample refused — engine bug?"
-
-
-def test_real_llm_bslt_estimator(real_llm_client, bslt_real_csvs):
-    """BSLT regression through the sklearn-style estimator. Verifies:
-    predict / predict_with_interval / predict_with_confidence all
-    work; intervals are sensible."""
-    reg = ma.MolActAgentRegressor(
-        llm_client=real_llm_client,
-        target_name="standard_value",
-        feature_names=bslt_real_csvs["feature_names"],
-        feature_descriptions=bslt_real_csvs["feature_descriptions"],
-        background=bslt_real_csvs["background"],
-        k=3, max_workers=4,
-    ).fit(bslt_real_csvs["X_train"], bslt_real_csvs["y_train"])
-
-    preds, lo, hi = reg.predict_with_interval(bslt_real_csvs["X_test"])
-    preds2, conf = reg.predict_with_confidence(bslt_real_csvs["X_test"])
-    assert np.allclose(preds, preds2, equal_nan=True)
-
-    y_true = bslt_real_csvs["y_test"].tolist()
-    pred_list = [None if np.isnan(p) else float(p) for p in preds]
-    intervals = [
-        None if (np.isnan(l) or np.isnan(h)) else (float(l), float(h))
-        for l, h in zip(lo, hi)
-    ]
-    report = regression_metrics(y_true, pred_list, intervals=intervals)
-
-    print(f"\n[REAL LLM][bslt/estimator] n={report.n} predicted={report.n_predicted} "
-          f"refused={report.n_refused}")
-    if report.mae is not None:
-        print(f"  MAE={report.mae:.4f}  RMSE={report.rmse:.4f}  R²={report.r2}")
-    for i, (p, l, h, c, t) in enumerate(zip(preds, lo, hi, conf, y_true)):
-        if np.isnan(p):
-            print(f"  test[{i}]: REFUSED  truth={t}")
-        else:
-            print(f"  test[{i}]: pred={p:.3f}  iv=[{l:.3f},{h:.3f}]  "
-                  f"conf={c:.3f}  truth={t}")
-
-    assert report.n_predicted >= 1

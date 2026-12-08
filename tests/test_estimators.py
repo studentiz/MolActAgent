@@ -1,20 +1,4 @@
-"""Parity tests for the sklearn-style estimator wrappers.
-
-These tests assert that the new wrappers (:class:`MolActAgentClassifier`,
-:class:`MolActAgentRegressor`) produce **bit-identical** outputs
-relative to the existing engine APIs (:meth:`MolActAgent.predict_one`
-and the high-level ``run_classification`` / ``run_regression``).
-
-The motivation is the user's "no functional or performance
-degradation" constraint. The wrappers are pure projections on top of
-the engine; if a parity test ever fails, that failure is the
-canary that the wrapper has acquired prediction logic of its own,
-which violates the design.
-
-Every test runs against ``conftest.FakeLLM`` so it is fully
-deterministic — no API key required, no network access, runs in
-sub-second time alongside the rest of the suite.
-"""
+"""Offline parity tests between the classifier wrapper and the engine."""
 
 from __future__ import annotations
 
@@ -24,9 +8,7 @@ import pytest
 from molactagent import (
     MolActAgent,
     MolActAgentClassifier,
-    MolActAgentRegressor,
     ClassificationResult,
-    RegressionResult,
 )
 
 
@@ -70,7 +52,7 @@ def test_classifier_matches_molactagent_labels(
 
     assert engine_labels == wrapper_labels, (
         "Estimator wrapper diverged from engine on labels; this "
-        "violates the no-functional-regression constraint."
+        "changes the predicted labels."
     )
 
 
@@ -241,128 +223,8 @@ def test_classifier_caches_within_batch(
     clf.predict_full(X_test)
     assert fake_llm.call_count == n_after_first, (
         "Wrapper made additional LLM calls on a cached batch — this "
-        "wastes tokens and breaks the no-performance-regression "
-        "constraint."
+        "wastes tokens."
     )
-
-
-# ── regression parity ─────────────────────────────────────────────
-
-
-def test_regressor_matches_engine_values(
-    regression_reference, regression_test, fake_llm,
-):
-    """``MolActAgentRegressor.predict`` returns the same float values
-    as the engine for every test row (NaN for refusals)."""
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X_train = regression_reference[feature_cols].to_numpy(dtype=float)
-    y_train = regression_reference["target"].to_numpy(dtype=float)
-    X_test = regression_test[feature_cols].to_numpy(dtype=float)
-
-    engine = MolActAgent(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    ).fit(X_train, y_train, task="regression")
-    engine_preds = [r.get("predicted_value") for r in engine.predict(X_test)]
-
-    wrapper = MolActAgentRegressor(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    ).fit(X_train, y_train)
-    wrapper_preds = wrapper.predict(X_test).tolist()
-
-    for i, (e, w) in enumerate(zip(engine_preds, wrapper_preds)):
-        if e is None:
-            assert np.isnan(w), (
-                f"row {i}: engine refused but wrapper produced {w}"
-            )
-        else:
-            assert w == pytest.approx(float(e), abs=1e-12), (
-                f"row {i}: engine={e}, wrapper={w}"
-            )
-
-
-def test_regressor_predict_with_interval(
-    regression_reference, regression_test, fake_llm,
-):
-    """``predict_with_interval`` returns the engine's empirical
-    [min, max] for each prediction."""
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X_train = regression_reference[feature_cols].to_numpy(dtype=float)
-    y_train = regression_reference["target"].to_numpy(dtype=float)
-    X_test = regression_test[feature_cols].to_numpy(dtype=float)
-
-    reg = MolActAgentRegressor(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    ).fit(X_train, y_train)
-    preds, lo, hi = reg.predict_with_interval(X_test)
-    full = reg.predict_full(X_test)
-
-    for i, r in enumerate(full):
-        if r.is_refused:
-            assert np.isnan(preds[i])
-            assert np.isnan(lo[i])
-            assert np.isnan(hi[i])
-        else:
-            assert preds[i] == pytest.approx(float(r.predicted_value), abs=1e-12)
-            iv = r.interval
-            assert lo[i] == pytest.approx(float(iv[0]), abs=1e-12)
-            assert hi[i] == pytest.approx(float(iv[1]), abs=1e-12)
-
-
-def test_regressor_score_handles_refusals(
-    regression_reference, regression_test, fake_llm,
-):
-    """``score`` masks refusals before computing R² — refusals
-    should not pollute the metric."""
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X_train = regression_reference[feature_cols].to_numpy(dtype=float)
-    y_train = regression_reference["target"].to_numpy(dtype=float)
-    X_test = regression_test[feature_cols].to_numpy(dtype=float)
-    y_test = regression_test["target"].to_numpy(dtype=float)
-
-    reg = MolActAgentRegressor(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    ).fit(X_train, y_train)
-    score = reg.score(X_test, y_test)
-    assert isinstance(score, float)
-    # The FakeLLM produces deterministic, finite predictions on this
-    # fixture, so R² should be a finite number (not NaN).
-    assert np.isfinite(score)
-
-
-def test_regressor_predict_full_returns_typed_wrappers(
-    regression_reference, regression_test, fake_llm,
-):
-    feature_cols = ["alpha", "beta", "gamma", "delta"]
-    X_train = regression_reference[feature_cols].to_numpy(dtype=float)
-    y_train = regression_reference["target"].to_numpy(dtype=float)
-    X_test = regression_test[feature_cols].to_numpy(dtype=float)
-
-    reg = MolActAgentRegressor(
-        llm_client=fake_llm,
-        k=5,
-        feature_names=list(feature_cols),
-        max_workers=2,
-    ).fit(X_train, y_train)
-    full = reg.predict_full(X_test)
-    assert all(isinstance(r, RegressionResult) for r in full)
-    for r in full:
-        d = r.to_dict()
-        assert d.get("task") == "regression"
-        assert "predicted_value" in d
-        assert "interval" in d
-        assert "confidence" in d
 
 
 # ── interop ──────────────────────────────────────────────────────
@@ -394,14 +256,13 @@ def test_not_fitted_error_raised(fake_llm):
         clf.predict(np.zeros((1, 4)))
 
 
-def test_wrap_result_factory_dispatches_on_task():
+def test_wrap_result_accepts_classification_records_without_task_metadata():
     from molactagent import wrap_result
 
-    cls_dict = {"task": "classification", "final_label": "active"}
-    reg_dict = {"task": "regression", "predicted_value": 1.5}
-    legacy = {"final_label": "x"}  # legacy dict without task key
-
-    assert isinstance(wrap_result(cls_dict), ClassificationResult)
-    assert isinstance(wrap_result(reg_dict), RegressionResult)
-    # Legacy dicts default to classification.
-    assert isinstance(wrap_result(legacy), ClassificationResult)
+    raw = {"final_label": "active"}
+    for result in (raw, dict(raw, task="classification")):
+        wrapped = wrap_result(result)
+        assert isinstance(wrapped, ClassificationResult)
+        assert wrapped.to_dict() == result
+        assert wrapped.label == "active"
+        assert wrapped.task == "classification"

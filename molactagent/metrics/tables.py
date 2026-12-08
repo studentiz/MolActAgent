@@ -1,72 +1,39 @@
-"""Multi-method comparison tables.
-
-Direct port of :func:`format_metrics_table` and
-:func:`format_regression_metrics_table` from
-``scripts/run_loocv_metrics.py`` into a single polymorphic helper.
-The output exactly matches the legacy table format so existing
-``.txt`` artefacts in ``data/`` remain visually consistent.
-"""
+"""Multi-method classification comparison tables."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from .classification import ClassificationReport
-from .regression import RegressionReport
 
 
 def format_comparison_table(
-    results: dict[str, ClassificationReport | RegressionReport | dict[str, Any]],
+    results: dict[str, ClassificationReport | dict[str, Any]],
 ) -> str:
-    """Render a multi-method comparison table.
+    """Render a comparison of named classification reports.
 
-    Accepts a dict ``{method_name: report}`` where ``report`` may be:
-
-    - a :class:`ClassificationReport` or :class:`RegressionReport`,
-    - a raw dict matching their schemas (legacy path — what the
-      old LOOCV scripts produced).
-
-    Auto-detects whether every entry is a regression or
-    classification report and dispatches to the matching formatter.
-    Mixed dicts raise ``ValueError`` — comparing classification and
-    regression methods in the same table would produce nonsensical
-    rows.
+    Values are :class:`ClassificationReport` instances or dictionaries
+    with the same fields.
     """
     if not results:
         return "(no methods to compare)"
 
-    # Coerce raw dicts into reports for shape consistency.
-    coerced: dict[str, ClassificationReport | RegressionReport] = {}
-    for name, r in results.items():
-        if isinstance(r, (ClassificationReport, RegressionReport)):
-            coerced[name] = r
-        elif isinstance(r, dict):
-            # Heuristic: regression schema has ``mae``;
-            # classification has ``balanced_accuracy``.
-            if "mae" in r:
-                coerced[name] = _regression_report_from_dict(r)
-            elif "balanced_accuracy" in r:
-                coerced[name] = _classification_report_from_dict(r)
-            else:
+    coerced: dict[str, ClassificationReport] = {}
+    for name, report in results.items():
+        if isinstance(report, ClassificationReport):
+            coerced[name] = report
+        elif isinstance(report, dict):
+            if "balanced_accuracy" not in report:
                 raise ValueError(
-                    f"Cannot infer report kind for method "
-                    f"{name!r}; supply a typed report."
+                    f"Expected a classification report for method {name!r}."
                 )
+            coerced[name] = _classification_report_from_dict(report)
         else:
             raise TypeError(
-                f"Unsupported report type for {name!r}: {type(r)}."
+                f"Unsupported report type for {name!r}: {type(report)}."
             )
 
-    types = {type(r) for r in coerced.values()}
-    if len(types) > 1:
-        raise ValueError(
-            "format_comparison_table received a mix of classification "
-            "and regression reports; render them separately."
-        )
-
-    if isinstance(next(iter(coerced.values())), ClassificationReport):
-        return _format_classification_table(coerced)
-    return _format_regression_table(coerced)
+    return _format_classification_table(coerced)
 
 
 def _classification_report_from_dict(d: dict[str, Any]) -> ClassificationReport:
@@ -94,21 +61,6 @@ def _classification_report_from_dict(d: dict[str, Any]) -> ClassificationReport:
         tp=d.get("tp"), tn=d.get("tn"),
         fp=d.get("fp"), fn=d.get("fn"),
         unknown=d.get("unknown"),
-    )
-
-
-def _regression_report_from_dict(d: dict[str, Any]) -> RegressionReport:
-    return RegressionReport(
-        n=int(d.get("n", 0)),
-        n_predicted=int(d.get("n_predicted", 0)),
-        n_refused=int(d.get("n_refused", 0)),
-        mae=d.get("mae"),
-        rmse=d.get("rmse"),
-        r2=d.get("r2"),
-        pearson_r=d.get("pearson_r"),
-        spearman_r=d.get("spearman_r"),
-        median_abs_err=d.get("median_abs_err"),
-        fraction_within_interval=d.get("fraction_within_interval"),
     )
 
 
@@ -172,45 +124,3 @@ def _format_classification_table(
                 f"  (n={r.n_samples})"
             )
     return "\n".join(lines)
-
-
-# ── regression table ───────────────────────────────────────────────
-
-
-def _format_regression_table(
-    results: dict[str, RegressionReport],
-) -> str:
-    """Fixed-width regression comparison table — exactly matches the
-    legacy ``format_regression_metrics_table`` output."""
-    cols = [
-        ("MAE", "mae"),
-        ("RMSE", "rmse"),
-        ("R^2", "r2"),
-        ("Pearson", "pearson_r"),
-        ("Spearman", "spearman_r"),
-        ("MedianAE", "median_abs_err"),
-        ("Within%", "fraction_within_interval"),
-        ("Refused", "n_refused"),
-    ]
-    name_w = max((len(n) for n in results.keys()), default=10)
-    name_w = max(name_w, 12)
-    header = f"{'Method':<{name_w}}  " + "  ".join(
-        f"{label:>9}" for label, _ in cols
-    )
-    sep = "-" * len(header)
-
-    rows = [header, sep]
-    for name, m in results.items():
-        cells = []
-        for label, key in cols:
-            v = getattr(m, key, None)
-            if v is None:
-                cells.append(f"{'—':>9}")
-            elif key == "n_refused":
-                cells.append(f"{int(v):>9d}")
-            elif key == "fraction_within_interval":
-                cells.append(f"{v * 100:>8.1f}%")
-            else:
-                cells.append(f"{v:>9.4f}")
-        rows.append(f"{name:<{name_w}}  " + "  ".join(cells))
-    return "\n".join(rows)

@@ -135,8 +135,8 @@ class NeighborFinder:
        happened yet, the call lazy-fits on the supplied ``X_ref``.
     3. ``select_top_m_classes(result)`` picks the candidate classes
        that are 'in contention' for the test sample (adaptive top-M).
-    4. ``find_top_k_references(x_test, k)`` for the regression path,
-       which doesn't filter by class.
+    ``find_top_k_references(X_ref, x_test, k)`` provides a
+    class-independent contextual similarity ranking.
     """
 
     def __init__(
@@ -442,14 +442,8 @@ class NeighborFinder:
         # excluded — even ones that are objectively close. The
         # eps gives the multiplier a non-zero base to scale.
         #
-        # Why m_threshold = 1.5 (the default): empirically the
-        # 1.0x-2.0x range gives a good split between
-        # "comfortably resolved" (M=2) and "near-boundary" (M=3+)
-        # cases. 1.5 keeps M=2 in roughly 80% of test samples on
-        # the project's benchmarks (BSLT n=16, antiTB n≈30,
-        # penguins n=24); raising it pushes more samples into M=3
-        # and bloats the prompt; lowering it makes M=3 too rare
-        # to catch genuinely-borderline cases.
+        # A higher threshold includes more candidate classes and
+        # increases the number of reference combinations to evaluate.
         floor = max(closest_d, self.degenerate_eps) * self.m_threshold
         chosen = [c for c, d in scored if d <= floor]
         if len(chosen) < 2 and len(scored) >= 2:
@@ -465,16 +459,13 @@ class NeighborFinder:
             chosen = chosen[: self.max_m]
         return chosen
 
-    # ── flat top-k (regression path) ────────────────────────────────
-
     def find_top_k_references(
         self,
         X_ref_scaled: np.ndarray,
         x_test_scaled: np.ndarray,
         k: int,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Find top-k references by contextual similarity, ignoring
-        class. Used by the regression path.
+        """Find top-k references by contextual similarity across all classes.
 
         Returns ``(indices, ctx_distances, feature_distances)`` for
         the picked references, ordered most-similar first. Lazy-fits

@@ -25,7 +25,7 @@ The batch opens with the candidates grouped by predicted class. The table below 
 
 In the published PPAR-alpha report, open the fluorinated candidate (Q2) and follow its links to the chlorine-bearing active compound (R2) and the hydroxyl-bearing inactive compound (R5). Compare the structures and original EC₅₀ values. The published candidate measurements, held back until after prediction, are in a separate file. [Open the batch](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Measured outcomes](../examples/cell-assay/outcomes.csv)
 
-The **Run settings** section lists the molecular profile. In the default V7 report, the initial vote record shows the two-active-vote threshold, and eligible local reviews can supply the final label. Inspect `run.policy` in `predictions.json` for the recorded policy. [Default V7 profile](design.md#default-v7-profile) · [Public replay](tutorial.md#replay-a-complete-prediction)
+The **Run settings** section lists the comparison method. The result shows the final label and the details of the model judgments and any additional comparisons. Open `predictions.json` for the recorded settings.
 
 ### Inspect the molecular evidence
 
@@ -49,7 +49,7 @@ report. `Inconclusive` leaves the activity class unresolved.
   judgments when recorded. An inconclusive result can reflect a missing
   reference class, too few decisive judgments or a tied result. If a
   focused comparison supplied the final decision, review it alongside
-  the original panel counts. [Molecular decision rules](design.md#check-the-replies-and-decide) · [Focused comparisons](design.md#focused-molecular-comparisons)
+  the original panel counts. [Molecular decision rules](design.md#from-comparisons-to-a-recommendation)
 - Open **Individual LLM judgments** for each judgment's evidence,
   citations and any model score. Open **API and response log** for
   failed requests, truncated or invalid replies and retries. An abstention is a valid
@@ -123,7 +123,7 @@ contains the query and one reference per candidate class. The
 interactive named-compound viewer displays a saved classification
 record with the feature values and explanations available for review.
 It renders offline and makes no model requests.
-[How the numeric engine decides](design.md#decide-a-tuple-from-its-feature-alignment)
+[How the numeric engine decides](feature-table-design.md#tuple-construction-and-assessment)
 
 ### Try the viewer offline
 
@@ -131,7 +131,7 @@ Install MolActAgent, then run this from the repository root. Open
 `examples/evidence_report/outputs/evidence_report.html` in a browser
 with JavaScript enabled. The included JSON uses synthetic labels,
 scores and handwritten explanations to demonstrate the viewer.
-[Installation guide](tutorial.md#install-the-example-environment) · [Example files](../examples/evidence_report/)
+[Installation guide](tutorial.md#install-molactagent) · [Example files](../examples/evidence_report/)
 
 ```bash
 python examples/evidence_report/render.py
@@ -143,7 +143,7 @@ python examples/evidence_report/render.py
    comparisons and aggregate evidence score. The score summarizes the
    class weight margin, size of the smallest candidate reference group
    and share of tuples that gave a class. It has no probability
-   calibration. [Score details](design.md#combine-tuple-results)
+   calibration. [Score details](feature-table-design.md#aggregation-and-result-fields)
 2. **Supporting and opposing evidence** shows the saved decision basis,
    counter-evidence and uncertainty. If you supply names, the viewer
    expands recognized references in the displayed prose.
@@ -229,8 +229,7 @@ additional model-written narrative for HTML or Markdown. Use
 Rendering a saved record with `render_html_report` uses the supplied data
 and optional explanation. The function also accepts `class_labels` and `title`.
 
-The CLI uses the standard feature-table layout. Supply `report_context`
-yourself for the optional named-compound viewer. The renderer routes
-regression records to a dedicated layout. Regression is experimental
-and remains under development.
-[Per-sample tutorial](tutorial.md#adding-per-sample-reports) · [Regression status](experimental-regression.md) · [Renderer source](../molactagent/report.py)
+The CLI uses the standard feature-table layout. Supply `report_context` to
+`render_html_report` to include additional context in your own export.
+
+[Per-sample tutorial](tutorial.md#adding-per-sample-reports) · [Renderer source](../molactagent/report.py)
