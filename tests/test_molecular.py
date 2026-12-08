@@ -167,7 +167,8 @@ def test_written_references_use_lab_ids_from_the_comparison(molecules):
 def test_truncated_response_retries_and_replays(molecules, tmp_path):
     reference, query = molecules
     classifier = MolecularClassifier(
-        Replies([(evidence_reply("inactive"), True), (evidence_reply("active"), False)]), repeats=1,
+        Replies([(evidence_reply("inactive"), True), (evidence_reply("active"), False)]),
+        profile="panel", repeats=1,
     ).fit(reference)
     result = classifier.predict(query, record=True)[0]
     assert result.label == "active"
@@ -180,7 +181,7 @@ def test_truncated_response_retries_and_replays(molecules, tmp_path):
     assert offline.predict(query) == [result]
     assert offline.predict(query) == [result]
     with pytest.raises(ReplayError, match="setting differs for 'endpoint'"):
-        MolecularClassifier(replay, repeats=1, endpoint="Different endpoint").fit(reference).predict(query)
+        MolecularClassifier(replay, profile="panel", repeats=1, endpoint="Different endpoint").fit(reference).predict(query)
 
 
 @pytest.mark.parametrize("invalid", [
@@ -192,7 +193,7 @@ def test_truncated_response_retries_and_replays(molecules, tmp_path):
 ])
 def test_incomplete_or_uncited_responses_do_not_vote(molecules, invalid):
     reference, query = molecules
-    classifier = MolecularClassifier(Replies([(invalid, False)] * 2), repeats=1).fit(reference)
+    classifier = MolecularClassifier(Replies([(invalid, False)] * 2), profile="panel", repeats=1).fit(reference)
     result = classifier.predict(query)[0]
     assert result.label == "Inconclusive"
     assert [call["status"] for call in result.calls] == ["invalid_response"] * 2
@@ -203,7 +204,7 @@ def test_model_uncertainty_is_retained_and_single_vote_lacks_coverage(molecules)
     reference, query = molecules
     client = Replies([(evidence_reply("active"), False), (evidence_reply("Uncertain"), False)] +
                      [({"choice": "active"}, False)] * 6)
-    result = MolecularClassifier(client, workers=1).fit(reference).predict(query)[0]
+    result = MolecularClassifier(client, profile="panel", workers=1).fit(reference).predict(query)[0]
     assert len(client.requests) == 8
     assert result.label == "Inconclusive"
     assert result.decision["counts"] == {"active": 1, "inactive": 0, "uncertain": 1, "failed": 3}
@@ -331,7 +332,7 @@ def test_repeated_measurements_use_one_panel_slot_and_keep_sources(molecules):
     ref, query = molecules
     ref = pd.concat([ref, ref.iloc[[1]].assign(id="repeat", measurement="12 nM")], ignore_index=True)
     model = Replies([(evidence_reply("active"), False)])
-    result = MolecularClassifier(model, repeats=1).fit(ref, id_column="id").predict(query)[0]
+    result = MolecularClassifier(model, profile="panel", repeats=1).fit(ref, id_column="id").predict(query)[0]
     assert len(result.references) == 2
     replicates = result.references[0]["measurements"]
     assert [r["reference"] for r in replicates] == ["active-ref", "repeat"]
@@ -352,7 +353,7 @@ def test_mixed_transport_failure_is_reported_as_a_run_status(molecules):
             raise ModelRequestError("APITimeoutError")
 
     model = Timeouts([(evidence_reply("active"), False)])
-    result = MolecularClassifier(model, workers=1).fit(ref).predict(query)[0]
+    result = MolecularClassifier(model, profile="panel", workers=1).fit(ref).predict(query)[0]
     assert result.decision["counts"] == dict(active=1, inactive=0, uncertain=0, failed=4)
     assert "1 favored active, 0 favored inactive, 0 abstained, 4 timed out" in report_for(result)
 

@@ -1,0 +1,7 @@
+id,smiles,label
+R1,CCO,active
+R2,CCCO,active
+R3,CC(C)O,active
+R4,CCOC,inactive
+R5,CC(C)C,inactive
+R6,CCCCC,inactive

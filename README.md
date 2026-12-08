@@ -4,20 +4,20 @@
 
 **MolActAgent is an open-source AI tool for prioritizing compounds for bioactivity testing.** It assesses candidate structures against measured active and inactive compounds from the same assay. The report shows the decision, the measured references and the model's reasoning. It also records why a result is inconclusive.
 
-[![Release 0.8.2](https://img.shields.io/badge/release-0.8.2-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.8.2)
+[![Release 0.9.0](https://img.shields.io/badge/release-0.9.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.9.0)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
-[View the example report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md) · [Project site and film](https://studentiz.github.io/MolActAgent/)
+[Replay the default profile](#replay-the-example-offline) · [Previous cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md) · [Project site and film](https://studentiz.github.io/MolActAgent/)
 
 <a name="start-here"></a>
 <a name="quick-start-with-smiles"></a>
 
 ## Quick start
 
-### See the result
+### See the recorded cell-assay result
 
-The retrospective cell-assay example uses seven measured compounds as references and four candidate structures as inputs. MolActAgent predicted Q2 and Q4 as active. The candidate measurements were held back from the model and checked against the predictions afterward. In the example report, Q2 links to the measured active R2 and inactive R5. [View Q2 in the report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2) · [Case data and sources](examples/cell-assay)
+The earlier `adaptive` profile was used for this retrospective cell-assay example. It uses seven measured compounds as references and four candidate structures as inputs. MolActAgent predicted Q2 and Q4 as active. The candidate measurements were held back from the model and checked against the predictions afterward. In the example report, Q2 links to the measured active R2 and inactive R5. [View Q2 in the report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2) · [Case data and sources](examples/cell-assay)
 
 <picture>
   <source media="(max-width: 672px)" srcset="docs/assets/assay-poster-mobile.png">
@@ -26,10 +26,10 @@ The retrospective cell-assay example uses seven measured compounds as references
 
 ### Installation
 
-The example uses Git and Python 3.12 with the dependencies pinned in v0.8.2. The package supports Python 3.10–3.12.
+The example uses Git and Python 3.12 with the dependencies pinned in v0.9.0. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.8.2 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.9.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -43,17 +43,18 @@ Run the examples from the `MolActAgent` folder. [Windows setup](docs/tutorial.md
 
 ### Replay the example offline
 
-Replay uses the bundled model responses and runs without an API key or model call.
+The default profile is `unified_v7_final_r5_noextra_two_votes`. This small public example uses synthetic labels and scripted replies to verify the default policy offline.
 
 ```bash
 molactagent molecular \
-  --reference examples/cell-assay/reference.csv \
-  --test examples/cell-assay/query.csv \
-  --replay examples/cell-assay/responses.json \
-  --output-dir cell-assay-replay
+  --reference examples/v7-voting/reference.csv \
+  --test examples/v7-voting/query.csv \
+  --id-column id \
+  --replay examples/v7-voting/responses.json \
+  --output-dir v7-voting-replay
 ```
 
-Open `cell-assay-replay/report.html` to inspect the four decisions. The same folder contains `predictions.json` with the structured results. [Report walkthrough](docs/tutorial.md#read-a-molecular-prediction)
+`Q1` is prioritized as active with two of five active votes. `Q2` is classified as inactive with one active vote. Open `v7-voting-replay/report.html` and inspect `predictions.json` for the applied policy. [Read the tutorial](docs/tutorial.md#replay-a-complete-prediction) · [Default settings](docs/design.md#default-v7-profile)
 
 <a name="start-with-your-own-assay"></a>
 <a name="use-your-own-data"></a>
@@ -86,7 +87,7 @@ molactagent molecular \
 
 <a name="read-the-chemistry-behind-the-decision"></a>
 
-The command writes `assay-output/report.html` and `assay-output/predictions.json`. An inconclusive query returns exit code `4` and still produces both files. The default molecular profile is `panel`. The published cell-assay run used `adaptive`. [Live-run walkthrough and recovery](docs/tutorial.md#run-your-own-candidate-batch) · [Pairwise comparisons](docs/tutorial.md#pairwise-reference-profile)
+The command writes `assay-output/report.html` and `assay-output/predictions.json`. An inconclusive query returns exit code `4` and still produces both files. This command uses `unified_v7_final_r5_noextra_two_votes`. Write `--molecular-profile unified_v7_final_r5_noextra_two_votes` to pin the policy explicitly. [Live-run walkthrough and recovery](docs/tutorial.md#run-your-own-candidate-batch) · [Pairwise comparisons](docs/tutorial.md#pairwise-reference-profile)
 
 <a name="run-the-same-assessment-from-python"></a>
 

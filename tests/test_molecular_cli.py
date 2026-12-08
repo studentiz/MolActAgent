@@ -22,7 +22,7 @@ def run_files(tmp_path, monkeypatch):
     monkeypatch.setattr(_molecular_cli, "build_llm_client", lambda config: model)
     inputs = ["molecular", "--reference", str(reference), "--test", str(query)]
     options = ["--id-column", "id", "--smiles-column", "structure", "--pchembl-column", "potency",
-               "--pchembl-threshold", "6.5", "--labels-from-pchembl", "--repeats", "1",
+               "--pchembl-threshold", "6.5", "--labels-from-pchembl", "--molecular-profile", "panel", "--repeats", "1",
                "--series", "Demo", "--endpoint", "Synthetic labels.", "--plain-json"]
     live = ["--model", model.model_name, "--api-key", "fixture", "--base-url", "https://example.invalid/v1"]
     return inputs, options, live, model, query

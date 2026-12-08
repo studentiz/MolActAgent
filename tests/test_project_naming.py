@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -23,14 +24,14 @@ _TEXT_SUFFIXES = {
 
 def _project_text_files() -> list[Path]:
     root = Path(__file__).resolve().parent.parent
-    return sorted(
-        path
-        for path in root.rglob("*")
-        if path.is_file()
-        and path.suffix.lower() in _TEXT_SUFFIXES
-        and ".git" not in path.parts
-        and "data" not in path.relative_to(root).parts
-    )
+    paths = []
+    for directory, children, files in os.walk(root):
+        folder = Path(directory)
+        children[:] = [name for name in children
+                       if name not in {".git", "data", "build", "dist"}
+                       and not (folder / name / "pyvenv.cfg").is_file()]
+        paths.extend(folder / name for name in files if Path(name).suffix.lower() in _TEXT_SUFFIXES)
+    return sorted(paths)
 
 
 def test_no_legacy_brand_aliases_remain():

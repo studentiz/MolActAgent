@@ -36,8 +36,8 @@ JSONC supports line and block comments and requires valid JSON after comments ar
 | --- | --- | --- |
 | `temperature` | `--temperature` | Sampling setting. The default is 0. |
 | `max_tokens` | `--max-tokens` | Output budget. The client default for numeric runs is 2,000 and the molecular CLI defaults to 16,384 when the config omits the field. The generated starter sets 16,384 explicitly. |
-| `timeout` | `--timeout` | Timeout per HTTP attempt in seconds. The default is 120. |
-| `max_retries` | `--max-retries` | Additional HTTP attempts for transient errors. The default is 10. Set it to 0 for a single transport attempt. The molecular engine can still request one format correction after a malformed or truncated reply. |
+| `timeout` | `--timeout` | Timeout per HTTP attempt in seconds. V7 uses the [molecular default](design.md#default-v7-profile). Earlier profiles and numeric runs default to 120. |
+| `max_retries` | `--max-retries` | Additional HTTP attempts for transient errors. V7 uses the [molecular default](design.md#default-v7-profile). Earlier profiles and numeric runs default to 10. Set it to 0 for a single transport attempt. The molecular engine can still request one format correction after a malformed or truncated reply. |
 
 The molecular CLI passes its resolved temperature and token limit to comparison calls. Numeric classification tuples honor the client output budget. The optional narrative uses 3,500 tokens. It passes its own temperature, which defaults to 0 and can be set in Python through `llm_temperature` on `MolActAgent` or `MolActAgentClassifier`. The standard numeric pipeline first probes the service with a short request.
 
@@ -66,8 +66,8 @@ Place global options before the subcommand. `--quiet` (`-q`) suppresses informat
 | `--endpoint "@assay.txt"`, `--series TEXT` | Assay and class definitions, with optional series context. `--endpoint` also accepts literal text. |
 | `--pchembl-column pchembl` | Measured numeric potency on the reference rows. The model uses it as reference evidence. Blank entries are allowed when labels are supplied independently. |
 | `--pchembl-threshold VALUE`, `--labels-from-pchembl` | An optional single cutoff, with an optional validation rule that requires every reference to have a potency and expects `active` at or above the cutoff and `inactive` below. Supply the potency column and cutoff when enabling the rule. |
-| `--molecular-profile panel\|focused\|adaptive\|pairwise` | `panel` compares both classes in one reference panel. `focused` can add local halogen or stereochemical comparisons. `adaptive` weights reference retrieval and requests an independent review when the main-panel judgment and the similarity check disagree. `pairwise` asks for separate LLM judgments over paired active/inactive references. |
-| `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned main judgments per query, and parallel calls. Defaults are 8, 5, and 4 respectively. Fewer available references give smaller panels. |
+| `--molecular-profile` | Defaults to `unified_v7_final_r5_noextra_two_votes`. The earlier `panel`, `focused`, `adaptive`, and `pairwise` profiles are available by name. [Default policy](design.md#default-v7-profile) |
+| `--neighbors`, `--repeats`, `--workers` | Reference cap per class, planned initial judgments, and parallel calls. The V7 defaults are 8, 5, and 8. Earlier profiles use 4 workers. [Small-task reference cap](design.md#default-v7-profile) |
 | `--pair-count N` | Number of contrastive pairs per query in pairwise mode (default: 3). Valid only with `--molecular-profile pairwise`. |
 | `--plain-json` | Omit the API's JSON-mode parameter while still asking for a JSON reply. |
 | `--output-dir PATH` (`-o`) | Write `predictions.json` and `report.html`. Without this option, the JSON goes to standard output. |
@@ -194,6 +194,7 @@ query = pd.read_csv(case / "query.csv", dtype=str, keep_default_na=False)
 config = ma.load_llm_config("llm_config.jsonc", temperature=0, max_tokens=16384)
 classifier = MolecularClassifier(
     ma.build_llm_client(config),
+    profile="panel",
     endpoint=(case / "endpoint.txt").read_text(encoding="utf-8").strip(),
     temperature=config.temperature,
     max_tokens=config.max_tokens,
@@ -202,6 +203,8 @@ classifier.fit(reference, id_column="id", pchembl_column="pchembl")
 for result in classifier.predict(query, id_column="id"):
     print(result.identifier, result.label, result.decision)
 ```
+
+The example explicitly selects the earlier panel profile used in the CDK2 report. Omit `profile` for the [V7 default](design.md#default-v7-profile). For a labelled table, `classifier.fit(table).predict_loocv(record=True)` applies V7 to each held-out structure and can save the full response recording.
 
 Pass `response_format=False` for providers that need plain JSON text. `predict(..., record=True)` fills the classifier's `recording` with responses and settings. The CLI adds file fingerprints and column choices to its recordings and produces HTML with the reference annotations.
 

@@ -1,6 +1,6 @@
 # MolActAgent tutorial
 
-- [Replay the cell-assay example offline](#replay-a-complete-prediction)
+- [Replay the default molecular profile](#replay-a-complete-prediction)
 - [Run a live prediction on assay data](#run-a-live-molecular-prediction)
 - [Use pairwise references](#pairwise-reference-profile)
 - [Review an inconclusive CDK2 prediction](#optional-worked-example)
@@ -11,7 +11,7 @@
 
 ## Predict from SMILES
 
-The first walkthrough uses a retrospective cell reporter assay. Seven measured compounds serve as references and four structures serve as candidates. The active class is defined as EC₅₀ at or below 1,000 nM. The saved responses reproduce all four decisions without a model service. [View the published report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Case data and sources](../examples/cell-assay)
+The first walkthrough uses `unified_v7_final_r5_noextra_two_votes`, the CLI and Python default. Its public fixture illustrates a two-vote decision using synthetic labels and scripted replies. [Default policy and rationale](design.md#default-v7-profile)
 
 <a name="1-what-you-need-before-you-start"></a>
 <a name="2-getting-molactagent-onto-your-computer"></a>
@@ -19,10 +19,10 @@ The first walkthrough uses a retrospective cell reporter assay. Seven measured c
 
 ### Install the example environment
 
-This example uses Git and Python 3.12. The v0.8.2 tag supplies the input files, saved responses and pinned chemistry dependencies.
+This example uses Git and Python 3.12. The v0.9.0 tag supplies the input files, saved responses and pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.8.2 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.9.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -36,26 +36,44 @@ Run the examples from the `MolActAgent` folder. The package supports Python 3.10
 
 ### Replay a complete prediction
 
-Run this command from the repository root after installing the example environment.
+Run this command from the repository root after installing the example environment. Choose a fresh output directory for each replay.
 
 ```bash
 molactagent molecular \
-  --reference examples/cell-assay/reference.csv \
-  --test examples/cell-assay/query.csv \
-  --replay examples/cell-assay/responses.json \
-  --output-dir cell-assay-replay
+  --reference examples/v7-voting/reference.csv \
+  --test examples/v7-voting/query.csv \
+  --id-column id \
+  --replay examples/v7-voting/responses.json \
+  --output-dir v7-voting-replay
 ```
 
-The replay writes `report.html` and `predictions.json` to `cell-assay-replay`. Use a fresh output directory for another replay.
+The output is `Q1 active` and `Q2 inactive`. Replay uses the supplied inputs and saved replies without connecting to an API.
 
 ### Read a molecular prediction
 
-1. Open `cell-assay-replay/report.html`. The shortlist shows Q2 and Q4, the two candidates predicted active in the recorded run.
-2. Open Q2 and follow the citations to R2 and R5. Compare their structures and measured activity with the structural difference the model cites.
-3. Check **How the final call was reached** to see the initial judgments and the subsequent review. The report records whether a review gave a class, abstained or failed.
-4. Compare the recorded decisions with the held-back measurements in [`outcomes.csv`](../examples/cell-assay/outcomes.csv). The model received the candidate structures and IDs during the run.
+1. Open `v7-voting-replay/report.html`. Q1 has two active and three inactive votes. The two-vote rule keeps it in the candidate shortlist.
+2. Open Q2. A single active vote does not override the four inactive votes. The fixture has no follow-up comparisons.
+3. Inspect `v7-voting-replay/predictions.json`. `run.profile` and `run.policy` identify the effective profile, and each decision contains the votes and final label.
 
-The structured output, `predictions.json`, retains the decisions, reference comparisons and call records. [Molecular report guide](reports.md#reports-from-smiles)
+To replay the same inputs and recorded policy from Python, use the example below from the repository root.
+
+```python
+from pathlib import Path
+
+import pandas as pd
+
+from molactagent._molecular_recording import ReplayClient
+from molactagent.molecular import MolecularClassifier
+
+case = Path("examples/v7-voting")
+client = ReplayClient(case / "responses.json")
+classifier = MolecularClassifier(client, **client.settings)
+classifier.fit(pd.read_csv(case / "reference.csv"), id_column="id")
+results = classifier.predict(pd.read_csv(case / "query.csv"), id_column="id")
+assert [(row.identifier, row.label) for row in results] == [("Q1", "active"), ("Q2", "inactive")]
+```
+
+[Report guide](reports.md#reports-from-smiles)
 
 ## Run a live molecular prediction
 
@@ -97,7 +115,7 @@ molactagent molecular \
   --record assay-responses.json --output-dir assay-output
 ```
 
-Open `assay-output/report.html` to review the predictions and cited measurements. The default `panel` profile compares each candidate with a selection of references from both classes. The CLI also writes `predictions.json`. For an inconclusive result, the report gives the reason and the CLI returns exit code `4` after writing both outputs.
+Open `assay-output/report.html` to review the predictions and cited measurements. The default `unified_v7_final_r5_noextra_two_votes` profile compares each candidate with references from both classes, applies the two-vote activity threshold, and runs any eligible local comparisons. [Effective defaults](design.md#default-v7-profile) The CLI also writes `predictions.json`. For an inconclusive result, the report gives the reason and the CLI returns exit code `4` after writing both outputs.
 
 To resume an interrupted run, repeat the original command with `--resume`. Keep the input files, settings, output directory and recording path. Each `compound-*.json` under `.molactagent` holds a completed decision. Use new output and recording paths for an independent run.
 
@@ -105,7 +123,17 @@ To resume an interrupted run, repeat the original command with `--resume`. Keep 
 
 ### Run the published cell assay
 
-The command below runs a fresh live assessment of the bundled case with the `adaptive` profile used for the published report.
+The historical cell-assay report used `adaptive`. To reproduce its four decisions offline, replay the supplied responses with the same profile.
+
+```bash
+molactagent molecular \
+  --reference examples/cell-assay/reference.csv \
+  --test examples/cell-assay/query.csv \
+  --molecular-profile adaptive \
+  --replay examples/cell-assay/responses.json --output-dir cell-assay-replay
+```
+
+A fresh live assessment of that case also uses an explicit `adaptive` profile.
 
 ```bash
 molactagent molecular \
@@ -156,7 +184,7 @@ molactagent molecular \
   --pchembl-column pchembl \
   --endpoint @examples/cdk2/endpoint.txt \
   --llm-config llm_config.jsonc \
-  --temperature 0 --max-tokens 16384 \
+  --molecular-profile panel --temperature 0 --max-tokens 16384 \
   --record cdk2-responses.json \
   --output-dir cdk2-output
 ```
@@ -169,7 +197,7 @@ The close active reference `CHEMBL232557` measured 87 nM, near the 100 nM cutoff
 
 To replay a live run, pass its original CSVs and the response file created with `--record` to `--replay`. The recording supplies the assay description, column names and settings. Replay checks the original files, the RDKit version and the rebuilt model requests. Use a fresh output path.
 
-v0.8.2 supports compatible recordings from the v0.8.1 panel, focused, adaptive and pairwise profiles and from the documented v0.6.0 and v0.7.0 profiles. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
+v0.9.0 supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 

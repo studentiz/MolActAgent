@@ -10,6 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from ._molecular_profiles import DEFAULT_MOLECULAR_PROFILE, MOLECULAR_PROFILES, V7
 from .config import MOLECULAR_MAX_TOKENS, build_llm_client, load_llm_config
 from .io import load_background, load_table
 
@@ -30,13 +31,13 @@ def add_molecular_parser(commands):
                         help="Check reference labels against active at or above the cutoff.")
     parser.add_argument("--endpoint", help="Assay and label definition. Use @file to read text.")
     parser.add_argument("--series", help="Optional reference compound series.")
-    parser.add_argument("--molecular-profile", choices=["panel", "focused", "adaptive", "pairwise"],
-                        help="Comparison mode (default: panel).")
-    parser.add_argument("--neighbors", type=int, help="Maximum references per class (default: 8).")
-    parser.add_argument("--repeats", type=int, help="Main-panel judgments per query (default: 5).")
+    parser.add_argument("--molecular-profile", choices=MOLECULAR_PROFILES,
+                        help=f"Comparison mode (default: {DEFAULT_MOLECULAR_PROFILE}).")
+    parser.add_argument("--neighbors", type=int, help=f"Maximum references per class (default: {V7.neighbors}).")
+    parser.add_argument("--repeats", type=int, help=f"Main-panel judgments per query (default: {V7.repeats}).")
     parser.add_argument("--pair-count", type=int,
                         help="Active/inactive reference pairs per query in pairwise mode (default: 3).")
-    parser.add_argument("--workers", type=int, help="Parallel model calls (default: 4).")
+    parser.add_argument("--workers", type=int, help=f"Parallel model calls ({V7.workers} for V7, 4 for earlier profiles).")
     parser.add_argument("--plain-json", action="store_true", default=None, help="Omit the API JSON-mode parameter.")
     parser.add_argument("--output-dir", "-o", type=Path, help="Save predictions.json and report.html without overwriting.")
     parser.add_argument("--resume", action="store_true", help="Resume a live batch with the same inputs, settings and output paths.")
@@ -109,11 +110,14 @@ def _settings(args, replay):
             transport = replay.command["transport"]
         client = replay
     else:
+        use_v7_defaults = args.molecular_profile in (None, V7.name)
         config = load_llm_config(
             config_path=args.llm_config, profile=args.profile, api_key=args.api_key,
             base_url=args.base_url, model_name=args.model_name, temperature=args.temperature,
             max_tokens=args.max_tokens, timeout=args.timeout, max_retries=args.max_retries,
             default_max_tokens=MOLECULAR_MAX_TOKENS,
+            default_timeout=V7.timeout if use_v7_defaults else 120.0,
+            default_max_retries=V7.max_retries if use_v7_defaults else 10,
         )
         settings.update(temperature=config.temperature, max_tokens=config.max_tokens)
         transport = {"timeout_seconds": config.timeout, "max_retries": config.max_retries}

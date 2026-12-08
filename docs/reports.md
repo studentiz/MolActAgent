@@ -25,6 +25,8 @@ The batch opens with the candidates grouped by predicted class. The table below 
 
 In the cell example, follow Q2 to the measured R2 and R5 entries, check the terminal substitution and inspect the original EC₅₀ values. Q4 has its own references and reasoning. Q1 and Q3 remain visible alongside them. The published outcomes are held in a separate example file. [Open the batch](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Measured outcomes](../examples/cell-assay/outcomes.csv)
 
+The run header lists the molecular profile. In the default V7 report, the initial vote record shows the two-active-vote threshold, and eligible local reviews can supply the final label. Inspect `run.policy` in `predictions.json` for the recorded policy. [Default V7 profile](design.md#default-v7-profile) · [Public replay](tutorial.md#replay-a-complete-prediction)
+
 ### Inspect the molecular evidence
 
 Read the assay definition and the candidate's verdict at the top of the

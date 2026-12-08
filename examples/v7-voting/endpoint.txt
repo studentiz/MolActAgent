@@ -1,0 +1,1 @@
+Synthetic labels for an offline vote aggregation example. No assay measurements.

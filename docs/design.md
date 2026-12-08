@@ -8,7 +8,7 @@ MolActAgent uses local comparisons to assess a candidate against measured exampl
 
 **Why retrieve references from both classes?** The nearest compounds can all belong to one class. Retrieving active and inactive examples separately gives the model a measured contrast. In the cell-assay example, Q2 has fluorine at the site where active R2 has chlorine and inactive R5 has a hydroxyl group. The report links the model's interpretation to both measurements. [Q2 in the cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2)
 
-**What does each component decide?** The software ranks references and calculates structural or numerical differences. The model judges which differences matter for the endpoint and cites the evidence. MolActAgent checks the response format and citation IDs before aggregating the usable judgments. Experimental review assesses whether the cited measurements support the chemical argument.
+**What does each component decide?** The software ranks references and calculates structural or numerical differences. The model judges which differences matter for the endpoint and cites the evidence. MolActAgent checks the response format and allowed labels before aggregating usable judgments. The earlier named profiles also validate citation IDs. Experimental review assesses whether the cited measurements support the chemical argument.
 
 **Why preserve inconclusive results?** A relevant comparison can be missing, replies can fail validation, and valid judgments can disagree. Recording the reason alongside the measurements and judgments helps identify what needs review or another experiment.
 
@@ -26,6 +26,30 @@ Both receive reference and candidate structures as SMILES. The reference
 table supplies the `active` and `inactive` labels. The assay description
 defines those labels and the endpoint the model is assessing.
 [SMILES tutorial](tutorial.md#predict-from-smiles) · [Classifier source](../molactagent/molecular.py)
+
+### Default V7 profile
+
+CLI and Python use `unified_v7_final_r5_noextra_two_votes` by default. [Default configuration in code](../molactagent/_molecular_profiles.py)
+
+<!-- v7-defaults:begin -->
+| Setting | Default |
+| --- | --- |
+| Molecular profile | `unified_v7_final_r5_noextra_two_votes` |
+| Reference cap per class | 8, reduced to 4 for at most 6 structures including the query |
+| Initial panel judgments | 5 |
+| Active vote threshold | 2 valid active judgments |
+| Subsequent reviews | Eligible halogen deletion and stereochemical comparisons |
+| External reference sources | None |
+| Concurrent model calls | 8 |
+| Temperature and maximum output tokens | 0 and 16,384 |
+| Default HTTP attempt timeout and retries | 180 seconds and 3 retries |
+<!-- v7-defaults:end -->
+
+**Why two votes?** MolActAgent prioritizes compounds for experimental follow-up. Advancing an inactive compound consumes sample and bench time. Discarding an active compound can take it out of the experimental queue entirely. To give more weight to retaining active candidates, the initial label becomes `active` when at least two valid panel judgments support it. This requires repeated support and allows a two-to-three split to advance a candidate. The votes are repeated assessments of shared evidence. Experimental tests determine activity.
+
+Below the two-active-vote threshold, V7 uses the original vote aggregation. Equal total class scores or an absence of usable class votes leave the initial result inconclusive. When counts tie but class scores differ, the higher total wins. An invalid or `Uncertain` initial judgment receives one corrective request for a binary decision. The follow-up comparisons keep their V7 rules. A valid halogen-deletion reply can replace a different label at confidence 0.50 or confirm an agreeing label at 0.60. When an opposite stereochemical assignment is present in an active same-connectivity reference and contrastive pairs exist, V7 accepts an eligible stereo reply at 0.60, otherwise uses the score-weighted pair judgments if they yield a valid class.
+
+The frozen original-only evaluation used 154 folds, with no extra reference pool. Seven ChEMBL datasets had macro balanced accuracy 0.7998. BSLT16 had balanced accuracy 1.0000 on the saved replies. The two-vote threshold was assessed after observing the BSLT16 replies. The evaluation used `group/deepseek-free` via Magpie, with WorkBuddy free DeepSeek V4.1 Flash confirmed as the provider and model by the operator. Live model calls may produce different votes. The public synthetic fixture reproduces the decision rule from published inputs and scripted replies. [Offline tutorial](tutorial.md#replay-a-complete-prediction)
 
 ### Supply comparable measurements
 
@@ -64,8 +88,9 @@ assay description.
    Tanimoto similarity on RDKit's 2,048-bit, radius-2 Morgan fingerprints.
    Tanimoto measures the overlap of fingerprint bits. Searching both classes gives the model a
    contrast even when most close references share one label. The default
-   maximum is eight per class, reduced to four at that setting when six
-   or fewer unique reference structures remain. A class with fewer
+   maximum is eight per class, reduced to four in V7 when the query and eligible references total
+   six or fewer structures. The earlier profiles reduce it when six
+   or fewer unique references remain. A class with fewer
    eligible rows contributes its available rows.
 2. **Structural context.** The prompt includes the
    endpoint, canonical SMILES, reference labels, supplied pChEMBL,
@@ -90,7 +115,7 @@ change. [Evidence extraction and prompts](../molactagent/_molecular_evidence.py)
 
 ### Check the replies and decide
 
-By default MolActAgent requests **five judgments on the same panel**. A
+This section describes the earlier `panel` and `focused` profiles. For the v0.9.0 default, see [Default V7 profile](#default-v7-profile). The earlier panel requests **five judgments on the same panel** by default. A
 valid reply supplies an allowed class or `Uncertain`, a finite numeric
 score from 0 to 1, a written rationale and counter-evidence. Citation IDs
 must refer to rows available in that comparison. A class judgment needs
@@ -200,7 +225,7 @@ All five returned valid replies, with zero failed calls.
 
 ### Focused molecular comparisons
 
-The default `panel` profile stops at the panel decision. In `focused`
+The earlier `panel` profile stops at the panel decision. In `focused`
 (`--molecular-profile focused`), the engine may make additional local
 comparisons once the main panel meets its required count of decisive
 judgments, including when those judgments leave a tied panel.
@@ -393,9 +418,9 @@ directory for a known configuration filename, starting with
 [Live-model tutorial](tutorial.md#use-a-live-model) · [Configuration loader](../molactagent/config.py)
 
 The molecular CLI uses the configured temperature and output budget,
-which default to 0 and 16,384 tokens. Numeric classification tuples honor the configured client budget. The shared
-client defaults to a 120-second timeout per HTTP attempt and up to ten
-additional attempts for transient failures. A transport retry and a
+which default to 0 and 16,384 tokens. Numeric classification tuples honor the configured client budget. V7 defaults to a 180-second timeout per HTTP attempt and up to three
+retries for transient failures. The earlier profiles and numeric client default
+to 120 seconds and up to ten retries. A transport retry and a
 request to correct the response are separate operations. Check the
 service's policies before sending structures and assay information.
 
@@ -420,9 +445,9 @@ recordings also store file fingerprints and column mappings. Replay
 rebuilds the requests from the original input files, checks them against
 the recording and recomputes the decisions offline.
 
-Match the recorded RDKit version. v0.7.0 uses the recorded profile for
-compatible v0.6.0 recordings, and selects the original panel instructions
-for v0.5.0 and v0.5.1 schema 2 recordings. File,
+Match the recorded RDKit version. v0.9.0 uses the recorded profile for
+compatible v0.6.0 through v0.8.2 recordings, and selects the original panel
+instructions for v0.5.0 and v0.5.1 schema 2 recordings. File,
 settings and request checks still apply. Keep the historical inputs
 byte-for-byte, including their original headers. Editing the CSVs to
 add provenance columns changes their file fingerprints. For older schema 1

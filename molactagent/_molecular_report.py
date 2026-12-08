@@ -308,6 +308,8 @@ def _decision_summary(result, selected):
         elif method == "tie":
             if result.selected_view == "pairwise":
                 text = "The active and inactive pair judgments had equal confidence-weighted support."
+            elif "active_vote_minimum" in decision and counts["active"] != counts["inactive"]:
+                text = "The active and inactive judgments had equal total model scores."
             else:
                 text = "The active and inactive judgments tied on both vote count and total model score."
         else:
@@ -316,6 +318,9 @@ def _decision_summary(result, selected):
         same_label = sum(vote["parsed"] and vote["label"] == result.label for vote in selected)
         text = (f"The {_view_name(result.selected_view).lower()} supplied the final call. "
                 f"{same_label} of {len(selected)} judgments in that comparison supported {result.label}.")
+    elif method == "active_vote_threshold":
+        text = (f"{counts['active']} of {planned} main-panel judgments supported active. "
+                f"This profile prioritizes the candidate at {decision['active_vote_minimum']} active votes.")
     elif method == "score_tiebreak":
         text = "The usable votes tied by count. Their total model scores resolved the tie."
     else:

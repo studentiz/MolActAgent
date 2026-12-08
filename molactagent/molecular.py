@@ -5,8 +5,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
-from typing import Literal
+from dataclasses import asdict, dataclass, field, replace
 
 import pandas as pd
 
@@ -23,6 +22,7 @@ except ModuleNotFoundError as exc:
         raise ImportError("Install MolActAgent with the [chem] extra to classify SMILES.") from exc
     raise
 
+from ._molecular_profiles import DEFAULT_MOLECULAR_PROFILE, MOLECULAR_PROFILES, V7
 from ._molecular_recording import CallRecorder, ReplayClient, digest, runtime_versions
 from .config import MOLECULAR_MAX_TOKENS
 
@@ -91,7 +91,7 @@ def _reference_rows(records, query_index, indices, reference_ids, similarities=N
 class MolecularClassifier:
     """Predict active or inactive by contrasting groups of measured references.
 
-    The default requests five judgments on the same reference panel.
+    The default is the V7 two-active-vote profile with focused follow-ups.
     The focused profile enables local halogen and stereo views. The adaptive
     profile ranks analogs with measured labels and reviews conflicting evidence.
     """
@@ -103,19 +103,25 @@ class MolecularClassifier:
         endpoint: str = "Binary activity classification.",
         series: str = "",
         task_name: str = "Molecular activity",
-        profile: Literal["panel", "focused", "adaptive", "pairwise"] = "panel",
-        neighbors: int = 8,
-        repeats: int = 5,
+        profile: str = DEFAULT_MOLECULAR_PROFILE,
+        neighbors: int = V7.neighbors,
+        repeats: int = V7.repeats,
         pair_count: int = 3,
         temperature: float = 0.0,
         max_tokens: int = MOLECULAR_MAX_TOKENS,
         response_format: bool = True,
         pchembl_threshold: float | None = None,
         labels_from_pchembl: bool = False,
-        workers: int = 4,
+        workers: int | None = None,
+        policy: dict | None = None,
     ):
-        if profile not in ("panel", "focused", "adaptive", "pairwise"):
-            raise ValueError("Profile must be panel, focused, adaptive, or pairwise.")
+        if profile not in MOLECULAR_PROFILES:
+            raise ValueError(f"Profile must be one of {', '.join(MOLECULAR_PROFILES)}.")
+        expected_policy = asdict(V7) if profile == V7.name else None
+        if policy is not None and policy != expected_policy:
+            raise ValueError("The recorded molecular policy does not match this release.")
+        if workers is None:
+            workers = V7.workers if profile == V7.name else 4
         for name, value in (
             ("neighbors", neighbors), ("repeats", repeats), ("pair_count", pair_count),
             ("max_tokens", max_tokens),
@@ -172,6 +178,8 @@ class MolecularClassifier:
             "response_format": self.response_format,
             "workers": self.workers,
         }
+        if self.profile == V7.name:
+            settings["policy"] = asdict(V7)
         if self.profile == "pairwise":
             settings["pair_count"] = self.pair_count
         return settings
@@ -322,17 +330,63 @@ class MolecularClassifier:
         if isinstance(self.client, ReplayClient):
             self.client.verify_complete()
         if record:
-            self.recording = {
-                "schema": 2,
-                "model": getattr(self.client, "model_name", "unknown"),
-                "versions": runtime_versions(),
-                "settings": self.settings,
-                "inputs": inputs,
-                "calls": recorder.calls,
-            }
+            self._save_recording(recorder, inputs)
+        return results
+
+    def _save_recording(self, recorder, inputs):
+        self.recording = {
+            "schema": 2, "model": getattr(self.client, "model_name", "unknown"),
+            "versions": runtime_versions(), "settings": self.settings,
+            "inputs": inputs, "calls": recorder.calls,
+        }
+
+    def predict_loocv(self, *, record: bool = False) -> list[MolecularResult]:
+        """Predict each fitted V7 molecule using the other labelled structures.
+
+        The held-out structure and its replicate measurements are excluded from
+        the reference set. Fitted row order supplies the fold and prompt indices.
+        """
+        if self._records is None:
+            raise ValueError("Call fit with labelled reference molecules first.")
+        if self.profile != V7.name:
+            raise ValueError(f"Leave-one-out evaluation uses profile {V7.name!r}.")
+        self.recording = None
+        inputs = {"references": self._reference_digest, "evaluation": "leave_one_structure_out"}
+        if isinstance(self.client, ReplayClient):
+            self.client.begin(self.settings, inputs)
+        records = self._records.copy()
+        recorder = CallRecorder(self.client, keep_responses=record)
+        judge = self._make_judge(recorder)
+        results = []
+        with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            for fold, query in enumerate(self._records):
+                indices = [i for i in self._independent_rows if records[i].canonical != query.canonical]
+                records[fold] = replace(query, label="", pchembl=None)
+                results.append(self._predict_fold(records, fold, indices, self._reference_ids,
+                                                   self._reference_ids[fold], f"{self.task_name}:{fold}", judge, pool))
+                records[fold] = query
+        if isinstance(self.client, ReplayClient):
+            self.client.verify_complete()
+        if record:
+            self._save_recording(recorder, inputs)
         return results
 
     def _make_judge(self, recorder):
+        if self.profile == V7.name:
+            from ._v7_evidence import V7ReferenceJudge
+
+            endpoint = self._context["endpoint"]
+            if self._context["labels_from_pchembl"]:
+                endpoint = f"{endpoint} Active at pChEMBL ≥ {self._context['threshold']:g}."
+            elif self._context["threshold"] is not None:
+                endpoint = f"{endpoint} Assay pChEMBL cutoff: {self._context['threshold']:g}."
+            return V7ReferenceJudge(
+                recorder, endpoint=endpoint, series=self._context["series"],
+                n_pairs=V7.pair_count, max_tokens=self.max_tokens, temperature=self.temperature,
+                response_format=self.response_format, include_sidechain_evidence=V7.sidechain_evidence,
+                sidechain_min_fragments=V7.sidechain_min_fragments, include_linker_type=V7.linker_type,
+                include_constitutional_isomers=V7.constitutional_isomers,
+            )
         return ReferenceJudge(
             recorder, self._context, self.temperature, self.max_tokens, self.response_format,
         )
@@ -347,6 +401,9 @@ class MolecularClassifier:
                 "Both reference classes are required after excluding identical query structures.",
                 {"method": "missing_reference_class"},
             )
+
+        if self.profile == V7.name:
+            return self._predict_v7_fold(records, query_index, indices, reference_ids, identifier, tag, judge, pool)
 
         if self.profile == "pairwise":
             return self._predict_pairwise_fold(
@@ -456,6 +513,29 @@ class MolecularClassifier:
             identifier, query.canonical, label, confidence, selected,
             panel, judgments, calls, reason, decision, references,
         )
+
+    def _predict_v7_fold(self, records, fold, indices, reference_ids, identifier, tag, judge, pool):
+        from ._v7_activity import assess
+
+        result = assess(judge, records, fold, indices, dataset=self.task_name, tag=tag,
+                        neighbors=self.neighbors, repeats=self.repeats, pool=pool)
+        references = _reference_rows(records, fold, result.selected_indices, reference_ids)
+        evidence = _reference_rows(records, fold, indices, reference_ids)
+        judgments = [self._judgment("panel", i, vote) for i, vote in enumerate(result.panel)]
+        for i, pair in enumerate(result.pairs):
+            label = ("active" if pair.choice == pair.active_side else "inactive") if pair.choice in ("A", "B") else pair.choice
+            comparison = {"view": "stereo_pair", "repeat": i, "label": label, "confidence": pair.confidence,
+                          "evidence": pair.parsed, "parsed": pair.parsed_ok, "error": pair.error,
+                          "call_tag": pair.call.get("tag"), "references": _reference_rows(
+                              records, fold, (pair.active_ref, pair.inactive_ref), reference_ids)}
+            judgments.append(comparison)
+        for view, vote in (("halogen_deletion", result.deletion), ("stereo_gate_pair", result.stereo)):
+            if vote:
+                judgments.append(self._judgment(view, 0, vote))
+        calls = [call["metadata"] for key, call in sorted(judge.llm.calls.items()) if key.startswith(tag + ":")]
+        reason = "The V7 evidence did not produce a usable class decision." if result.label not in CLASSES else None
+        return MolecularResult(identifier, records[fold].canonical, result.label, result.confidence, result.view,
+                               references, judgments, calls, reason, result.decision, evidence)
 
     def _predict_pairwise_fold(
         self, records, query_index, indices, reference_ids, identifier, tag, judge, pool,

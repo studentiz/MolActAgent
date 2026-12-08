@@ -350,6 +350,8 @@ def load_llm_config(
     max_retries: int | None = None,
     project_root: str | pathlib.Path | None = None,
     default_max_tokens: int | None = 2000,
+    default_timeout: float = 120.0,
+    default_max_retries: int = 10,
 ) -> LLMConfig:
     """Resolve LLM connection settings from CLI args, env, or a file.
 
@@ -481,6 +483,8 @@ def load_llm_config(
         "profile": profile,
         "source": source_label,
         "max_tokens": default_max_tokens,
+        "timeout": default_timeout,
+        "max_retries": default_max_retries,
     }
     if "temperature" in merged:
         try:
@@ -627,7 +631,7 @@ EXAMPLE_JSONC = """\
 //   * Keep exactly ONE configuration object active (uncommented) below.
 //   * Required fields: api_key, base_url, model_name.
 //   * Optional: temperature (default 0.0), max_tokens (molecular default 16384),
-//     timeout (default 120), max_retries (default 10).
+//     timeout and max_retries (defaults depend on the command and molecular profile).
 //   * Replace REPLACE-WITH-YOUR-OWN-KEY with your real API key.
 //   * To switch vendors: comment out the active block and uncomment
 //     a different one. Then save the file.
@@ -639,9 +643,7 @@ EXAMPLE_JSONC = """\
   "base_url": "https://api.deepseek.com",
   "model_name": "deepseek-chat",
   "temperature": 0.0,
-  "max_tokens": 16384,
-  "timeout": 120,
-  "max_retries": 10
+  "max_tokens": 16384
 }
 
 /* ──────── Other vendor templates (copy ONE into the block above) ────────

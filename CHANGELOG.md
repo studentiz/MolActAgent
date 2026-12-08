@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — 2026-12-08
+
+- Added `unified_v7_final_r5_noextra_two_votes` as the default molecular profile. It uses the V7 reference panel, a two-active-vote threshold, and eligible V7 follow-up comparisons. Explicit earlier profiles and their schema 2 recordings remain supported.
+- Added a public synthetic replay case and a leave-one-out Python entry point. The CLI and Python use the same profile and save effective policy details in recordings.
+- Updated the README, tutorial, design reference, and project site to the same default and pinned installation instructions.
+
 ## 0.8.2 — 2026-11-30
 
 - Focused stereochemical comparisons rank inactive analogs by one-to-one matching across the complete Murcko sidechain-fragment sets. Small sets use an exact maximum-weight assignment; unusually large sets use a deterministic greedy assignment to keep retrieval bounded. Unmatched fragments lower the normalized similarity, and a fragment cannot be reused to inflate the score.

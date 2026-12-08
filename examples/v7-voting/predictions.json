@@ -1,0 +1,513 @@
+{
+  "run": {
+    "endpoint": "Synthetic labels for an offline vote aggregation example. No assay measurements.",
+    "series": "",
+    "pchembl_threshold": null,
+    "labels_from_pchembl": false,
+    "task_name": "Molecular activity",
+    "profile": "unified_v7_final_r5_noextra_two_votes",
+    "neighbors": 8,
+    "repeats": 5,
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "response_format": true,
+    "workers": 8,
+    "policy": {
+      "name": "unified_v7_final_r5_noextra_two_votes",
+      "neighbors": 8,
+      "small_panel_neighbors": 4,
+      "small_task_limit": 6,
+      "repeats": 5,
+      "active_votes": 2,
+      "workers": 8,
+      "timeout": 180.0,
+      "max_retries": 3,
+      "pair_count": 3,
+      "force_panel_class": true,
+      "sidechain_evidence": true,
+      "sidechain_min_fragments": 4,
+      "constitutional_isomers": true,
+      "linker_type": false,
+      "halogen_deletion": true,
+      "halogen_change_confidence": 0.5,
+      "halogen_agreement_confidence": 0.6,
+      "stereochemical_review": true,
+      "stereo_confidence": 0.6,
+      "external_references": false
+    },
+    "mode": "replay",
+    "model": "scripted-v7-example",
+    "versions": {
+      "molactagent": "0.9.0",
+      "rdkit": "2025.09.6",
+      "python": "3.12.16",
+      "pandas": "2.3.3"
+    },
+    "files": {
+      "reference": "c11b1bf2a6e386ade44faaed49c9615cda722ef11370de4673b11d77b24158f2",
+      "test": "5225060d001efdf30327fc12cb8b061c28badd5a19486e29d8e1e4ace96102d9"
+    },
+    "columns": {
+      "smiles_column": "smiles",
+      "label_column": "label",
+      "id_column": "id",
+      "name_column": null,
+      "pchembl_column": null
+    },
+    "transport": {}
+  },
+  "predictions": [
+    {
+      "identifier": "Q1",
+      "smiles": "CCCCO",
+      "label": "active",
+      "confidence": 0.72,
+      "selected_view": "panel",
+      "references": [
+        {
+          "reference": "R2",
+          "position": 1,
+          "smiles": "CCCO",
+          "label": "active",
+          "similarity": 0.5833333333333334,
+          "pchembl": null
+        },
+        {
+          "reference": "R1",
+          "position": 0,
+          "smiles": "CCO",
+          "label": "active",
+          "similarity": 0.4166666666666667,
+          "pchembl": null
+        },
+        {
+          "reference": "R3",
+          "position": 2,
+          "smiles": "CC(C)O",
+          "label": "active",
+          "similarity": 0.13333333333333333,
+          "pchembl": null
+        },
+        {
+          "reference": "R6",
+          "position": 5,
+          "smiles": "CCCCC",
+          "label": "inactive",
+          "similarity": 0.5,
+          "pchembl": null
+        },
+        {
+          "reference": "R4",
+          "position": 3,
+          "smiles": "CCOC",
+          "label": "inactive",
+          "similarity": 0.1875,
+          "pchembl": null
+        },
+        {
+          "reference": "R5",
+          "position": 4,
+          "smiles": "CC(C)C",
+          "label": "inactive",
+          "similarity": 0.07142857142857142,
+          "pchembl": null
+        }
+      ],
+      "judgments": [
+        {
+          "view": "panel",
+          "repeat": 0,
+          "label": "active",
+          "confidence": 0.72,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:0:panel:r0_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 1,
+          "label": "active",
+          "confidence": 0.72,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:0:panel:r1_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 2,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:0:panel:r2_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 3,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:0:panel:r3_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 4,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:0:panel:r4_panel_a0"
+        }
+      ],
+      "calls": [
+        {
+          "error": null,
+          "tag": "query:0:panel:r0_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:0:panel:r1_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:0:panel:r2_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:0:panel:r3_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:0:panel:r4_panel_a0"
+        }
+      ],
+      "reason": null,
+      "decision": {
+        "planned": 5,
+        "decisive": 5,
+        "required": 1,
+        "counts": {
+          "active": 2,
+          "inactive": 3,
+          "uncertain": 0,
+          "failed": 0
+        },
+        "weight_totals": {
+          "active": 1.44,
+          "inactive": 2.2800000000000002
+        },
+        "method": "active_vote_threshold",
+        "initial_label": "active",
+        "active_vote_minimum": 2,
+        "focused": []
+      },
+      "evidence_references": [
+        {
+          "reference": "R1",
+          "position": 0,
+          "smiles": "CCO",
+          "label": "active",
+          "similarity": 0.4166666666666667,
+          "pchembl": null
+        },
+        {
+          "reference": "R2",
+          "position": 1,
+          "smiles": "CCCO",
+          "label": "active",
+          "similarity": 0.5833333333333334,
+          "pchembl": null
+        },
+        {
+          "reference": "R3",
+          "position": 2,
+          "smiles": "CC(C)O",
+          "label": "active",
+          "similarity": 0.13333333333333333,
+          "pchembl": null
+        },
+        {
+          "reference": "R4",
+          "position": 3,
+          "smiles": "CCOC",
+          "label": "inactive",
+          "similarity": 0.1875,
+          "pchembl": null
+        },
+        {
+          "reference": "R5",
+          "position": 4,
+          "smiles": "CC(C)C",
+          "label": "inactive",
+          "similarity": 0.07142857142857142,
+          "pchembl": null
+        },
+        {
+          "reference": "R6",
+          "position": 5,
+          "smiles": "CCCCC",
+          "label": "inactive",
+          "similarity": 0.5,
+          "pchembl": null
+        }
+      ]
+    },
+    {
+      "identifier": "Q2",
+      "smiles": "CCOCC",
+      "label": "inactive",
+      "confidence": 0.76,
+      "selected_view": "panel",
+      "references": [
+        {
+          "reference": "R1",
+          "position": 0,
+          "smiles": "CCO",
+          "label": "active",
+          "similarity": 0.2727272727272727,
+          "pchembl": null
+        },
+        {
+          "reference": "R2",
+          "position": 1,
+          "smiles": "CCCO",
+          "label": "active",
+          "similarity": 0.23076923076923078,
+          "pchembl": null
+        },
+        {
+          "reference": "R3",
+          "position": 2,
+          "smiles": "CC(C)O",
+          "label": "active",
+          "similarity": 0.07692307692307693,
+          "pchembl": null
+        },
+        {
+          "reference": "R4",
+          "position": 3,
+          "smiles": "CCOC",
+          "label": "inactive",
+          "similarity": 0.45454545454545453,
+          "pchembl": null
+        },
+        {
+          "reference": "R6",
+          "position": 5,
+          "smiles": "CCCCC",
+          "label": "inactive",
+          "similarity": 0.25,
+          "pchembl": null
+        },
+        {
+          "reference": "R5",
+          "position": 4,
+          "smiles": "CC(C)C",
+          "label": "inactive",
+          "similarity": 0.09090909090909091,
+          "pchembl": null
+        }
+      ],
+      "judgments": [
+        {
+          "view": "panel",
+          "repeat": 0,
+          "label": "active",
+          "confidence": 0.72,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:1:panel:r0_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 1,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:1:panel:r1_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 2,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:1:panel:r2_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 3,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:1:panel:r3_panel_a0"
+        },
+        {
+          "view": "panel",
+          "repeat": 4,
+          "label": "inactive",
+          "confidence": 0.76,
+          "evidence": {
+            "class_contrast": "The supplied labels in this fixture are synthetic.",
+            "test_position": "Scripted activity vote for this exercise.",
+            "counter_evidence": "This example does not contain measured activity.",
+            "rationale": "The reply tests the recorded voting rule."
+          },
+          "parsed": true,
+          "error": null,
+          "call_tag": "query:1:panel:r4_panel_a0"
+        }
+      ],
+      "calls": [
+        {
+          "error": null,
+          "tag": "query:1:panel:r0_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:1:panel:r1_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:1:panel:r2_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:1:panel:r3_panel_a0"
+        },
+        {
+          "error": null,
+          "tag": "query:1:panel:r4_panel_a0"
+        }
+      ],
+      "reason": null,
+      "decision": {
+        "planned": 5,
+        "decisive": 5,
+        "required": 1,
+        "counts": {
+          "active": 1,
+          "inactive": 4,
+          "uncertain": 0,
+          "failed": 0
+        },
+        "weight_totals": {
+          "active": 0.72,
+          "inactive": 3.04
+        },
+        "method": "majority",
+        "initial_label": "inactive",
+        "active_vote_minimum": 2,
+        "focused": []
+      },
+      "evidence_references": [
+        {
+          "reference": "R1",
+          "position": 0,
+          "smiles": "CCO",
+          "label": "active",
+          "similarity": 0.2727272727272727,
+          "pchembl": null
+        },
+        {
+          "reference": "R2",
+          "position": 1,
+          "smiles": "CCCO",
+          "label": "active",
+          "similarity": 0.23076923076923078,
+          "pchembl": null
+        },
+        {
+          "reference": "R3",
+          "position": 2,
+          "smiles": "CC(C)O",
+          "label": "active",
+          "similarity": 0.07692307692307693,
+          "pchembl": null
+        },
+        {
+          "reference": "R4",
+          "position": 3,
+          "smiles": "CCOC",
+          "label": "inactive",
+          "similarity": 0.45454545454545453,
+          "pchembl": null
+        },
+        {
+          "reference": "R5",
+          "position": 4,
+          "smiles": "CC(C)C",
+          "label": "inactive",
+          "similarity": 0.09090909090909091,
+          "pchembl": null
+        },
+        {
+          "reference": "R6",
+          "position": 5,
+          "smiles": "CCCCC",
+          "label": "inactive",
+          "similarity": 0.25,
+          "pchembl": null
+        }
+      ]
+    }
+  ]
+}
