@@ -75,18 +75,25 @@ def verify_v7_docs():
     tutorial = (ROOT / "docs/tutorial.md").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     site = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    for surface in (tutorial, readme, site):
+    for surface in (tutorial, readme):
         assert V7.name in surface and __version__ in surface
     reference = (ROOT / "docs/tutorial-reference.md").read_text(encoding="utf-8")
     assert V7.name in reference
+    assert __version__ in site and 'href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"' in site
 
-    cli_examples = []
-    for surface in (readme, tutorial):
-        commands = re.findall(r"```bash\n(.*?)\n```", surface, flags=re.S)
-        cli_examples.append(next(x for x in commands if "--replay examples/v7-voting/responses.json" in x))
-    assert cli_examples[0] == cli_examples[1], "The README and tutorial commands differ."
+    command_blocks = [re.findall(r"```bash\n(.*?)\n```", surface, flags=re.S) for surface in (readme, tutorial)]
+    install_commands = [next(command for command in blocks if "git clone --branch" in command) for blocks in command_blocks]
+    assert install_commands[0] == install_commands[1], "The README and tutorial setup commands differ."
+    live_commands = [
+        next(command for command in blocks if "--record assay-responses.json" in command)
+        for blocks in command_blocks
+    ]
+    assert live_commands[0] == live_commands[1], "The README and tutorial live commands differ."
+    tutorial_replay = next(
+        command for command in command_blocks[1] if "--replay examples/v7-voting/responses.json" in command
+    )
     with TemporaryDirectory() as tmp:
-        argv = shlex.split(cli_examples[0].replace("\\\n", ""))
+        argv = shlex.split(tutorial_replay.replace("\\\n", ""))
         assert argv.pop(0) == "molactagent"
         output = Path(tmp) / argv[argv.index("--output-dir") + 1]
         argv[argv.index("--output-dir") + 1] = str(output)
@@ -99,7 +106,6 @@ def verify_v7_docs():
             b"[PNG]", (ROOT / "docs/v7-voting-report.html").read_bytes())
     code = next(block for block in re.findall(r"```python\n(.*?)\n```", tutorial, flags=re.S) if 'Path("examples/v7-voting")' in block)
     subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
-    assert 'href="v7-voting-report.html"' in site
     print("Verified V7 defaults, published commands, Python tutorial, and Pages report.")
 
 

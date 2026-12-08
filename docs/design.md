@@ -1,12 +1,12 @@
 # How MolActAgent makes a prediction
 
-MolActAgent uses local comparisons to assess a candidate against measured examples. The molecular classifier compares candidate structures with measured reference compounds from a single assay. The numeric classifier compares rows with the same feature definitions and units. Both retain the evidence and accepted model judgments for review.
+MolActAgent helps researchers decide what to test next when they already have some measured examples. The molecular classifier compares candidate structures with measured reference compounds from a single assay. The numeric classifier compares rows with the same feature definitions and units. Both retain the evidence and accepted model judgments for review.
 
 ## Design rationale
 
 **Why compare within one assay?** An activity label has meaning within an endpoint and protocol. Measurements reported in the same units can differ because the assays use different readouts or conditions. References from one assay give the model a common basis for comparison.
 
-**Why retrieve references from both classes?** The nearest compounds can all belong to one class. Retrieving active and inactive examples separately gives the model a measured contrast. In the cell-assay example, Q2 has fluorine at the site where active R2 has chlorine and inactive R5 has a hydroxyl group. The report links the model's interpretation to both measurements. [Q2 in the cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2)
+**Why retrieve references from both classes?** The nearest compounds can all belong to one class. Retrieving active and inactive examples separately gives the model a measured contrast. In the cell-assay example, the candidate has fluorine at the site where an active compound has chlorine and an inactive compound has a hydroxyl group. The report links the model’s interpretation to both measurements. [Fluorinated candidate in the cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2)
 
 **What does each component decide?** The software ranks references and calculates structural or numerical differences. The model judges which differences matter for the endpoint and cites the evidence. MolActAgent checks the response format and allowed labels before aggregating usable judgments. The earlier named profiles also validate citation IDs. Experimental review assesses whether the cited measurements support the chemical argument.
 
@@ -45,7 +45,7 @@ CLI and Python use `unified_v7_final_r5_noextra_two_votes` by default. [Default 
 | Default HTTP attempt timeout and retries | 180 seconds and 3 retries |
 <!-- v7-defaults:end -->
 
-**Why two votes?** MolActAgent prioritizes compounds for experimental follow-up. Advancing an inactive compound consumes sample and bench time. Discarding an active compound can take it out of the experimental queue entirely. To give more weight to retaining active candidates, the initial label becomes `active` when at least two valid panel judgments support it. This requires repeated support and allows a two-to-three split to advance a candidate. The votes are repeated assessments of shared evidence. Experimental tests determine activity.
+**Why two votes?** MolActAgent prioritizes compounds for experimental follow-up. Advancing an inactive compound consumes sample and bench time. Discarding an active compound can take it out of the experimental queue entirely. When model judgments lean toward inactivity, a majority requirement can leave candidates worth testing off the shortlist. To give more weight to retaining active candidates, the initial label becomes `active` when at least two valid panel judgments support it. This requires repeated support and allows a two-to-three split to advance a candidate. The votes are repeated assessments of shared evidence. Experimental tests determine activity.
 
 Below the two-active-vote threshold, V7 uses the original vote aggregation. Equal total class scores or an absence of usable class votes leave the initial result inconclusive. When counts tie but class scores differ, the higher total wins. An invalid or `Uncertain` initial judgment receives one corrective request for a binary decision. The follow-up comparisons keep their V7 rules. A valid halogen-deletion reply can replace a different label at confidence 0.50 or confirm an agreeing label at 0.60. When an opposite stereochemical assignment is present in an active same-connectivity reference and contrastive pairs exist, V7 accepts an eligible stereo reply at 0.60, otherwise uses the score-weighted pair judgments if they yield a valid class.
 

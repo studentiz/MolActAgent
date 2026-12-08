@@ -1,6 +1,10 @@
 # MolActAgent tutorial
 
-- [Replay the default molecular profile](#replay-a-complete-prediction)
+Use MolActAgent when you have measured compounds from an assay and need to decide which related candidates to test next. Start with the measurements you already have and bring the candidate structures you want to assess. Review the measured comparisons before you commit sample or bench time.
+
+- [Prepare your own assay data](#use-your-own-data)
+- [See a worked cell-assay example](https://studentiz.github.io/MolActAgent/cell-assay.html)
+- [Try the offline example](#replay-a-complete-prediction)
 - [Run a live prediction on assay data](#run-a-live-molecular-prediction)
 - [Use pairwise references](#pairwise-reference-profile)
 - [Review an inconclusive CDK2 prediction](#optional-worked-example)
@@ -11,7 +15,7 @@
 
 ## Predict from SMILES
 
-The first walkthrough uses `unified_v7_final_r5_noextra_two_votes`, the CLI and Python default. Its public fixture illustrates a two-vote decision using synthetic labels and scripted replies. [Default policy and rationale](design.md#default-v7-profile)
+SMILES is a text representation of a chemical structure. This walkthrough starts with a small offline replay that uses synthetic activity labels and scripted replies to show how the current decision rule works. The command line and Python use `unified_v7_final_r5_noextra_two_votes` by default. [Default policy and rationale](design.md#default-v7-profile)
 
 <a name="1-what-you-need-before-you-start"></a>
 <a name="2-getting-molactagent-onto-your-computer"></a>
@@ -47,12 +51,12 @@ molactagent molecular \
   --output-dir v7-voting-replay
 ```
 
-The output is `Q1 active` and `Q2 inactive`. Replay uses the supplied inputs and saved replies without connecting to an API.
+The example records 1-butanol (`Q1`) as active and diethyl ether (`Q2`) as inactive. Replay uses the supplied inputs and saved replies without connecting to an API.
 
 ### Read a molecular prediction
 
-1. Open `v7-voting-replay/report.html`. Q1 has two active and three inactive votes. The two-vote rule keeps it in the candidate shortlist.
-2. Open Q2. A single active vote does not override the four inactive votes. The fixture has no follow-up comparisons.
+1. Open `v7-voting-replay/report.html` and select `Q1` (1-butanol). Two active and three inactive judgments put this candidate on the shortlist under the default rule.
+2. Select `Q2` (diethyl ether). One active and four inactive judgments give an inactive result. This example has no follow-up comparisons.
 3. Inspect `v7-voting-replay/predictions.json`. `run.profile` and `run.policy` identify the effective profile, and each decision contains the votes and final label.
 
 To replay the same inputs and recorded policy from Python, use the example below from the repository root.
@@ -81,7 +85,7 @@ assert [(row.identifier, row.label) for row in results] == [("Q1", "active"), ("
 
 ### Use your own data
 
-Prepare the following files in the project folder. The references should share an endpoint and comparable assay conditions.
+Put the following files in the project folder. The references should share an endpoint and comparable assay conditions. [Install MolActAgent](#install-the-example-environment)
 
 | File | Contents |
 | --- | --- |
@@ -123,7 +127,7 @@ To resume an interrupted run, repeat the original command with `--resume`. Keep 
 
 ### Run the published cell assay
 
-The historical cell-assay report used `adaptive`. To reproduce its four decisions offline, replay the supplied responses with the same profile.
+This retrospective example shows why a fluorinated candidate was shortlisted in a PPAR-alpha cell assay. Its published measurement was held back until after the prediction. To reproduce the decisions offline, replay the saved replies with the earlier `adaptive` configuration used in the report.
 
 ```bash
 molactagent molecular \

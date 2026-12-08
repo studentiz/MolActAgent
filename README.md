@@ -2,31 +2,32 @@
 
 # MolActAgent
 
-**MolActAgent is an open-source AI tool for prioritizing compounds for bioactivity testing.** It assesses candidate structures against measured active and inactive compounds from the same assay. The report shows the decision, the measured references and the model's reasoning. It also records why a result is inconclusive.
+**MolActAgent helps chemistry researchers decide which compounds to test next when activity data is limited.** It uses the measurements you already have to suggest a shortlist and shows which measured compounds support each recommendation.
 
 [![Release 0.9.1](https://img.shields.io/badge/release-0.9.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.9.1)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
-[Replay the default profile](#replay-the-example-offline) · [Previous cell-assay report](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Tutorial](docs/tutorial.md) · [Design](docs/design.md) · [Project site and film](https://studentiz.github.io/MolActAgent/)
+[Project site](https://studentiz.github.io/MolActAgent/) · [Use your own assay data](#run-molactagent-on-assay-data) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md)
+
+## Why it matters
+
+Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.
+
+An inactive compound on the shortlist costs an assay slot. A genuinely active compound left off the shortlist may never get tested. MolActAgent gives more weight to keeping promising candidates under consideration, so you can review the evidence before committing resources. [Rationale for the decision rule](docs/design.md#default-v7-profile)
+
+## How it works
+
+MolActAgent starts with your candidate structures and compounds measured as active or inactive under comparable assay conditions. For each candidate, it finds structurally related compounds from both groups. A language model reviews the similarities and differences for your assay. MolActAgent combines several judgments and reports the recommendation, the measurements behind it and any inconclusive results.
+
+A conventional supervised classifier fits a model to labeled compounds and uses the fitted model to predict new ones. MolActAgent builds a comparison for each candidate from the measurements you supply, then asks an existing language model to judge it. The report lets you trace that specific judgment back to the measured compounds. [Full design rationale](docs/design.md) · [How to read a report](docs/reports.md)
 
 <a name="start-here"></a>
 <a name="quick-start-with-smiles"></a>
 
-## Quick start
+## Installation
 
-### See the recorded cell-assay result
-
-The earlier `adaptive` profile was used for this retrospective cell-assay example. It uses seven measured compounds as references and four candidate structures as inputs. MolActAgent predicted Q2 and Q4 as active. The candidate measurements were held back from the model and checked against the predictions afterward. In the example report, Q2 links to the measured active R2 and inactive R5. [View Q2 in the report](https://studentiz.github.io/MolActAgent/cell-assay.html#compound-2) · [Case data and sources](examples/cell-assay)
-
-<picture>
-  <source media="(max-width: 672px)" srcset="docs/assets/assay-poster-mobile.png">
-  <img src="docs/assets/assay-poster.png" alt="A retrospective cell assay with seven measured references and four candidates. Measured active R2 and inactive R5 provide a comparison for Q2. The recorded predictions put Q2 and Q4 on the shortlist.">
-</picture>
-
-### Installation
-
-The example uses Git and Python 3.12 with the dependencies pinned in v0.9.1. The package supports Python 3.10–3.12.
+Use Git and Python 3.12 for the pinned release setup. The package supports Python 3.10–3.12.
 
 ```bash
 git clone --branch v0.9.1 https://github.com/studentiz/MolActAgent.git
@@ -37,24 +38,7 @@ python -m pip install -e ".[chem]" -c examples/molecular/constraints.txt
 molactagent --version
 ```
 
-Run the examples from the `MolActAgent` folder. [Windows setup](docs/tutorial.md#install-the-example-environment)
-
-<a name="reproduce-the-report-offline"></a>
-
-### Replay the example offline
-
-The default profile is `unified_v7_final_r5_noextra_two_votes`. This small public example uses synthetic labels and scripted replies to verify the default policy offline.
-
-```bash
-molactagent molecular \
-  --reference examples/v7-voting/reference.csv \
-  --test examples/v7-voting/query.csv \
-  --id-column id \
-  --replay examples/v7-voting/responses.json \
-  --output-dir v7-voting-replay
-```
-
-`Q1` is prioritized as active with two of five active votes. `Q2` is classified as inactive with one active vote. Open `v7-voting-replay/report.html` and inspect `predictions.json` for the applied policy. [Read the tutorial](docs/tutorial.md#replay-a-complete-prediction) · [Default settings](docs/design.md#default-v7-profile)
+[Windows setup](docs/tutorial.md#2-installing-molactagent)
 
 <a name="start-with-your-own-assay"></a>
 <a name="use-your-own-data"></a>
@@ -91,25 +75,11 @@ The command writes `assay-output/report.html` and `assay-output/predictions.json
 
 <a name="run-the-same-assessment-from-python"></a>
 
-The same molecular classifier is available as `MolecularClassifier` for scripts and notebooks. [Molecular Python example](docs/tutorial-reference.md#molecular-classifier)
+The same molecular classifier is available as `MolecularClassifier` for scripts and notebooks. [Python interface](docs/tutorial-reference.md#molecular-classifier)
 
-## Quick start with numeric tables
+## Numeric feature tables
 
-The numeric-table engine accepts precomputed features and supports two or more classes. The bundled Iris example shows input validation, classification and report reading through the CLI and Python. [Iris walkthrough](docs/tutorial.md#iris-tutorial-for-numeric-tables) · [Numeric inputs and outputs](docs/tutorial-reference.md#numeric-table-inputs)
-
-## Architecture
-
-The molecular engine retrieves structurally similar references from both measured classes. A language model compares the candidate with those references in the context of the assay. MolActAgent checks the reply and cited reference IDs, then combines the usable judgments. The numeric engine builds comparisons from nearby feature rows and checks cited values before counting each class vote. [Design rationale](docs/design.md)
-
-## When the evidence is inconclusive
-
-The recorded CDK2 example shows how a missing comparison can leave a prediction inconclusive. [CDK2 report](https://studentiz.github.io/MolActAgent/cdk2-report.html) · [Worked example](docs/tutorial.md#optional-worked-example)
-
-## Interactive chemical evidence reports
-
-The saved-record viewer for numeric classifications shows evidence for and against the prediction alongside the original decision record. [Offline example and export guide](docs/reports.md#export-your-own-saved-classification)
-
-<a name="whats-new-in-v082"></a>
+MolActAgent also supports classification from precomputed numeric features, with two or more classes. [Numeric inputs and outputs](docs/tutorial-reference.md#numeric-table-inputs) · [Report guide](docs/reports.md#reports-from-numeric-tables)
 
 ## Documentation and development
 
@@ -121,4 +91,4 @@ The saved-record viewer for numeric classifications shows evidence for and again
 
 ## License
 
-The software is available under the MIT license. The cell-assay and CDK2 examples document their ChEMBL sources and data terms. [Software license](LICENSE) · [Cell-assay data](examples/cell-assay) · [CDK2 data](examples/cdk2/README.md) · [Citation information](CITATION.cff)
+The software is available under the MIT license. [Software license](LICENSE) · [Citation information](CITATION.cff)

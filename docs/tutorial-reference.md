@@ -1,6 +1,6 @@
 # MolActAgent tutorial reference
 
-[Start with your own assay or follow the examples](tutorial.md)
+Use this reference to look up command options, settings and Python interfaces. The design guide keeps the default values in one place. [Start with your own assay](tutorial.md#use-your-own-data) · [Default settings and rationale](design.md#default-v7-profile)
 
 - [Model and API configuration](#model-and-api-configuration)
 - [Command-line reference](#command-line-reference)

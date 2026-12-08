@@ -3,65 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MolActAgent assesses candidate structures against measured active and inactive compounds from the same assay and reports the references behind each decision.">
-  <title>MolActAgent · Compound prioritization with assay evidence</title>
+  <meta name="description" content="MolActAgent helps you choose which compounds to test next when you have limited experimental data. Review the assay evidence behind each recommendation.">
+  <title>MolActAgent · Decide which compounds to test next</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to project</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="mast wrap">
   <a class="brand" href="./"><img src="assets/logo-mono.svg" alt="" width="38" height="38">MolActAgent</a>
-  <nav aria-label="Project"><a href="v7-voting-report.html">Replay example</a><a href="cell-assay.html">Cell-assay report</a><a href="https://github.com/studentiz/MolActAgent#readme">GitHub</a></nav>
+  <nav aria-label="Project">
+    <a href="#how-it-works">How it works</a>
+    <a href="#use-your-data">Get started</a>
+    <a href="https://github.com/studentiz/MolActAgent#readme">GitHub</a>
+  </nav>
 </header>
 <main id="main">
   <header class="hero wrap">
-    <div class="identity">Open-source AI agent for bioactivity assessment</div>
-    <h1>A compound shortlist with <span>assay evidence</span></h1>
-    <div class="case-intro">
-      <p>In a retrospective cell-assay example using the earlier adaptive profile, MolActAgent assessed four candidates against seven measured references. It predicted two as active. The report shows the measured compounds behind each decision.</p>
-      <a class="action" href="cell-assay.html">View the example report</a>
+    <h1>Decide which compounds to test next</h1>
+    <p>MolActAgent is an open-source tool for prioritizing compounds when you have limited activity data. It uses the measurements you already have to suggest a shortlist for your next experiments and shows which measured compounds support each recommendation.</p>
+    <div class="actions">
+      <a class="action" href="#use-your-data">Use it with your assay data</a>
+      <a class="action secondary" href="#how-it-works">See how it works</a>
     </div>
   </header>
-  <figure class="film wrap" aria-labelledby="film-title">
-    <div class="figure-heading"><h2 id="film-title">From the assay to the shortlist</h2><span>COS-1 cell reporter assay</span></div>
-    <picture id="plate">
-      <source media="(max-width: 42rem)" srcset="assets/assay-poster-mobile.png" width="780" height="2560">
-      <img src="assets/assay-poster.png" width="1600" height="1100" alt="Seven measured cell-assay references and four candidates. The recorded predictions put Q2 and Q4 on the shortlist and show the measured compounds cited for each.">
-    </picture>
-    <video hidden id="film" muted playsinline controls preload="none" width="1920" height="1080" poster="assets/assay-poster.png" aria-label="Silent animation of a retrospective cell-assay assessment"></video>
-    <figcaption><span>The animation follows the reference measurements, candidate structures and recorded decisions in the cell-assay example.</span><a href="assets/assay-film.mp4">Open the film</a></figcaption>
-  </figure>
-  <section class="case wrap" aria-labelledby="case-title">
-    <div class="case-intro"><h2 id="case-title">Q2 and Q4 were predicted active</h2>
-      <p>The model saw the candidate structures. The measured outcomes were held back and compared with the predictions afterward.</p></div>
-    <div class="evidence">
-      <h3>What supported the Q2 prediction?</h3>
-      <p>Q2 has fluorine at the site where R2 has chlorine and R5 has a hydroxyl group. The similarity check favored the inactive class. A separate model review examined the same measured references and supported the active prediction.</p>
-      <table><caption>Measured references for Q2</caption><thead><tr><th>Reference</th><th>Group</th><th>Measured EC₅₀</th></tr></thead>
-      <tbody><tr class="active"><th><a href="cell-assay.html#compound-2-ref-1">R2</a></th><td>–Cl</td><td>180 nM · active</td></tr>
-      <tr class="inactive"><th><a href="cell-assay.html#compound-2-ref-4">R5</a></th><td>–OH</td><td>&gt;3,000 nM · inactive</td></tr></tbody></table>
-      <p class="source">This example defines active as EC₅₀ at or below 1,000 nM. <a href="https://github.com/studentiz/MolActAgent/tree/v0.8.2/examples/cell-assay">Assay data and sources</a></p>
+
+  <section class="section wrap" aria-labelledby="why-title">
+    <h2 id="why-title">Why the shortlist matters</h2>
+    <div class="section-copy">
+      <p>Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.</p>
+      <p>Testing an inactive candidate uses an assay slot. Leaving a genuinely active candidate off the shortlist can mean it never gets tested. MolActAgent gives more weight to keeping promising candidates under consideration. You can review the evidence before committing samples and time.</p>
     </div>
   </section>
-  <section class="start wrap" aria-label="Get started"><div><h2>Run MolActAgent on assay data</h2><p>v0.9.1 defaults to <code>unified_v7_final_r5_noextra_two_votes</code>. The main panel prioritizes a candidate with at least two active judgments out of five and then applies any eligible follow-up comparisons. Replay the public synthetic example offline.</p></div>
-    <div class="links"><a class="action" href="v7-voting-report.html">View the default profile report</a><a href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#replay-a-complete-prediction">Read the tutorial</a><a href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md">Read the design rationale</a></div></section>
+
+  <section class="section wrap" id="how-it-works" aria-labelledby="method-title">
+    <h2 id="method-title">How MolActAgent works</h2>
+    <div class="section-copy">
+      <p>Give it the structures of your candidates and results for active and inactive compounds measured under comparable conditions. For each candidate, MolActAgent finds structurally related compounds from both groups.</p>
+      <p>A language model reviews the similarities and differences in the context of your assay. MolActAgent combines several judgments and produces a report with the recommendation, the measured compounds behind it and any inconclusive results.</p>
+      <h3>How it compares with a supervised classifier</h3>
+      <p>A conventional supervised classifier fits a model to labeled compounds and uses that fitted model to predict new ones. MolActAgent builds a comparison anew for each candidate from the measurements you supply. It uses an existing language model to assess the comparison and records the evidence for that specific decision.</p>
+      <a href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md">Read the design rationale and default settings</a>
+    </div>
+  </section>
+
+  <section class="section start wrap" id="use-your-data" aria-labelledby="start-title">
+    <h2 id="start-title">Start with the data you already have</h2>
+    <div class="section-copy">
+      <p>Prepare a list of measured compounds, a list of candidates and a short description of how your assay defines activity. The tutorial walks through setup, running the tool and reading the report.</p>
+      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#run-a-live-molecular-prediction">Read the tutorial</a>
+    </div>
+  </section>
 </main>
-<footer class="foot wrap"><a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a><a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.9.1">Release 0.9.1</a><a href="https://github.com/studentiz/MolActAgent/blob/v0.9.1/LICENSE">MIT software license</a></footer>
-<script>
-  const prefersStill = matchMedia('(prefers-reduced-motion: reduce), (max-width: 42rem)');
-  const movie = document.getElementById('film');
-  const plate = document.getElementById('plate');
-  function showPlate() { movie.hidden = true; plate.hidden = false; }
-  function chooseMedium() {
-    if (prefersStill.matches) { movie.pause(); showPlate(); return; }
-    if (!movie.getAttribute('src')) movie.src = 'assets/assay-film.mp4';
-    movie.hidden = false;
-    plate.hidden = true;
-    movie.play().catch(showPlate);
-  }
-  movie.addEventListener('error', showPlate);
-  prefersStill.addEventListener('change', chooseMedium);
-  chooseMedium();
-</script>
-</body></html>
+<footer class="foot wrap">
+  <a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a>
+  <a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.9.1">Release 0.9.1</a>
+  <a href="https://github.com/studentiz/MolActAgent/blob/v0.9.1/LICENSE">MIT software license</a>
+</footer>
+</body>
+</html>

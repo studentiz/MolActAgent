@@ -1,5 +1,13 @@
-# Default molecular profile replay
+# Offline example for split molecular judgments
 
-This synthetic fixture exercises the v0.9.0 default. The molecule labels and model replies are scripted for this example. The fixture carries no measured assay outcomes.
+This example exercises the default policy in v0.9.1
+(`unified_v7_final_r5_noextra_two_votes`). It uses molecule structures,
+synthetic activity labels and scripted model replies.
 
-Q1 has two active and three inactive judgments. The default assigns its initial label `active`. Q2 has one active and four inactive judgments and remains `inactive`. Neither query qualifies for a follow-up comparison. Use the recorded answers to check the decision rule without accessing a model service. [Replay instructions](../../docs/tutorial.md#replay-a-complete-prediction) · [Default policy](../../docs/design.md#default-v7-profile)
+1-Butanol (`Q1`) has two active and three inactive judgments and is
+shortlisted. Diethyl ether (`Q2`) has one active and four inactive judgments
+and is classified as inactive in this example. Neither candidate qualifies
+for a follow-up comparison. The replay runs offline using the saved replies.
+[Open the sample report](https://studentiz.github.io/MolActAgent/v7-voting-report.html) ·
+[Replay instructions](../../docs/tutorial.md#replay-a-complete-prediction) ·
+[Default policy](../../docs/design.md#default-v7-profile)

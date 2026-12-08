@@ -23,9 +23,9 @@ questions.
 
 The batch opens with the candidates grouped by predicted class. The table below keeps the original input order. Each row gives a class, the distinct reference count, cited analogs, a supporting observation and a limitation. The table counts usable class judgments, abstentions and failures. Each candidate’s detailed record also gives the separate active and inactive vote counts. Repeated judgments can use exactly the same measured compounds.
 
-In the cell example, follow Q2 to the measured R2 and R5 entries, check the terminal substitution and inspect the original EC₅₀ values. Q4 has its own references and reasoning. Q1 and Q3 remain visible alongside them. The published outcomes are held in a separate example file. [Open the batch](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Measured outcomes](../examples/cell-assay/outcomes.csv)
+In the published PPAR-alpha report, open the fluorinated candidate (Q2) and follow its links to the chlorine-bearing active compound (R2) and the hydroxyl-bearing inactive compound (R5). Compare the structures and original EC₅₀ values. The published candidate measurements, held back until after prediction, are in a separate file. [Open the batch](https://studentiz.github.io/MolActAgent/cell-assay.html) · [Measured outcomes](../examples/cell-assay/outcomes.csv)
 
-The run header lists the molecular profile. In the default V7 report, the initial vote record shows the two-active-vote threshold, and eligible local reviews can supply the final label. Inspect `run.policy` in `predictions.json` for the recorded policy. [Default V7 profile](design.md#default-v7-profile) · [Public replay](tutorial.md#replay-a-complete-prediction)
+The **Run settings** section lists the molecular profile. In the default V7 report, the initial vote record shows the two-active-vote threshold, and eligible local reviews can supply the final label. Inspect `run.policy` in `predictions.json` for the recorded policy. [Default V7 profile](design.md#default-v7-profile) · [Public replay](tutorial.md#replay-a-complete-prediction)
 
 ### Inspect the molecular evidence
 
