@@ -10,7 +10,7 @@ from .llm import LLMClient
 from .report import render_html_report
 from .result import ClassificationResult, DriverEntry, wrap_result
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 __all__ = [
     # ── engine ───────────────────────────────────────
     "MolActAgent",

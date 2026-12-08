@@ -305,11 +305,11 @@ def compute_morgan(mol, radius: int = 2, n_bits: int = 2048) -> np.ndarray:
 
 
 def resolve_label_column(df: pd.DataFrame) -> str:
-    for col in ("class_label", "class_lable"):
+    for col in ("class_label", "label", "class_lable"):
         if col in df.columns:
             return col
     raise ValueError(
-        "Expected a label column named 'class_label' or 'class_lable' (typo in source CSV)."
+        "Expected a label column named 'label' or 'class_label'."
     )
 
 

@@ -60,7 +60,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
-from xgboost import XGBClassifier
+try:
+    from xgboost import XGBClassifier
+except ImportError:
+    XGBClassifier = None
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
@@ -307,11 +310,12 @@ def run_ml_baselines(X_train, y_train, X_test, y_test):
         "GBC": GradientBoostingClassifier(
             n_estimators=100, random_state=42
         ),
-        "XGB": XGBClassifier(
+    }
+    if XGBClassifier is not None:
+        classifiers["XGB"] = XGBClassifier(
             n_estimators=100, scale_pos_weight=xgb_scale,
             random_state=42, eval_metric="logloss", verbosity=0,
-        ),
-    }
+        )
 
     label_map = {"Pos": 1, "Neg": 0}
     inv_map = {1: "Pos", 0: "Neg"}

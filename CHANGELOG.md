@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 — 2026-12-08
+
+- Fixed an import error in the classification evaluation script when the optional XGBoost dependency is absent. The script accepts the `label` input column used in the molecular tutorial.
+
 ## 0.10.0 — 2026-12-08
 
 - Focused the public release on molecular and numeric-table classification.
