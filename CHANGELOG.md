@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 — 2026-12-09
+
+- Updated the saved HTML example reports to identify the release version, keeping the cross-platform replay verification consistent with the package.
+
 ## 0.11.0 — 2026-12-09
 
 - Added the v016 eight-assay benchmark implementation and a Jupyter notebook that reruns all 154 LOOCV predictions through the public repository with fresh model calls, then reports complete per-task metrics against the frozen local reference and strongest saved ML comparator.

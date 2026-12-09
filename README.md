@@ -4,7 +4,7 @@
 
 **MolActAgent helps chemistry researchers decide which compounds to test next when activity data is limited.** It uses the measurements you already have to suggest a shortlist and shows which measured compounds support each recommendation.
 
-[![Release 0.11.0](https://img.shields.io/badge/release-0.11.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.11.0)
+[![Release 0.11.1](https://img.shields.io/badge/release-0.11.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.11.1)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
@@ -30,7 +30,7 @@ A conventional supervised classifier fits a model to labeled compounds and uses 
 Use Git and Python 3.12 for the pinned release setup. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.11.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.11.1 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate

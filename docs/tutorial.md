@@ -24,10 +24,10 @@ SMILES is a text representation of a chemical structure. For your own assay, sta
 
 ### Install MolActAgent
 
-The following commands use Git and Python 3.12 and install version 0.11.0 with pinned chemistry dependencies.
+The following commands use Git and Python 3.12 and install version 0.11.1 with pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.11.0 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.11.1 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
