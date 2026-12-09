@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-12-09
+
+- Added the v016 eight-assay benchmark implementation and a Jupyter notebook that reruns all 154 LOOCV predictions through the public repository with fresh model calls, then reports complete per-task metrics against the frozen local reference and strongest saved ML comparator.
+- Added the BSLT16 classification inputs and task-specific source notes to the v016 reproduction bundle.
+- Documented the benchmark's same-assay data boundary, mixed historical first-stage profiles, development-set status, retrospective ML comparator and limits on generalizing the eight-task result.
+
 ## 0.10.1 — 2026-12-08
 
 - Fixed an import error in the classification evaluation script when the optional XGBoost dependency is absent. The script accepts the `label` input column used in the molecular tutorial.

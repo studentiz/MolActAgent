@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "molactagent"
-version = "0.10.1"
+version = "0.11.0"
 description = "An AI agent for prioritizing compounds from small bioactivity assays using measured reference structures and language-model judgments."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -47,6 +47,7 @@ all = [
 
 [project.scripts]
 molactagent = "molactagent.cli:main"
+molactagent-v016-benchmark = "molactagent.benchmark_v016:main"
 
 [project.urls]
 Homepage = "https://github.com/studentiz/MolActAgent"

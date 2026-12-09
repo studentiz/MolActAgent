@@ -7,6 +7,7 @@ Use MolActAgent when you have measured compounds from an assay and need to decid
 - [Try the offline example](#replay-a-complete-prediction)
 - [Run a live prediction on assay data](#run-a-live-molecular-prediction)
 - [Use pairwise references](#pairwise-reference-profile)
+- [Reproduce the v016 eight-assay evaluation](#reproduce-the-v016-eight-assay-evaluation)
 - [Review an inconclusive CDK2 prediction](#optional-worked-example)
 - [Classify numeric tables with the Iris example](#iris-tutorial-for-numeric-tables)
 - [Find commands, configuration and Python interfaces](tutorial-reference.md)
@@ -23,10 +24,10 @@ SMILES is a text representation of a chemical structure. For your own assay, sta
 
 ### Install MolActAgent
 
-The following commands use Git and Python 3.12 and install version 0.10.1 with pinned chemistry dependencies.
+The following commands use Git and Python 3.12 and install version 0.11.0 with pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.10.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.11.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -122,6 +123,12 @@ Open `assay-output/report.html` to review the predictions and cited measurements
 To resume an interrupted run, repeat the original command with `--resume`. Keep the input files, settings, output directory and recording path. Each `compound-*.json` under `.molactagent` holds a completed decision. Use new output and recording paths for an independent run.
 
 ## Further molecular examples
+
+### Reproduce the v016 eight-assay evaluation
+
+The repository includes a Jupyter notebook that runs all 154 leave-one-out predictions with fresh model calls through the public MolActAgent source checkout. It displays complete per-task metrics for the v016 implementation and the strongest saved ML comparator, and compares the fresh run with the frozen v016 reference. The notebook requires the Magpie-compatible route `group/deepseek-free`; it does not use archived LLM replies for its predictions. The run is a development-set reproduction, not independent validation.
+
+Start from the repository root with Python 3.12 and an available Jupyter kernel. Follow the setup and API instructions in the [benchmark guide](../examples/v016-benchmark/README.md), then run [the notebook](../examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb) from top to bottom. The full run makes hundreds of model calls and saves fold-level outputs and API audits under `examples/v016-benchmark/runs/`.
 
 ### Run the published cell assay
 

@@ -1,0 +1,409 @@
+{
+  "method": "nested_group_cv_select_between_Morgan_and_outer_training_fold_PCA8_NCA2",
+  "role": "offline retrieval diagnostic only; never the final MolActAgent classifier",
+  "training_scope": "each outer leave-one-isomeric-molecule-group-out training fold of the same assay only",
+  "query_labels_used_for_fit_or_retrieval": false,
+  "pca_component_cap": 8,
+  "nca_components": 2,
+  "nca_max_iter": 60,
+  "nca_tol": 0.0001,
+  "nca_random_state": 20261208,
+  "panel_per_class": 3,
+  "n_tasks": 8,
+  "n_outer_folds": 154,
+  "mean_task_mcc_delta_vs_morgan_1nn": 0.0470301706784141,
+  "median_task_mcc_delta_vs_morgan_1nn": 0.0,
+  "tasks_won_tied_lost_vs_morgan_1nn": {
+    "wins": 3,
+    "ties": 2,
+    "losses": 3
+  },
+  "inner_selected_metric_mean_task_mcc_delta_vs_morgan_1nn": -0.005007640241037227,
+  "inner_selected_metric_median_task_mcc_delta_vs_morgan_1nn": 0.0,
+  "inner_selected_metric_tasks_won_tied_lost_vs_morgan_1nn": {
+    "wins": 2,
+    "ties": 4,
+    "losses": 2
+  },
+  "input_sha256": {
+    "data/improvement/paper8/CHEMBL5727467.csv": "2c3e21ce9059434f09afe7038e0247f363c1789c164b5e2ee4c8b0eee0634738",
+    "data/improvement/paper8/CHEMBL1137856.csv": "eed7299cffe86f3b25ae937ca0ea77ac23438edd6dc154f4dc3334694daa4eea",
+    "data/improvement/paper8/CHEMBL1136294.csv": "d9ac525fbe08b138907334bd93cc4d47f0ddffaba94b02b4cc228fae640d844a",
+    "data/improvement/paper8/CHEMBL1136170.csv": "b56c2bb5381cfb19712bcde6b66979e49f7bc0836dbde03c618b7cac749f4ee5",
+    "data/improvement/paper8/CHEMBL1134689.csv": "a5de3aa449b8b2181bf1f3fa005063f457b8478f2c8ce00d8069ffe6f3306099",
+    "data/improvement/paper8/CHEMBL3393026.csv": "6820b25c15a9af3ec49b1f6e3b976fa8e3884e502618f85a4619ba22e9f7587b",
+    "data/improvement/paper8/CHEMBL1131001.csv": "43020c24626fd5b937df3dfddba9c2dd9ef5b1a1cc09e4ebdecaa2f284bc2e70",
+    "data/improvement/paper8/BSLT16.csv": "c069fda65bc8b5f8204ea2429dbf2323f0cb19de9df89756a39e4b290c8675a1"
+  },
+  "tasks": [
+    {
+      "dataset": "CHEMBL5727467",
+      "n_rows": 7,
+      "n_molecule_groups": 7,
+      "morgan_1nn": {
+        "n": 7,
+        "mcc": 0.09128709291752768,
+        "accuracy": 0.5714285714285714,
+        "balanced_accuracy": 0.5416666666666666,
+        "sensitivity": 0.3333333333333333,
+        "specificity": 0.75,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 7,
+        "mcc": 0.09128709291752768,
+        "accuracy": 0.5714285714285714,
+        "balanced_accuracy": 0.5416666666666666,
+        "sensitivity": 0.3333333333333333,
+        "specificity": 0.75,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 7,
+        "mcc": 0.09128709291752768,
+        "accuracy": 0.5714285714285714,
+        "balanced_accuracy": 0.5416666666666666,
+        "sensitivity": 0.3333333333333333,
+        "specificity": 0.75,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": 0.0,
+      "inner_selected_mcc_delta": 0.0,
+      "accuracy_delta": 0.0,
+      "successful_nca_folds": 7,
+      "converged_nca_folds": 7,
+      "folds_with_changed_top3_per_class_panel": 6,
+      "selected_metric_counts": {
+        "nca": 3,
+        "morgan": 4
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL1137856",
+      "n_rows": 49,
+      "n_molecule_groups": 49,
+      "morgan_1nn": {
+        "n": 49,
+        "mcc": -0.08388269992021519,
+        "accuracy": 0.5510204081632653,
+        "balanced_accuracy": 0.45215311004784686,
+        "sensitivity": 0.2727272727272727,
+        "specificity": 0.631578947368421,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 49,
+        "mcc": 0.2966507177033493,
+        "accuracy": 0.7551020408163265,
+        "balanced_accuracy": 0.6483253588516746,
+        "sensitivity": 0.45454545454545453,
+        "specificity": 0.8421052631578947,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 49,
+        "mcc": 0.009043757818173041,
+        "accuracy": 0.6326530612244898,
+        "balanced_accuracy": 0.5047846889952152,
+        "sensitivity": 0.2727272727272727,
+        "specificity": 0.7368421052631579,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": 0.38053341762356446,
+      "inner_selected_mcc_delta": 0.09292645773838823,
+      "accuracy_delta": 0.20408163265306123,
+      "successful_nca_folds": 49,
+      "converged_nca_folds": 49,
+      "folds_with_changed_top3_per_class_panel": 49,
+      "selected_metric_counts": {
+        "morgan": 14,
+        "nca": 35
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL1136294",
+      "n_rows": 20,
+      "n_molecule_groups": 20,
+      "morgan_1nn": {
+        "n": 20,
+        "mcc": 0.6975184488828855,
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8541666666666667,
+        "sensitivity": 0.875,
+        "specificity": 0.8333333333333334,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 20,
+        "mcc": 0.5833333333333334,
+        "accuracy": 0.8,
+        "balanced_accuracy": 0.7916666666666667,
+        "sensitivity": 0.75,
+        "specificity": 0.8333333333333334,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 20,
+        "mcc": 0.6975184488828855,
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8541666666666667,
+        "sensitivity": 0.875,
+        "specificity": 0.8333333333333334,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": -0.11418511554955213,
+      "inner_selected_mcc_delta": 0.0,
+      "accuracy_delta": -0.04999999999999993,
+      "successful_nca_folds": 20,
+      "converged_nca_folds": 20,
+      "folds_with_changed_top3_per_class_panel": 20,
+      "selected_metric_counts": {
+        "morgan": 20
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL1136170",
+      "n_rows": 17,
+      "n_molecule_groups": 17,
+      "morgan_1nn": {
+        "n": 17,
+        "mcc": -0.26516504294495535,
+        "accuracy": 0.4117647058823529,
+        "balanced_accuracy": 0.4375,
+        "sensitivity": 0.875,
+        "specificity": 0.0,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 17,
+        "mcc": -0.181848241863327,
+        "accuracy": 0.4117647058823529,
+        "balanced_accuracy": 0.4305555555555556,
+        "sensitivity": 0.75,
+        "specificity": 0.1111111111111111,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 17,
+        "mcc": -0.3872983346207417,
+        "accuracy": 0.35294117647058826,
+        "balanced_accuracy": 0.375,
+        "sensitivity": 0.75,
+        "specificity": 0.0,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": 0.08331680108162837,
+      "inner_selected_mcc_delta": -0.12213329167578635,
+      "accuracy_delta": 0.0,
+      "successful_nca_folds": 17,
+      "converged_nca_folds": 17,
+      "folds_with_changed_top3_per_class_panel": 16,
+      "selected_metric_counts": {
+        "morgan": 9,
+        "nca": 8
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL1134689",
+      "n_rows": 24,
+      "n_molecule_groups": 24,
+      "morgan_1nn": {
+        "n": 24,
+        "mcc": 0.015495032701332583,
+        "accuracy": 0.5416666666666666,
+        "balanced_accuracy": 0.5084033613445378,
+        "sensitivity": 0.5882352941176471,
+        "specificity": 0.42857142857142855,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 24,
+        "mcc": 0.19327731092436976,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.5966386554621849,
+        "sensitivity": 0.7647058823529411,
+        "specificity": 0.42857142857142855,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 24,
+        "mcc": 0.12964074471043288,
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.5672268907563025,
+        "sensitivity": 0.7058823529411765,
+        "specificity": 0.42857142857142855,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": 0.17778227822303716,
+      "inner_selected_mcc_delta": 0.1141457120091003,
+      "accuracy_delta": 0.125,
+      "successful_nca_folds": 24,
+      "converged_nca_folds": 24,
+      "folds_with_changed_top3_per_class_panel": 24,
+      "selected_metric_counts": {
+        "nca": 21,
+        "morgan": 3
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL3393026",
+      "n_rows": 15,
+      "n_molecule_groups": 15,
+      "morgan_1nn": {
+        "n": 15,
+        "mcc": 0.4642857142857143,
+        "accuracy": 0.7333333333333333,
+        "balanced_accuracy": 0.7321428571428572,
+        "sensitivity": 0.75,
+        "specificity": 0.7142857142857143,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 15,
+        "mcc": 0.3392857142857143,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.6696428571428572,
+        "sensitivity": 0.625,
+        "specificity": 0.7142857142857143,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 15,
+        "mcc": 0.3392857142857143,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.6696428571428572,
+        "sensitivity": 0.625,
+        "specificity": 0.7142857142857143,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": -0.125,
+      "inner_selected_mcc_delta": -0.125,
+      "accuracy_delta": -0.06666666666666665,
+      "successful_nca_folds": 15,
+      "converged_nca_folds": 15,
+      "folds_with_changed_top3_per_class_panel": 15,
+      "selected_metric_counts": {
+        "morgan": 6,
+        "nca": 9
+      },
+      "fit_failures": {}
+    },
+    {
+      "dataset": "CHEMBL1131001",
+      "n_rows": 6,
+      "n_molecule_groups": 6,
+      "morgan_1nn": {
+        "n": 6,
+        "mcc": 0.0,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 6,
+        "mcc": 0.0,
+        "accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "sensitivity": 0.0,
+        "specificity": 0.0,
+        "abstentions": 6,
+        "coverage": 0.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 6,
+        "mcc": 0.0,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.0,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": 0.0,
+      "inner_selected_mcc_delta": 0.0,
+      "accuracy_delta": -0.6666666666666666,
+      "successful_nca_folds": 0,
+      "converged_nca_folds": 0,
+      "folds_with_changed_top3_per_class_panel": 0,
+      "selected_metric_counts": {
+        "morgan": 3,
+        "morgan_fallback_fit_failure": 3
+      },
+      "fit_failures": {
+        "fit_failed:ValueError": 6
+      }
+    },
+    {
+      "dataset": "BSLT16",
+      "n_rows": 16,
+      "n_molecule_groups": 16,
+      "morgan_1nn": {
+        "n": 16,
+        "mcc": 0.6180700462007377,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8166666666666667,
+        "sensitivity": 0.8333333333333334,
+        "specificity": 0.8,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "fold_local_pca_nca_1nn": {
+        "n": 16,
+        "mcc": 0.5918640302493726,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.7833333333333333,
+        "sensitivity": 0.6666666666666666,
+        "specificity": 0.9,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "inner_selected_metric_1nn": {
+        "n": 16,
+        "mcc": 0.6180700462007377,
+        "accuracy": 0.8125,
+        "balanced_accuracy": 0.8166666666666667,
+        "sensitivity": 0.8333333333333334,
+        "specificity": 0.8,
+        "abstentions": 0,
+        "coverage": 1.0
+      },
+      "mcc_delta": -0.02620601595136507,
+      "inner_selected_mcc_delta": 0.0,
+      "accuracy_delta": 0.0,
+      "successful_nca_folds": 16,
+      "converged_nca_folds": 16,
+      "folds_with_changed_top3_per_class_panel": 16,
+      "selected_metric_counts": {
+        "morgan": 14,
+        "nca": 2
+      },
+      "fit_failures": {}
+    }
+  ]
+}

@@ -24,6 +24,7 @@ logs/
 # Generated example outputs (produced by `molactagent run`)
 examples/*/outputs/
 reports/
+examples/v016-benchmark/runs/
 
 # Research / benchmark output artefacts (kept locally; not part of
 # the repo deliverable). Source CSVs are still tracked — only the

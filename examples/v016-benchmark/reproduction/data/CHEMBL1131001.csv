@@ -1,0 +1,7 @@
+canonical_smiles,class_label
+CNC(=O)Oc1ccc2c(c1)[C@]1(C)CCNC1N2,active
+C[C@@]12CCNC1Nc1ccc(OC(=O)Nc3ccccc3)cc12,active
+CNC(=O)Oc1ccc2c(c1)[C@]1(C)CCNC1N2C,active
+C[C@@]12CCN(Cc3ccccc3)C1N(Cc1ccccc1)c1ccc(OC(=O)Nc3ccccc3)cc12,inactive
+CNC(=O)Oc1ccc2c(c1)[C@@]1(C)CCN(C)C1N2C,inactive
+CN1c2ccc(OC(=O)Nc3ccccc3)cc2[C@]2(C)CCNC12,active

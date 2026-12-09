@@ -1,0 +1,9 @@
+dataset,candidate_bacc,ml_bacc,ml_mcc,ml_method,ml_collection,ml_source,delta,outcome
+CHEMBL5727467,0.75,0.5416666666666666,0.0912870929175276,molecular_features/knn,BAcc-tuned,results/improvement/20261208/v010_original8_loocv/ml_balanced_accuracy_auc/metrics.csv,0.2083333333333333,win
+CHEMBL1137856,0.6411483253588517,0.6483253588516746,0.2966507177033493,fold_local_pca_nca_1nn,historical MCC-tuned or fold-local diagnostic,results/improvement/20261208/assay_adaptive_metric_nested_original8/folds.csv,-0.0071770334928229,loss
+CHEMBL1136294,0.9583333333333331,0.9166666666666669,0.816496580927726,reference_evidence/knn,BAcc-tuned,results/improvement/20261208/v010_original8_loocv/ml_balanced_accuracy_auc/metrics.csv,0.0416666666666665,win
+CHEMBL1136170,0.9375,0.8819444444444444,0.7638888888888888,svm/reference_evidence,historical MCC-tuned or fold-local diagnostic,results/improvement/20261126/CHEMBL1136170_internal_fixed_ml/predictions.csv,0.05555555555555558,win
+CHEMBL1134689,0.726890756302521,0.6848739495798319,0.4509560339299333,rf/legacy_descriptors,historical MCC-tuned or fold-local diagnostic,results/improvement/20261119/baselines/predictions.csv,0.042016806722689,win
+CHEMBL3393026,1.0,0.9285714285714286,0.8728715609439694,nested_selector/inner_selected_all,BAcc-tuned,results/improvement/20261208/v010_original8_loocv/ml_balanced_accuracy_auc/metrics.csv,0.0714285714285714,win
+CHEMBL1131001,1.0,1.0,1.0,molecular_features/lr,BAcc-tuned,results/improvement/20261208/v010_original8_loocv/ml_balanced_accuracy_auc/metrics.csv,0.0,tie
+BSLT16,1.0,0.95,0.8783100656536799,reference_evidence/knn,BAcc-tuned,results/improvement/20261208/v010_original8_loocv/ml_balanced_accuracy_auc/metrics.csv,0.05,win

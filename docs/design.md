@@ -22,6 +22,12 @@ In conventional supervised learning, a classifier learns from labeled compounds 
 
 [Read the report](reports.md#reports-from-smiles) · [Default settings](tutorial-reference.md#default-molecular-settings)
 
+### Support review in the v016 benchmark
+
+The v016 eight-assay benchmark adds a review step when a first-stage active call lacks direct same-core, same-key-site active support and the training assay's active class has dense local support. Support coverage is calculated by leaving each training active out in turn. A threshold selects which calls receive review; it does not assign the activity label. The final class is selected by three fresh LLM judgments using the same-assay evidence.
+
+The benchmark is tied to its frozen evaluation protocol. Its first-stage source uses the recorded classic profile for seven tasks and the adaptive profile for CHEMBL1131001. The gate threshold and reviewer prompt were selected after examining errors on these same eight tasks. The gate only selects cases for review; it does not assign their labels. In the frozen evaluation, all 12 reviewer votes were inactive, matching a separate inactive-label control. This result does not establish that the reviewer adds predictive value beyond that control. The accompanying [live Jupyter reproduction](../examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb) runs the benchmark code included in this repository, records fresh requests and compares every task with the frozen result. Those eight-task scores should not be read as independent validation or as a guarantee for a new assay.
+
 ### Pairwise reference comparisons
 
 The optional pairwise method shows the model one measured active compound and one measured inactive compound at a time. The report keeps the separate judgments and identifies which pairs were used. This method is useful when a comparison between individual compounds is the form of evidence the researcher wants to inspect.

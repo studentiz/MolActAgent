@@ -1,0 +1,1237 @@
+{
+  "ablations": {
+    "same_panel_similarity_vote_no_llm": {
+      "note": "Similarity-weighted vote of the same panel without any LLM; a weak numeric control. The adaptive panel used on CHEMBL1131001 folds 3-4 has no separate no-LLM run (v012 control shown).",
+      "per_task": {
+        "1131001": {
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "1134689": {
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "1136170": {
+          "balanced_accuracy": 0.0,
+          "mcc": -1.0
+        },
+        "1136294": {
+          "balanced_accuracy": 0.9167,
+          "mcc": 0.8165
+        },
+        "1137856": {
+          "balanced_accuracy": 0.5251,
+          "mcc": 0.0599
+        },
+        "3393026": {
+          "balanced_accuracy": 0.7857,
+          "mcc": 0.6447
+        },
+        "5727467": {
+          "balanced_accuracy": 0.375,
+          "mcc": -0.3536
+        },
+        "BSLT16": {
+          "balanced_accuracy": 0.85,
+          "mcc": 0.6831
+        }
+      }
+    },
+    "v013_first_stage_no_gate": {
+      "per_task": {
+        "1131001": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "1134689": {
+          "balanced_accuracy": 0.7269,
+          "mcc": 0.4763
+        },
+        "1136170": {
+          "balanced_accuracy": 0.7153,
+          "mcc": 0.4497
+        },
+        "1136294": {
+          "balanced_accuracy": 0.9583,
+          "mcc": 0.9027
+        },
+        "1137856": {
+          "balanced_accuracy": 0.6411,
+          "mcc": 0.2512
+        },
+        "3393026": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "5727467": {
+          "balanced_accuracy": 0.75,
+          "mcc": 0.5477
+        },
+        "BSLT16": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        }
+      }
+    },
+    "v016_gate_without_reviewer": {
+      "note": "Numeric control: same first-stage LLM panel and same gate, but a triggered molecule is labelled inactive without calling the reviewer LLM. Predictions are identical to v016 on all 154 molecules; the reviewer returned inactive in 12 of 12 votes.",
+      "per_task": {
+        "1131001": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "1134689": {
+          "balanced_accuracy": 0.7269,
+          "mcc": 0.4763
+        },
+        "1136170": {
+          "balanced_accuracy": 0.9375,
+          "mcc": 0.8874
+        },
+        "1136294": {
+          "balanced_accuracy": 0.9583,
+          "mcc": 0.9027
+        },
+        "1137856": {
+          "balanced_accuracy": 0.6411,
+          "mcc": 0.2512
+        },
+        "3393026": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "5727467": {
+          "balanced_accuracy": 0.75,
+          "mcc": 0.5477
+        },
+        "BSLT16": {
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        }
+      }
+    }
+  },
+  "api_audit": {
+    "accepted_on_first_attempt": 12,
+    "actual_backend_disclosed": false,
+    "final_errors": 0,
+    "format_retries": 0,
+    "http_retries": 0,
+    "response_model": "group/deepseek-free",
+    "reviewer_calls": 12,
+    "truncations": 0
+  },
+  "captured_at_utc": "2026-12-09T02:45:46.026000+00:00",
+  "comparison": {
+    "caution": "The strongest ML per task is the retrospective maximum over 208 saved configurations (kNN, LR, SVM, RF, gradient boosting, XGBoost, TabPFN, PCA/NCA 1NN) on the same folds; it is optimistic for ML.",
+    "strongest_ml_per_task": {
+      "1131001": {
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
+      },
+      "1134689": {
+        "balanced_accuracy": 0.6849,
+        "mcc": 0.451
+      },
+      "1136170": {
+        "balanced_accuracy": 0.8819,
+        "mcc": 0.7639
+      },
+      "1136294": {
+        "balanced_accuracy": 0.9167,
+        "mcc": 0.8165
+      },
+      "1137856": {
+        "balanced_accuracy": 0.6483,
+        "mcc": 0.2967
+      },
+      "3393026": {
+        "balanced_accuracy": 0.9286,
+        "mcc": 0.8729
+      },
+      "5727467": {
+        "balanced_accuracy": 0.5417,
+        "mcc": 0.0913
+      },
+      "BSLT16": {
+        "balanced_accuracy": 0.95,
+        "mcc": 0.8783
+      }
+    },
+    "vs_pre_specified_nested_ml_balanced_accuracy": "8 wins / 0 ties / 0 losses",
+    "vs_strongest_saved_same_fold_ml_balanced_accuracy": "6 wins / 1 tie (CHEMBL1131001, 1.0 vs 1.0) / 1 loss (CHEMBL1137856, -0.0072)",
+    "vs_strongest_saved_same_fold_ml_mcc": "6 wins / 1 tie / 1 loss (same tasks)"
+  },
+  "configuration": {
+    "api_route": "group/deepseek-free",
+    "base_candidate": "v013_original8_support_adaptive_panel",
+    "base_url": "http://127.0.0.1:3425/v1",
+    "external_references": 0,
+    "final_decision": "Three-repeat fresh LLM support-sufficiency reviewer; strict majority",
+    "max_tokens": 16384,
+    "same_assay_only": true,
+    "support_gate": "Outer-training active exact-site leave-one-out coverage >= 0.70; first-stage active; no direct active same-core/key-site support",
+    "temperature": 0.0
+  },
+  "evaluation_scope": "One fixed candidate and configuration, all eight original tasks and 154 preset LOOCV molecules. The seven tasks where the support gate never triggers reuse the audited v013 predictions; only the four gate-triggered CHEMBL1136170 folds (C04/C05/C06/C15) are decided by the fresh LLM reviewer. v015 and v016 have identical 154 predictions.",
+  "git_state": {
+    "head_commit": "8f66f086337ad3980860c1fc3707b072b360b118",
+    "workspace_dirty": true
+  },
+  "limitations": [
+    "The gate threshold (0.70) and the reviewer prompt were fixed after inspecting v013 errors on these same LOOCV folds; this is a development-set result.",
+    "The reviewer LLM never disagreed with the gate's default, so the CHEMBL1136170 gain over v013 cannot be attributed to the LLM on current evidence.",
+    "The fifteen frozen validation tasks were not opened; no independent full eight-task replicate exists. An earlier v012 three-task frozen screen lost all three tasks.",
+    "Differences on CHEMBL1136294, CHEMBL1134689 and CHEMBL1136170 are one molecule wide.",
+    "AUC is ROC AUC of the LLM confidence oriented toward active; it is not a calibrated probability. The strongest ML rows for CHEMBL1137856, CHEMBL1136170 and CHEMBL1134689 have no saved score, so AUC is unavailable."
+  ],
+  "metadata_file_sha256": "abbe50fcfab8ad3cd8b667fb86349c6834f605b67cc741c884c6b4dd39af0346",
+  "metrics": {
+    "abstentions": 0,
+    "bslt16_balanced_accuracy": 1.0,
+    "bslt16_mcc": 1.0,
+    "coverage": 1.0,
+    "per_task": {
+      "1131001": {
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
+      },
+      "1134689": {
+        "balanced_accuracy": 0.7269,
+        "mcc": 0.4763
+      },
+      "1136170": {
+        "balanced_accuracy": 0.9375,
+        "mcc": 0.8874
+      },
+      "1136294": {
+        "balanced_accuracy": 0.9583,
+        "mcc": 0.9027
+      },
+      "1137856": {
+        "balanced_accuracy": 0.6411,
+        "mcc": 0.2512
+      },
+      "3393026": {
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
+      },
+      "5727467": {
+        "balanced_accuracy": 0.75,
+        "mcc": 0.5477
+      },
+      "BSLT16": {
+        "balanced_accuracy": 1.0,
+        "mcc": 1.0
+      }
+    },
+    "per_task_full": "full_metrics_audit.csv",
+    "seven_chembl_macro_balanced_accuracy": 0.8591246307135295,
+    "seven_chembl_macro_mcc": 0.7236158937534697,
+    "strongest_ml_seven_chembl_macro_balanced_accuracy": 0.8002926449686733,
+    "strongest_ml_seven_chembl_macro_mcc": 0.6131644107587706
+  },
+  "run_result_path": "results/improvement/20261209/v016_original8_support_dense_triage",
+  "source_files": [
+    {
+      "path": "environment.yml",
+      "sha256": "61df869a7b3f841208f867d567d2eb28fe4d787a6a8725c0873f3fc5d4a9d53e"
+    },
+    {
+      "path": "experiments/improvement/.DS_Store",
+      "sha256": "6923cb05ce225f2df42a079e4dfefdd7438f06090ac80887f7ac28af95144b79"
+    },
+    {
+      "path": "experiments/improvement/BROAD_PROTOCOL.md",
+      "sha256": "3feac968b55069466090e37e17d2ae17d3734b8003a60a82d7e0cc51d9e1270a"
+    },
+    {
+      "path": "experiments/improvement/CHEMBL1136170_same_assay_context.json",
+      "sha256": "8ce4d948ad722f667b386e0d98d9c9afbef206f143d42d1ea9dc74e8a9b6939d"
+    },
+    {
+      "path": "experiments/improvement/CHEMBL1143644_binding_context.json",
+      "sha256": "b9e1d015fd5136fc0c4a4971cb3147eea07d1b65efae81ae1e3501b986d5d9e6"
+    },
+    {
+      "path": "experiments/improvement/CHEMBL1143644_binding_measurements.json",
+      "sha256": "ba7e687abb833465577a36b891a5bd346697f96ec5d2dba255d026c0185f977c"
+    },
+    {
+      "path": "experiments/improvement/CHEMBL3393026_mu_binding_context.json",
+      "sha256": "fb8ca5c7076ce644da06b8e1a31395f66016fc229d0f951b485cb276e16bab45"
+    },
+    {
+      "path": "experiments/improvement/CURRENT_STATUS.md",
+      "sha256": "9cc83d6ae294b753d19a12d5c04a887aad06f6c36b5b6c5203dbf6a5122c6dff"
+    },
+    {
+      "path": "experiments/improvement/EXPANDED_SCOPE.md",
+      "sha256": "d348471f654d727f6e7e91e797ffd0a78e3f64923e4ff4b508591d7a1eb54c85"
+    },
+    {
+      "path": "experiments/improvement/EXPERIMENTS_20261126.md",
+      "sha256": "7a1fa2eb3ce1b5f2ca5f7164b01bf3b1b5a4c60fe8da9f5a3a9ae94fd62bdde5"
+    },
+    {
+      "path": "experiments/improvement/EXPERIMENTS_20261127.md",
+      "sha256": "4969113378e30cacb24b471e3a198438a00e240009d8a7fca0f5fbe849cb171e"
+    },
+    {
+      "path": "experiments/improvement/GOAL.md",
+      "sha256": "ebd52237ff4fafe36088ebac3a2feb0f4bad4b563921487d0b9e5ef6611d2ddd"
+    },
+    {
+      "path": "experiments/improvement/PROTOCOL.md",
+      "sha256": "48273dcf941426741fb14c6e605cb731d2b238d4b67b35b22dbb108de6135855"
+    },
+    {
+      "path": "experiments/improvement/PROTOCOL_STAGE2.md",
+      "sha256": "0e792d918e0437a1c19ae25843ce750bc7c540b7b5a243ab8d2650314fd9fb1f"
+    },
+    {
+      "path": "experiments/improvement/RESUME.md",
+      "sha256": "9cb70a91c770209156d0254708c864600bb0bba41091f346cee5869309d78786"
+    },
+    {
+      "path": "experiments/improvement/RESUME_HISTORY_20261127.md",
+      "sha256": "8ee5d762fcddb4c516b3bb252e017dfc74d482ada056e6a04c40436ac6948d56"
+    },
+    {
+      "path": "experiments/improvement/RESUME_HISTORY_20261207.md",
+      "sha256": "91de1f164182543f434197bf401bc0bc5861d9bf0c71e798706d82da04a4f6de"
+    },
+    {
+      "path": "experiments/improvement/RESUME_HISTORY_20261208_pre_BAcc.md",
+      "sha256": "e4ccd8276a37351b2cdfa706fee279c86ae9f036bb5f0e052739d44f6471cf73"
+    },
+    {
+      "path": "experiments/improvement/RESUME_HISTORY_20261208_pre_attachment_rpath.md",
+      "sha256": "7cf01fe7abeef3972bc8e1cbde64adb0a19fd8e874f928070aac6b884a4bfc6a"
+    },
+    {
+      "path": "experiments/improvement/RESUME_HISTORY_20261208_pre_boundary_support.md",
+      "sha256": "f508c9161a929dad84936f71d9c781341f8f02b0d1e22a6536fea1ac77f9823d"
+    },
+    {
+      "path": "experiments/improvement/adjudicate_existing_run.py",
+      "sha256": "fd049cedc7f86b9ef2069b1a78f693477bd3e1230754f5b46a0a9ed4903dba94"
+    },
+    {
+      "path": "experiments/improvement/aggregate_support_dense_candidate.py",
+      "sha256": "8372ea564cf55b949daabb8efe838feb00ee18247c69392821fbc346b63e6b1a"
+    },
+    {
+      "path": "experiments/improvement/analyze_error_cases.py",
+      "sha256": "8d081e02be547c498bd1da5f5136e33a6045b47f49022a74bf18bc086d77a3da"
+    },
+    {
+      "path": "experiments/improvement/analyze_oof_neighborhood_reliability.py",
+      "sha256": "e4f47c62e31b0b04d329564f522e8af9b2d33ca19f6e634311a04a1bb03f088a"
+    },
+    {
+      "path": "experiments/improvement/analyze_results.py",
+      "sha256": "5ac7c8f2bf238e8df2e7924f6e60fe66468b2f627338ebeae3acb17394168638"
+    },
+    {
+      "path": "experiments/improvement/archive_candidate_version.py",
+      "sha256": "09d35cda51d3c62ad0b164a1e7e9bba6944883ab0b41300a193f72416020a907"
+    },
+    {
+      "path": "experiments/improvement/assay_reference_policy.py",
+      "sha256": "2c3bad647025ef6223cd20afb10d4f2a1c89d777e570398cf39390b048f7d652"
+    },
+    {
+      "path": "experiments/improvement/audit_1143644_binding_assay.py",
+      "sha256": "68abf894cb28ea7222e6d930a0afdba494f0ddaad67a3a9437c510e770740ea1"
+    },
+    {
+      "path": "experiments/improvement/audit_6170_assay_compatibility.py",
+      "sha256": "11ed69c479ab8c4dbffb33c97dec97237995ac56f322bc46471032d61040f7fb"
+    },
+    {
+      "path": "experiments/improvement/audit_6170_internal_ml.py",
+      "sha256": "74a1593de822419d5659fd3853c3aa2a8712c98a94b14bd3993e9be230cf7092"
+    },
+    {
+      "path": "experiments/improvement/audit_6170_panel_membership.py",
+      "sha256": "49df41754c2181212732a424494a1772df6002b2db5d8317c6bfcd8f603d9d72"
+    },
+    {
+      "path": "experiments/improvement/audit_6170_pharmacophore_triad.py",
+      "sha256": "a675a71698a7978169c72bfb3ef8af2e5de1a31c3774d919de86d6f9191f62bf"
+    },
+    {
+      "path": "experiments/improvement/audit_6170_prompt_isolation.py",
+      "sha256": "f28ac1a330e8979278660f2d8fb037ca3c60ffa039580d264d72b55ac95a6cf7"
+    },
+    {
+      "path": "experiments/improvement/audit_activity_weighted_retrieval.py",
+      "sha256": "45b4fcc9303d02872aa604b83eddb4bf1ef84922d38d41ba19d2e837568de207"
+    },
+    {
+      "path": "experiments/improvement/audit_assay_adaptive_metric.py",
+      "sha256": "b07c782f3b86aa42d6bf15047e0a3ceb33a92518bd5af48aca08f761b20c49f9"
+    },
+    {
+      "path": "experiments/improvement/audit_assay_cliffs_6170.py",
+      "sha256": "5fd5f9fb7e5c2ee967e9b95c4bdaf261a8e332807d349776c0e22825d3500d65"
+    },
+    {
+      "path": "experiments/improvement/audit_atompair_retrieval_6170.py",
+      "sha256": "5c12734cce39da244c33f456493f86a110a1bbc50bece9af296d0f2b2f000e2d"
+    },
+    {
+      "path": "experiments/improvement/audit_atompair_strategy_sensitivity_6170.py",
+      "sha256": "8d165faec3166bc16f60f80e235fd8019668ae7671741b2dca2c19aea2faa394"
+    },
+    {
+      "path": "experiments/improvement/audit_bslt16_rooted_site_retrieval.py",
+      "sha256": "729bca67e4728fa0404bbb24fa8e0c0c78ff802ce278f050f87eb44d6b3caae7"
+    },
+    {
+      "path": "experiments/improvement/audit_development_assays_cached.py",
+      "sha256": "eca73a274cc12bb663fd267c44e8249c125baae16ded18218e5045f0b6824ad2"
+    },
+    {
+      "path": "experiments/improvement/audit_development_assays_full.py",
+      "sha256": "105086cede26756bb41aab7540c4366dc996bd9da8079a1fce22e3055228e995"
+    },
+    {
+      "path": "experiments/improvement/audit_development_matched.py",
+      "sha256": "92d5a2f8fee09694eb5e80cf3a9f93606eecfefa6fda2f361a9eebed8cc07a9e"
+    },
+    {
+      "path": "experiments/improvement/audit_disjoint_pairs_6170.py",
+      "sha256": "1e38febf368e082e1ec8a54ea4abfb75491f60e80ce8e89ea762d2a6d923e207"
+    },
+    {
+      "path": "experiments/improvement/audit_dpp_pair_retrieval_6170.py",
+      "sha256": "9c46b704c4746c5e04574d60b93d0f86b63ef9d5863ebbb55c937f6b7ce951f6"
+    },
+    {
+      "path": "experiments/improvement/audit_fold_local_transform_support.py",
+      "sha256": "c6a648e212ee3c40383254f2484f38e9b03f74f0a933efa5d9828d4f08bd70f3"
+    },
+    {
+      "path": "experiments/improvement/audit_foldwise_assay_mapping.py",
+      "sha256": "95a66d72fc697e2554c1962a9c7dc384c631586ebd5f06a804474f370f8e9e70"
+    },
+    {
+      "path": "experiments/improvement/audit_historical_original_evidence.py",
+      "sha256": "e27886cdd0171cf78d3ba4fea191095f1babdc78057ef9b55f9f131fd46c3be9"
+    },
+    {
+      "path": "experiments/improvement/audit_label_flip.py",
+      "sha256": "8de170e17577280daf4c05a5fce605f13497288aa47a1d74c77090df4a3633ad"
+    },
+    {
+      "path": "experiments/improvement/audit_mmp_series_coverage.py",
+      "sha256": "0881d4988407e7948dbc0552184f27e4414721816e5111e6c2031cad25391baf"
+    },
+    {
+      "path": "experiments/improvement/audit_mmr_retrieval.py",
+      "sha256": "f0c2e2db60470f2e17d3a7afe2bc3958b78bb374426e8fbb9b8bf674e75a6c04"
+    },
+    {
+      "path": "experiments/improvement/audit_mms_series_6170.py",
+      "sha256": "ccd50ded3802363a5644de0ddb57a765827e2ab5fc897c49a4c1e72047553a37"
+    },
+    {
+      "path": "experiments/improvement/audit_molformer_retrieval_6170.py",
+      "sha256": "719a62a54e34db5d92ea5a04659630d83a3f9fea396c9b8ea07b9a9c04517ad0"
+    },
+    {
+      "path": "experiments/improvement/audit_original8_external.py",
+      "sha256": "dc0334cad57b5ef625edb78d7a1bb6f9193e62ca578f283242a0cf86dd79ffe7"
+    },
+    {
+      "path": "experiments/improvement/audit_pair_order_invariance.py",
+      "sha256": "b1364145353d630e96d5b224ea228b780a7d4d30b412a8a44d454e941f7e90ce"
+    },
+    {
+      "path": "experiments/improvement/audit_pointwise_structure_6170.py",
+      "sha256": "75f19bede867f570022541d23e15affcd21996f9a83e2dd70bd771f8367d58e0"
+    },
+    {
+      "path": "experiments/improvement/audit_pparg_docking_evidence_6170.py",
+      "sha256": "43a7e77234107d0056d5fc609fd82d4521e1d2a3557491f530a48a7e491fdda3"
+    },
+    {
+      "path": "experiments/improvement/audit_rf_fragment_attribution_6170.py",
+      "sha256": "688659360636dfae2c816833852326e8620689eacd96a1c432f867380e5569de"
+    },
+    {
+      "path": "experiments/improvement/audit_rf_fragment_stability_6170.py",
+      "sha256": "ae26fbc8c8450e2e8f36e2ebb24a6582cafd3065d0cdefe05eb29df9b46f249b"
+    },
+    {
+      "path": "experiments/improvement/audit_svm_boundary_support_6170.py",
+      "sha256": "0eb6433d508482555883a1a0a31759c4d044c5ffcb2a047d0fdabae79560eb2e"
+    },
+    {
+      "path": "experiments/improvement/audit_unified_v1_noextra_candidate.py",
+      "sha256": "67256c41c899cb14d10b4f9cf03f07e6fa384f77faca80416800b9290790d4ca"
+    },
+    {
+      "path": "experiments/improvement/audit_v012_6170_1001_errors.py",
+      "sha256": "13683393d2fe9e1354260baf47220604cf19ef10ea4c3f90083f39f6f7d6f140"
+    },
+    {
+      "path": "experiments/improvement/audit_v012_broader_ml.py",
+      "sha256": "2f09620608ac6d51d7d4a377e433192c2a1ea6ffb57c88728fa402759a6a9df8"
+    },
+    {
+      "path": "experiments/improvement/audit_v012_ml_comparison.py",
+      "sha256": "b49627724023b144c8c79e348c83f827a791a5b5e4b372ff6f157a78b1896aca"
+    },
+    {
+      "path": "experiments/improvement/audit_v016_full_metrics.py",
+      "sha256": "72257bf5d69e7ced531c1b5e00c058836aa9d0c596d9d2ce28be4214de162759"
+    },
+    {
+      "path": "experiments/improvement/auxiliary_measurements.py",
+      "sha256": "f0419538144e7153f65c1040ea37139bfcf07f3f38971da95c84ae5c145d6b9b"
+    },
+    {
+      "path": "experiments/improvement/backfill_panel_controls.py",
+      "sha256": "2eb738deceb73a4fab618c72dc62ff70142241061dcc5b2f40be0cb7e6777aa0"
+    },
+    {
+      "path": "experiments/improvement/build_development26_context.py",
+      "sha256": "e75763ce5ae3f84a840e604014cf8de9b84e384cafa60903dda9797c19702f46"
+    },
+    {
+      "path": "experiments/improvement/build_v013_support_adaptive_evaluation.py",
+      "sha256": "359a0f19068278f4da0619e88af7403736509a24cc06be35e1f90eebd00e9713"
+    },
+    {
+      "path": "experiments/improvement/candidate_v002_strict_retrieval.json",
+      "sha256": "abbadff60c9727122c063b983057abaff775671e3310a22bdd67d532a25acd0f"
+    },
+    {
+      "path": "experiments/improvement/candidate_v007_stereo_gate_3393026.json",
+      "sha256": "fd565cd428e641d686c3a7a1cca746c721870bb301159b894f359a0652788a5f"
+    },
+    {
+      "path": "experiments/improvement/candidate_v008_uncertainty_vote_6170.json",
+      "sha256": "38b4f4bfd56f2286df0439b254a3fadce6e8d466b39d47fa470d2c768d2ae01b"
+    },
+    {
+      "path": "experiments/improvement/catalog.py",
+      "sha256": "a2ad03757606617618b1b16661fc9f4fabf11f7d28a3716b90762779b06d77ba"
+    },
+    {
+      "path": "experiments/improvement/check_ml_panel_sizes.py",
+      "sha256": "01c29a77b70eb702cc90e5425284597bd5dc7b4d5cd649d02a58ca1ff8b4737c"
+    },
+    {
+      "path": "experiments/improvement/compare_conflict_review_runs.py",
+      "sha256": "fccf17eb8167332fda1719f1e73073ced8b6218cee78c9c32dc2a2f5be30cb11"
+    },
+    {
+      "path": "experiments/improvement/compare_v011_replicate.py",
+      "sha256": "7f5b34582ebf9e0da4e3b263ae44960e0405aa9a0bd999070cee30f74eddb245"
+    },
+    {
+      "path": "experiments/improvement/context_1143644_threshold.json",
+      "sha256": "51bef653ff4205488187fc7d2c4985f0e65ed494706ccd8b4a879757b6da0014"
+    },
+    {
+      "path": "experiments/improvement/development26_context_with_unresolved_20261127.json",
+      "sha256": "348a465f801f757a737d923d2e36da409599a2fa0cbf31d944bb77bc183f7563"
+    },
+    {
+      "path": "experiments/improvement/development_catalogue_manifest_20261015.json",
+      "sha256": "5726b81ae23c993f06961895c090c11a5fe87a880f5212d7653f6bcd6554e3db"
+    },
+    {
+      "path": "experiments/improvement/development_panel_only_selection_20261120_v1.json",
+      "sha256": "e6ecbd8d2d4ad8844b6fdf373ddca46142e78eb4a7ceb77f2e295f83619e5c81"
+    },
+    {
+      "path": "experiments/improvement/development_pilot_measurements.json",
+      "sha256": "1a03d68346297322c49902d1209e9bfff6782c2252830282b78677b62fa3a0aa"
+    },
+    {
+      "path": "experiments/improvement/development_selection_20261120_v1.json",
+      "sha256": "d2e761e48956a4bdc32b6a73da29c39ea65c1d328490ef88abfecefd215a5b77"
+    },
+    {
+      "path": "experiments/improvement/dock_pparg_assay_set.py",
+      "sha256": "2da115a3e08ad09f1fbae31c691e7bde43a01865bee8510b5154a97511cd8e0f"
+    },
+    {
+      "path": "experiments/improvement/edge_singleton_context_20261126.json",
+      "sha256": "191212022484b478afe3a8a9f1778af2458a2ef7056fad22e61937c80f167055"
+    },
+    {
+      "path": "experiments/improvement/edge_singleton_manifest_20261126.json",
+      "sha256": "5fd52da1b2fa2e6904c70131ae79469fdda12bc65acfac2df9a897c5fc61d4e5"
+    },
+    {
+      "path": "experiments/improvement/evaluate_molformer_ml_6170.py",
+      "sha256": "01eddd22ef65704f19ad69595713b6678a7c46ca09de788995bed4e1a4829dfc"
+    },
+    {
+      "path": "experiments/improvement/feasibility.py",
+      "sha256": "e63ab3f0f3b5f6d1a868a6783095ebb3f9394b665813dd19d427d591450bbcd3"
+    },
+    {
+      "path": "experiments/improvement/fetch_development_documents.py",
+      "sha256": "50f8c3a21c1ea9e6db90d8b28f00b2ad0fff61d91ea98b171854afe6697610ed"
+    },
+    {
+      "path": "experiments/improvement/final_selection_20261120.json",
+      "sha256": "f2a1cb9369455812f89f9cc73b92adca21175f4a753af42495b3d1f015de497e"
+    },
+    {
+      "path": "experiments/improvement/freeze_assay_semantics.py",
+      "sha256": "fe47f879d7abf0df9551d6e67dbbfcbd71935e3dbd8667c1a20753856c438147"
+    },
+    {
+      "path": "experiments/improvement/literature/RETRIEVAL_LLM_EVIDENCE.md",
+      "sha256": "4bed54ab89800b34f7121625ec1323441498cd018d772706a5fb29da79c0d825"
+    },
+    {
+      "path": "experiments/improvement/literature/assay_identity_blinding_20261208.md",
+      "sha256": "9490f57245aa6b0e25ac8931f339a7e823b03c9d34df6bc20a499810452a4305"
+    },
+    {
+      "path": "experiments/improvement/literature/assay_local_landscape_retrieval_20261207.md",
+      "sha256": "3bfaf5064f58036d7521d40eb758f69f816eeacab3c1c49d282e0bd6d2f46269"
+    },
+    {
+      "path": "experiments/improvement/literature/chembl_cutoffs_and_assay_local_mmp_20261208.md",
+      "sha256": "705261aab11e78ca51b5ad46dc1e9867a98f25b8bf4d0beb5f1c1dd3043fcdb9"
+    },
+    {
+      "path": "experiments/improvement/literature/continuous_potency_margin_uncertainty_20261208.md",
+      "sha256": "ad7eef5ab0b4f87380ecacd985ad5959c3d09d1bfa0f374075f1b6d8e983e3e4"
+    },
+    {
+      "path": "experiments/improvement/literature/decision_boundary_references_20261208.md",
+      "sha256": "cc67d2043909c73822ef884ca1026fc313514748a782aee901aaf7633dd7575c"
+    },
+    {
+      "path": "experiments/improvement/literature/literature_driven_method_options_20261208.md",
+      "sha256": "69c778d58cb4eb0eabc53e0107849a5323a501f67ecf1d18f747af2675986e79"
+    },
+    {
+      "path": "experiments/improvement/literature/llm_guided_same_assay_reference_selection_20261208.md",
+      "sha256": "55bab9c77646937a706ae7ed02f41fd97939b3d627cb67694d30c7898e880859"
+    },
+    {
+      "path": "experiments/improvement/literature/molecular_graph_representation_20261208.md",
+      "sha256": "5b61e17ff6299e929feaa6dcb400c4c630fd6d8b53764ce5d33dffc652e7e186"
+    },
+    {
+      "path": "experiments/improvement/literature/molformer_assay_local_retrieval_20261208.md",
+      "sha256": "9317315b56fc37fd352d3b215aa3040be7f52e6eccb91e30ff1971c1cf5e83cb"
+    },
+    {
+      "path": "experiments/improvement/literature/neutral_label_mapping_20261208.md",
+      "sha256": "0d6ae39f13a3b273e41c813e74953c39c12fe7a37e588f0b605325a6a6677a77"
+    },
+    {
+      "path": "experiments/improvement/literature/pairwise_order_invariance_20261207.md",
+      "sha256": "bd823c7792a8dfd173817db40aa2e137a8b37e110c4d1948f694bf0a78c23ee6"
+    },
+    {
+      "path": "experiments/improvement/literature/pointwise_molecular_transfer_20261208.md",
+      "sha256": "0acbcb51672873ecd20cc67bf73a98a05090b2e397335504438f0784810800fd"
+    },
+    {
+      "path": "experiments/improvement/literature/pparg_structure_evidence_20261207.md",
+      "sha256": "53b25f4ccbe5dbf0e5caae24b6dec9e6ddd96b253f88359750a61d7f6f9ed934"
+    },
+    {
+      "path": "experiments/improvement/literature/query_adaptive_evidence_20261208.md",
+      "sha256": "c2439e8a2ff1aa24d220b809e802d06cb974a076d8ee6eebb330a504ef4ea77d"
+    },
+    {
+      "path": "experiments/improvement/literature/rf_fragment_attribution_literature_20261207.md",
+      "sha256": "8ce240b19f5be85ee11552c24906d149dcfab3ba659dabdf84b429e74c617d41"
+    },
+    {
+      "path": "experiments/improvement/literature/same_assay_oof_error_calibration_20261207.md",
+      "sha256": "c05ef15346d17772954b8a9555dbc8269900268a0915ac2dc14ae012a042ce68"
+    },
+    {
+      "path": "experiments/improvement/literature/scaffold_diverse_neighbor_uncertainty_20261208.md",
+      "sha256": "b00c0e6fec4e9ced03524183f27c9b9dc59f49e24419fe0f241922ad84f6c7d1"
+    },
+    {
+      "path": "experiments/improvement/matched_evidence.py",
+      "sha256": "b2d742f4862f890cb431c5190a66716b302d6cb1d10439e131b484e67fc196bb"
+    },
+    {
+      "path": "experiments/improvement/offline_candidates.py",
+      "sha256": "38851f390022382b55dad497e196ea0c5900456fd4fb01e951c7bc79e240df96"
+    },
+    {
+      "path": "experiments/improvement/ordinal_potency_bracket.py",
+      "sha256": "e39b11e2462f6403dcf6a92bdf84b158f65382d1e24e490b724b1337e98f2f37"
+    },
+    {
+      "path": "experiments/improvement/pairwise_llm.py",
+      "sha256": "8d2446a360afce70464da1d4279b7c13f55dfd1cc2e3a118985524f863c2604e"
+    },
+    {
+      "path": "experiments/improvement/pparg_pose_mode_evidence.py",
+      "sha256": "56a1312d6cb09327bf3aee4c53296cc9585a8fbffff518a41a1cb1e5f9d17ecc"
+    },
+    {
+      "path": "experiments/improvement/prepare_development_measurements.py",
+      "sha256": "aacf623ee908ed834e57aefcae2dcca2dd25facad7a239288bc84608d56a9d90"
+    },
+    {
+      "path": "experiments/improvement/prepare_frozen_molformer_embeddings.py",
+      "sha256": "e2b56ec6a27edd0982a7439bb8a41fcfe4e4e06e9dc9d71a5fa3eff510a9900f"
+    },
+    {
+      "path": "experiments/improvement/prepare_frozen_task_context.py",
+      "sha256": "7e1f682ac28ac2e241c9949539379bfe4092eada4dae0ee5bee9a177a35d8ee2"
+    },
+    {
+      "path": "experiments/improvement/prepare_measurements.py",
+      "sha256": "e21921f4c14db38cca9d14849fbbc057c5050e61520b92b42a3d42788ef029d7"
+    },
+    {
+      "path": "experiments/improvement/prepare_task_context.py",
+      "sha256": "83ff4a457a9366eec931579cb72a6cccbcd91508a079a6fda69ad46425798608"
+    },
+    {
+      "path": "experiments/improvement/redock_pparg_crystal.py",
+      "sha256": "1fb5065ca70d00dce014ef2aff98086a918b95893b0d79cf633527a47e9b58f6"
+    },
+    {
+      "path": "experiments/improvement/reference_llm.py",
+      "sha256": "68ce2a713e8d016cf9ebdc4f011eea5a4c7d90ff067bd80e0193e95bc7ad2c36"
+    },
+    {
+      "path": "experiments/improvement/research/20261208_scaffold_diversity_literature.md",
+      "sha256": "8059f2ca94c8cb5a4fa18295f325fbf815e34e3cc1fc8a9d92b3383eb3fff42c"
+    },
+    {
+      "path": "experiments/improvement/research_notes/activity_cliff_halogen_views_20261208.md",
+      "sha256": "e2b8308466af8d17f9d8f9906b901c7c43d9347b0cdf0acdd29c760d16d9c256"
+    },
+    {
+      "path": "experiments/improvement/research_notes/few_shot_reference_evidence_aggregation_20261208.md",
+      "sha256": "d4bc7939d5bdaf8c5e9614a7f895734bbabdbd6fad6c541b3b4f6a3616593847"
+    },
+    {
+      "path": "experiments/improvement/run_6170_internal_supplemental.py",
+      "sha256": "4103999bdd05d90b248e9f3a25c37d753ed677145faa9e4ad18f9e857bd6d4c8"
+    },
+    {
+      "path": "experiments/improvement/run_baselines.py",
+      "sha256": "1cfc97d3d40842d39032c67fe28aebd764bc2207f2db8aed9b9e99f507ee90ba"
+    },
+    {
+      "path": "experiments/improvement/run_blind_pairwise_review.py",
+      "sha256": "c2fc46777fb02724573d8037d7cad397ebd27879e4d43f419c3d74b5c956a33e"
+    },
+    {
+      "path": "experiments/improvement/run_boundary_support_pair_view.py",
+      "sha256": "6ce3806d03923d966e7ca1537f2e4cf1c87e4b3832ea89120c7394f087ff7c37"
+    },
+    {
+      "path": "experiments/improvement/run_claim_verified_evidence_6170.py",
+      "sha256": "2584f70b9d4230064efa483615efea5ca2c4f0cba84174878ab05851a6d92d9e"
+    },
+    {
+      "path": "experiments/improvement/run_crossfit_casebook_ablation_6170.py",
+      "sha256": "af6b01f2fa8c0d95e4f701b6de7fde705ad4de5ce020dffbb346ccd1c4fdc15b"
+    },
+    {
+      "path": "experiments/improvement/run_development_matched_ml.py",
+      "sha256": "9d37935f02cc2f04a80e6345e24cff30734799c23a51d80a37e93798bd78da77"
+    },
+    {
+      "path": "experiments/improvement/run_matched_ml.py",
+      "sha256": "0f7131c545563e7bd2fc08627260c218b64e0ffd93a0cce9a322d4895102e090"
+    },
+    {
+      "path": "experiments/improvement/run_offline.py",
+      "sha256": "ff555f6946797d5d73f4efa98fbafe5c4c5f74a92584d6884f884dc71629c333"
+    },
+    {
+      "path": "experiments/improvement/run_original8_fixed_matched_ml.py",
+      "sha256": "9db132e6a26e20953079e1bdc21b9d4a82a952f8a59cbe955c0798138ec4c956"
+    },
+    {
+      "path": "experiments/improvement/run_original_molact.py",
+      "sha256": "db33459c127531415f89ce0f6db471753c77c928798e7711c3dfad154fbb42f6"
+    },
+    {
+      "path": "experiments/improvement/run_pairwise_llm.py",
+      "sha256": "740ed75a069c1b77066e31c7a99d361f147f4849fd59b8abdb35f009f8db421c"
+    },
+    {
+      "path": "experiments/improvement/run_panel_pairwise_consensus.py",
+      "sha256": "93f1420dbc05d9e1ce88410d84693d9797f025ab38550359ad36fe43dba87589"
+    },
+    {
+      "path": "experiments/improvement/run_query_adaptive_priors_6170.py",
+      "sha256": "caa2038828796780a2220ee0deb0818a7c3f8cd7008cd81c696a2f7eca458989"
+    },
+    {
+      "path": "experiments/improvement/run_reference_llm.py",
+      "sha256": "da57beda951591bd37adaaf9909befd6e819f22cad3b680532fe805da20c835c"
+    },
+    {
+      "path": "experiments/improvement/run_rule_induction_pilot.py",
+      "sha256": "ae9c0c019d3f42727ed73368a91e9f8326975bbfbf8067100a313668856bc7fc"
+    },
+    {
+      "path": "experiments/improvement/run_singleton_edge_ml.py",
+      "sha256": "4057a484bbccaf913160c5ea8d92e3d5ad33b0897e8ff749a68ac884504e151d"
+    },
+    {
+      "path": "experiments/improvement/run_supplemental_ml.py",
+      "sha256": "ef92a78d270e633f330c4a08867f5d2a8b6e20e74867ac89ec683940734df3ad"
+    },
+    {
+      "path": "experiments/improvement/run_support_triage.py",
+      "sha256": "72b2d3f75f3d6c34ebc64660756d41561816cdc5a32c4ce6d00e438763b5d41c"
+    },
+    {
+      "path": "experiments/improvement/run_task_aware_evidence_6170.py",
+      "sha256": "0e213b1bf203b92cf6b1b2be5221b9d83cb22ab05fc731011e2ed77bbbb3bbaf"
+    },
+    {
+      "path": "experiments/improvement/run_v009_6170_consensus_pilot.py",
+      "sha256": "b416b1b54b67258e6bd344560ca756fec7e2937f24a98b574a265f29a7f02447"
+    },
+    {
+      "path": "experiments/improvement/run_weighted.py",
+      "sha256": "64f5032a1dd59511e9f424a74b5e22889f2d49e21ca175be69d2f41fee0b7537"
+    },
+    {
+      "path": "experiments/improvement/score_matched_ml.py",
+      "sha256": "2809242fde9f2322f534a9a90bb4d4813acc04288c3f8b2a6506e48cf37f3430"
+    },
+    {
+      "path": "experiments/improvement/summarize_1143644_evaluation.py",
+      "sha256": "778fd2c61052aa0a76591e1efa31ec02841838606401e0ec11a0c11af9d89f44"
+    },
+    {
+      "path": "experiments/improvement/summarize_3393026_same_assay.py",
+      "sha256": "1351a364ecce8adf6d6462bcec837f672e8ff0d0f0eff3b970705ecf272e4c04"
+    },
+    {
+      "path": "experiments/improvement/summarize_5727_local_pair_pilot.py",
+      "sha256": "f5db461ee5f463b19a490257df6e66d708d8009224c39bc016ed711db930bc1e"
+    },
+    {
+      "path": "experiments/improvement/summarize_6170_pairwise.py",
+      "sha256": "b82dd8862745afe9b1e75d88c2a05945296075bd4305de1b06dc3a8634e9746d"
+    },
+    {
+      "path": "experiments/improvement/summarize_6170_same_assay.py",
+      "sha256": "86f60b06c23dda75e8acfaa6b87cdb437b398ee16139cf7b020ab85c85156615"
+    },
+    {
+      "path": "experiments/improvement/summarize_activity_weighted_prompt_alignment.py",
+      "sha256": "c5cfd0bd69e8c99a3f279bbdf20f9604cda02692aeadb83cf7996bc7e289347d"
+    },
+    {
+      "path": "experiments/improvement/summarize_activity_weighted_smoke.py",
+      "sha256": "fac6d9f48da887976eb2fcaa688d266b662e6fd036bd433337627c703b3f55e0"
+    },
+    {
+      "path": "experiments/improvement/summarize_atompair_k5_smoke_6170.py",
+      "sha256": "18ea6baf47950653c935aa0fc741a62fb7f157618b600db8e82eb5d0eea05425"
+    },
+    {
+      "path": "experiments/improvement/summarize_atompair_retrieval_adjudication_6170.py",
+      "sha256": "5153dafa25b62de5ab8c078d4fc7886cf3e89015e0dd2bbe80fc00848362ef6a"
+    },
+    {
+      "path": "experiments/improvement/summarize_atompair_smoke_6170.py",
+      "sha256": "fd1a65204c7b2fadb6f28e18455614da7fa364769e84a7e4fba85b92ebd42aa3"
+    },
+    {
+      "path": "experiments/improvement/summarize_boundary_support_pilot.py",
+      "sha256": "f456179be57a72ff6d8db52b207c852fa79360cd895a3d9a73a1a8bfc5ad5bf6"
+    },
+    {
+      "path": "experiments/improvement/summarize_conflict_review_pair_pilot.py",
+      "sha256": "de785271bf045f46a4c79ec22212c858717dd032ee9633004d0fb6de190a6f99"
+    },
+    {
+      "path": "experiments/improvement/summarize_development26_weighted_retrieval_aligned.py",
+      "sha256": "0952011d985673b5c7a1be67a107c2a33f4288b86599c57d06d3554d635bb20a"
+    },
+    {
+      "path": "experiments/improvement/summarize_development_matched.py",
+      "sha256": "c53fc0d5a6ed39e4da4cf5843aa0e261282d8a1fbba33f296216c6767f0b6545"
+    },
+    {
+      "path": "experiments/improvement/summarize_original8_fixed_ml.py",
+      "sha256": "b2ba292522d1d3c1a8da231c79c6de852bf89610e763cd9bcd6520ebdb1f1616"
+    },
+    {
+      "path": "experiments/improvement/summarize_panel_review_evaluation.py",
+      "sha256": "fe026fe0738c30abf06c0739ea8d5450b48617f23f85396e31ea9370ba2038d5"
+    },
+    {
+      "path": "experiments/improvement/summarize_selection.py",
+      "sha256": "7d364ac0046ce062414cade5153819c2239054ffda32d1fda815a7d797efb167"
+    },
+    {
+      "path": "experiments/improvement/summarize_stereo_gate_evaluation.py",
+      "sha256": "8cb035240332081520b0a50d7bbbe6baf860b52ca8f1fb091857a1a528b2cea6"
+    },
+    {
+      "path": "experiments/improvement/summarize_supplemental_ml.py",
+      "sha256": "2140e6a2ee68b111faedc98489e67393b4d6aa6f1126d437c7680d741c313d8a"
+    },
+    {
+      "path": "experiments/improvement/task_aware_evidence.py",
+      "sha256": "a289ed8668afd7176323fa7a830d83ccc084a30cbf5d0362eac9634b415d5196"
+    },
+    {
+      "path": "experiments/improvement/unified_v4_20261120.json",
+      "sha256": "cc93450a5760d4f299efd40a411def777ec2ecf07b9ae311ef7a1667ce1a5f1e"
+    },
+    {
+      "path": "experiments/improvement/unified_v8_final_selection_20261120.json",
+      "sha256": "cccc201ba96789bd6122b3d08be4289ec76285198fefe9d37af003dc1c609e06"
+    },
+    {
+      "path": "experiments/improvement/validation_manifest_20261015.json",
+      "sha256": "eb1fc556ab1eb9fa97590252ee22bb0734d26ee364b14a00cee8c9d45221b220"
+    },
+    {
+      "path": "experiments/improvement/validation_selection_20261120.json",
+      "sha256": "210be51952806fea7331fdeb91f107ecbec829424be790041ffd3e7957a4f662"
+    },
+    {
+      "path": "experiments/improvement/verified_measurements.py",
+      "sha256": "d2e7b412713374e024b0dbe688f944d79aca127f1b9bf3a5c78a2018381bd5f8"
+    },
+    {
+      "path": "experiments/improvement/verify_open_release.py",
+      "sha256": "9049e3151368e3afef1defbc53715152b476e5b52db75fb4c498bd3ea41def00"
+    },
+    {
+      "path": "experiments/improvement/weighted_candidates.py",
+      "sha256": "fc04eabdadc9c8a9ed5d87c94e3d6557036c45b2781939f74ff8ab9f2d7cb285"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/README.md",
+      "sha256": "f0a11a5d92b7f324b4f6b559634f3461ca126d32b0dab2a4fc803b338237ba10"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/reproduce.py",
+      "sha256": "7ccf1b4aed24514f9427a57e10120b5fc8c4b24f4c4aec23a5c41b1b56faccd9"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/run_catalogue_validation.py",
+      "sha256": "4ecadb423f8fa86f9df6fc750c197111fa4dd553f2530ba3f86e1e9b7f9d2848"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/run_live.py",
+      "sha256": "7432b937ff559c97909274533f005e7d3ccd821a4e8f6df0f49b3a7ce2b03cf3"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/experiments/improvement/auxiliary_measurements.py",
+      "sha256": "f0419538144e7153f65c1040ea37139bfcf07f3f38971da95c84ae5c145d6b9b"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/experiments/improvement/pairwise_llm.py",
+      "sha256": "95d6127cec73310fd1c646b94fd09df9f6e8295f97f6b87678be138fd61ae4dc"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/experiments/improvement/reference_llm.py",
+      "sha256": "2f4ab20dfe1c250884238ecb353906e94d7638d903a3912bcab2459018937104"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/experiments/improvement/run_pairwise_llm.py",
+      "sha256": "00828bb81219a6c6b5061c795ecb18011defdef52e657b0ce9d44b7c0c31914e"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/experiments/improvement/run_reference_llm.py",
+      "sha256": "e65d9c4496fb5f7ee0b5708ca3e538784df0fcbd9e47640abdac85d61bd774c5"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/molactagent/__init__.py",
+      "sha256": "a05764b1907f8de8d543961974fb63f32eb54fcca4e5cdd5f51ffdf695e85106"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/molactagent/llm.py",
+      "sha256": "d99a3e8d29acc6b41a17ceb9856065da56cb630a875cc629e0aa95e4e9816b13"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source/scripts/prepare_features.py",
+      "sha256": "f9c5848a362db57ff80aee4b2f2b26a963900382b461604278d11d150161c6ca"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/source.sha256",
+      "sha256": "ee89f9c614202923cfbba94aa03f2539b21b7d6226eac3a24c2eda6e47f1d0bc"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/summarize_validation_screen.py",
+      "sha256": "f0c97769c3a45073c87d55ccec97f4ea254f471762be03eec8d656791e502bca"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_quota_panel/verified_replay.json",
+      "sha256": "40c8b22e36863b80bb87bb88e1fd654d7a4311ea4ce7f8c92e1aaaabb884ea20"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/README.md",
+      "sha256": "78ef0e4f099d529a0a8dc0e0d263c2d81a6d5cebcac3ff258fac2707733306a5"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/aggregate_rooted_site_candidate.py",
+      "sha256": "b518446dbebf7c9c861d3268ff01658cb1ec53023e6e63c7347f02ab142e7636"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/candidate_code_sha256.json",
+      "sha256": "d39de6e47cae3352dc42ffa98e74f226c4931f3b9415f396b2c98383b8460523"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/frozen_v011_source.sha256",
+      "sha256": "ee89f9c614202923cfbba94aa03f2539b21b7d6226eac3a24c2eda6e47f1d0bc"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/reproduce.py",
+      "sha256": "7ccf1b4aed24514f9427a57e10120b5fc8c4b24f4c4aec23a5c41b1b56faccd9"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/run_catalogue_validation.py",
+      "sha256": "4ecadb423f8fa86f9df6fc750c197111fa4dd553f2530ba3f86e1e9b7f9d2848"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/run_full_bslt16.py",
+      "sha256": "0016f248145bc24b3b99018f77cffb80046476c7401b534182b922e8b849a965"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/run_live.py",
+      "sha256": "7432b937ff559c97909274533f005e7d3ccd821a4e8f6df0f49b3a7ce2b03cf3"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/run_pilot.py",
+      "sha256": "3e4d587db485cc5b4786031be6b46f24cb120183c9beb51e4bb9ada19a7beef1"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/run_rooted_site_task.py",
+      "sha256": "cd7cc319ee97143fd3bc2fcf548dbebbbdbb128466278497d0835329a45845ac"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/site_evidence.py",
+      "sha256": "9ed29297bfc2c01966396813f58d3a7e87468d80a6201d283c6cf2211c8c584e"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/experiments/improvement/auxiliary_measurements.py",
+      "sha256": "f0419538144e7153f65c1040ea37139bfcf07f3f38971da95c84ae5c145d6b9b"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/experiments/improvement/pairwise_llm.py",
+      "sha256": "95d6127cec73310fd1c646b94fd09df9f6e8295f97f6b87678be138fd61ae4dc"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/experiments/improvement/reference_llm.py",
+      "sha256": "2f4ab20dfe1c250884238ecb353906e94d7638d903a3912bcab2459018937104"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/experiments/improvement/run_pairwise_llm.py",
+      "sha256": "3c4a4966627eabad036564c0fd87cea90c4d86dc3ce03b22ed8803cec09be8a7"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/experiments/improvement/run_reference_llm.py",
+      "sha256": "e65d9c4496fb5f7ee0b5708ca3e538784df0fcbd9e47640abdac85d61bd774c5"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/molactagent/__init__.py",
+      "sha256": "a05764b1907f8de8d543961974fb63f32eb54fcca4e5cdd5f51ffdf695e85106"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/molactagent/llm.py",
+      "sha256": "d99a3e8d29acc6b41a17ceb9856065da56cb630a875cc629e0aa95e4e9816b13"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source/scripts/prepare_features.py",
+      "sha256": "f9c5848a362db57ff80aee4b2f2b26a963900382b461604278d11d150161c6ca"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/source.sha256",
+      "sha256": "602165765dae2b8929f8363899689dd3310161cad7842973a163d6a5e2cd44c4"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/summarize_validation_screen.py",
+      "sha256": "f0c97769c3a45073c87d55ccec97f4ea254f471762be03eec8d656791e502bca"
+    },
+    {
+      "path": "experiments/reproductions/unified_v1_noextra_rooted_site_pilot/verified_replay.json",
+      "sha256": "40c8b22e36863b80bb87bb88e1fd654d7a4311ea4ce7f8c92e1aaaabb884ea20"
+    },
+    {
+      "path": "molactagent/.DS_Store",
+      "sha256": "20f223b3a8e06f3e32953a4d85cc2e8c326c41ba88eac82b7d46d701c22a3c59"
+    },
+    {
+      "path": "molactagent/__init__.py",
+      "sha256": "8b0eff19d13c8cad977f661dcdc8d19d4daf8dab43a2d98b46d73b51067e2990"
+    },
+    {
+      "path": "molactagent/__main__.py",
+      "sha256": "84471e997220068d2c600c0f6d85386162ce08b3ae912397f90472273cc5deef"
+    },
+    {
+      "path": "molactagent/_evidence_report.py",
+      "sha256": "75b63ef7d90cc7659dec48c9724c6e6b7648e591e0cc788f16846ec0cae4108b"
+    },
+    {
+      "path": "molactagent/agent.py",
+      "sha256": "344a189fedef2dba40892de58df28503ce334d9a99566ed669dc777fe5595b1d"
+    },
+    {
+      "path": "molactagent/cli.py",
+      "sha256": "fc1f27066becbdbfab2d82b283620a0473f68b590b9798477b9f26ae86a6316e"
+    },
+    {
+      "path": "molactagent/config.py",
+      "sha256": "adf6567e039ec104a8201dddbab4add77192f1f09a981bde7f875889df0c2e46"
+    },
+    {
+      "path": "molactagent/cross_classification.py",
+      "sha256": "b69f2b6ce83b70267acad6538da8bc1388360f7af3c4281afc2fc45ad6dcb176"
+    },
+    {
+      "path": "molactagent/datasets/__init__.py",
+      "sha256": "5377af632a1f6d643187ed4a23ff0904392d3e513eeeef47b18de71b9045961b"
+    },
+    {
+      "path": "molactagent/datasets/_loaders.py",
+      "sha256": "e6dda81e88147f5d981686605673f5c2c1aea46e17753e4c653ebedb2b9672b9"
+    },
+    {
+      "path": "molactagent/estimators/__init__.py",
+      "sha256": "35bef9f6a5f39b4161adea3be90f4a36c16c385eff331cdfb2dbb628fd908b5e"
+    },
+    {
+      "path": "molactagent/estimators/_base.py",
+      "sha256": "afb54a1634b23ed111ea575132d445f7d74bdd1be527e8dee063be82a1b9ddbe"
+    },
+    {
+      "path": "molactagent/estimators/classifier.py",
+      "sha256": "7eb6631f292b4e014be34e51d1690748bfde1a1b73d7ba659ed36d37ed3f3435"
+    },
+    {
+      "path": "molactagent/estimators/regressor.py",
+      "sha256": "9fefffb5793c0a3db76d210819588ed3d6bebfdc60daaa171e3c83778241f4c0"
+    },
+    {
+      "path": "molactagent/io.py",
+      "sha256": "0104f9c87becbcfdf26355ca7cac6b09b348520b7ed1f3e4405136f99d1432bb"
+    },
+    {
+      "path": "molactagent/llm.py",
+      "sha256": "7fec89ae06c7ab71e72474c4e044f89b96f13cc0ac4917b05d99fe307e26acf0"
+    },
+    {
+      "path": "molactagent/metrics/__init__.py",
+      "sha256": "f4a75e128ac75c42ce8b03b70be09520320c1bf151d0f3c07155a260d7694c3d"
+    },
+    {
+      "path": "molactagent/metrics/classification.py",
+      "sha256": "0542055941e86386b6cb4d9d79f649bd0ffd61aa10cba381630429268f88e99d"
+    },
+    {
+      "path": "molactagent/metrics/regression.py",
+      "sha256": "df5a8e7f5e52f54863d3a8ccfc8b680793032340ac0366a0defa1ca1cf2647b2"
+    },
+    {
+      "path": "molactagent/metrics/tables.py",
+      "sha256": "0489074bed156a379e6f278a4642b468b4ae610ae5ce89e946e3a058d1004480"
+    },
+    {
+      "path": "molactagent/neighbors.py",
+      "sha256": "5c85105581b29991eab56da7203fe8256c234b96ce9f8dac08d3e9748565067c"
+    },
+    {
+      "path": "molactagent/pipeline.py",
+      "sha256": "f4462fd95ca5530dad9518a3128e5538e857d827deef36bbd85b9b95fa6838c8"
+    },
+    {
+      "path": "molactagent/pp/__init__.py",
+      "sha256": "374131e63baa9fadebe6ef9d7f96accb45788d04ed0927b03e0b32fbf7f1f895"
+    },
+    {
+      "path": "molactagent/pp/chemistry.py",
+      "sha256": "83b0622fb1a0e78c0f575c2e9cfc2998b783e960c32e5f8151f8c967d2978f28"
+    },
+    {
+      "path": "molactagent/pp/descriptors.py",
+      "sha256": "3b8dfdd4544a9106607c136b3857cad04db142f106cfd55b9dadf13c2227ff28"
+    },
+    {
+      "path": "molactagent/pp/fingerprints.py",
+      "sha256": "df597fa82b07c9cc2d84b88c662c92b96177681e14a647a32e6b2d8f46a26019"
+    },
+    {
+      "path": "molactagent/pp/scaffold.py",
+      "sha256": "6ca542e7a85c0059815e454374803116168be5a6493e9d2615f7ac2dd0499754"
+    },
+    {
+      "path": "molactagent/pp/tabular.py",
+      "sha256": "d0f124103979eeaad68e8b72d1042377163d6c112a1c06b40432d5c2ba440071"
+    },
+    {
+      "path": "molactagent/preprocessing.py",
+      "sha256": "0f2750d254ca0628f120847cfe46431e247ab4c69904196042666063a29fda27"
+    },
+    {
+      "path": "molactagent/prompts.py",
+      "sha256": "5eece1d3d77a6076ddd8bbcaef7e09d554eb241304223b9630f2a66c372ffafe"
+    },
+    {
+      "path": "molactagent/report.py",
+      "sha256": "fcf426b635da33e39c237a5f21b1f069f45ceb1498d4df9012b42297e268b7ee"
+    },
+    {
+      "path": "molactagent/result.py",
+      "sha256": "9efb3d8da6610c5b0125c561dd31d54927522e3697d71543cb57462f3afaa0af"
+    },
+    {
+      "path": "molactagent/tl/__init__.py",
+      "sha256": "27964a180d5aee673d34b314088d5e015bcb2c854607aacc4be12d26d38ff13f"
+    },
+    {
+      "path": "molactagent/tl/attribution.py",
+      "sha256": "bf7d7c5c5718cb9ca3f5fbb3e942b6e27d80bdbe921d1ce034798d5d542d0f6a"
+    },
+    {
+      "path": "molactagent/tl/baselines.py",
+      "sha256": "1905f674a62f03e7a3bceaa7e59c86043810dca42e030ddc54940a0b21b9a9ff"
+    },
+    {
+      "path": "molactagent/tl/calibration.py",
+      "sha256": "0d7d4f4736711697cbbbeea9c0a5b406439afdb09dd3ccaf40c2791cc7198335"
+    },
+    {
+      "path": "molactagent/tl/evaluation.py",
+      "sha256": "b13aa9df7969d6742e727b79520a6503b4b7a532a37140110bcb6daf6c998e76"
+    },
+    {
+      "path": "molactagent/utils.py",
+      "sha256": "845c74a09950eea3458447dc0f222e39c1ef3be870ec998ea8f0a3caf09d5754"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "f3df78fe68873c80f56e49f1d7646b6e86c1514c198afa6c1d7faf290a6a57df"
+    },
+    {
+      "path": "tests/test_improvement_offline.py",
+      "sha256": "dc9af8ec4c90bc19ce4c4257d73d75e9e9e3904918742a1d7b3b672d8740cabe"
+    }
+  ],
+  "source_snapshot_sha256": "d51061036a536e47cf4c5c75504beb36517228758237658012546fd3aabdb628",
+  "status": "Best complete original-eight candidate. Meets the -0.05 balanced-accuracy fallback criterion against the strongest saved ML on every task; see limitations before treating the goal as closed.",
+  "title": "Support-density-gated LLM triage on the complete original eight tasks",
+  "version_id": "v016_original8_support_dense_triage"
+}

@@ -4,11 +4,11 @@
 
 **MolActAgent helps chemistry researchers decide which compounds to test next when activity data is limited.** It uses the measurements you already have to suggest a shortlist and shows which measured compounds support each recommendation.
 
-[![Release 0.10.1](https://img.shields.io/badge/release-0.10.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.10.1)
+[![Release 0.11.0](https://img.shields.io/badge/release-0.11.0-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.11.0)
 [![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
-[Project site](https://studentiz.github.io/MolActAgent/) · [Use your own assay data](#run-molactagent-on-assay-data) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md)
+[Project site](https://studentiz.github.io/MolActAgent/) · [Use your own assay data](#run-molactagent-on-assay-data) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md) · [Eight-assay v016 notebook](examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb)
 
 ## Why it matters
 
@@ -30,7 +30,7 @@ A conventional supervised classifier fits a model to labeled compounds and uses 
 Use Git and Python 3.12 for the pinned release setup. The package supports Python 3.10–3.12.
 
 ```bash
-git clone --branch v0.10.1 https://github.com/studentiz/MolActAgent.git
+git clone --branch v0.11.0 https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -86,6 +86,7 @@ MolActAgent also supports classification from precomputed numeric features, with
 - [Tutorial reference](docs/tutorial-reference.md) covers command options, Python interfaces and troubleshooting.
 - [Report guide](docs/reports.md) explains molecular and numeric outputs.
 - [Changelog](CHANGELOG.md) records algorithm and compatibility changes by release.
+- [Eight-assay v016 reproduction](examples/v016-benchmark/README.md) includes the runnable notebook, frozen input data and source required to repeat the full live LOOCV evaluation through this repository's code.
 - [Development and tests](docs/tutorial-reference.md#development-and-tests) · [Contributing](CONTRIBUTING.md)
 
 ## License

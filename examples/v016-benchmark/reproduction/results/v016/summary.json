@@ -1,0 +1,85 @@
+{
+  "status": "complete",
+  "candidate": "v016_support_dense_triage",
+  "revision_note": "v016 supersedes v015 with identical labels and headline metrics. The first v015 tables carried stale or mis-copied derived fields (CHEMBL1136170 F1 and AUC, AUC copied from balanced accuracy for the seven reused tasks, delta versus v012) and blank confidences; all values here are regenerated from molecule predictions.",
+  "scope": "All eight original tasks, fixed original LOOCV folds, same candidate configuration.",
+  "base_candidate": "v013_original8_support_adaptive_panel",
+  "support_triage_run": "results/support_triage/",
+  "support_gate": {
+    "min_active_support_coverage": 0.7,
+    "coverage_definition": "For each outer-training fold, treat every training active as a leave-one-out query and measure the fraction with a direct active same-core/key-site match. The gate is enabled only when coverage is at least the fixed threshold.",
+    "decision_policy": "If enabled, a first-stage active decision without direct active same-core/key-site support is sent to a fresh LLM support-sufficiency reviewer. The reviewer makes the final active/inactive decision; no numerical rule assigns it.",
+    "triggered_folds": [
+      {
+        "dataset": "CHEMBL1136170",
+        "fold": 3,
+        "sample_id": "C04"
+      },
+      {
+        "dataset": "CHEMBL1136170",
+        "fold": 4,
+        "sample_id": "C05"
+      },
+      {
+        "dataset": "CHEMBL1136170",
+        "fold": 5,
+        "sample_id": "C06"
+      },
+      {
+        "dataset": "CHEMBL1136170",
+        "fold": 14,
+        "sample_id": "C15"
+      }
+    ],
+    "triggered_outside_1136170": []
+  },
+  "metrics": {
+    "seven_chembl_macro_balanced_accuracy": 0.8591246307135295,
+    "seven_chembl_macro_mcc": 0.7236158937534697,
+    "bslt16_balanced_accuracy": "1.0",
+    "bslt16_mcc": "1.0",
+    "wins_ties_losses_vs_broader_ml": {
+      "wins": 6,
+      "ties": 1,
+      "losses": 1
+    },
+    "wins_ties_losses_vs_nested_ml": {
+      "wins": 8,
+      "ties": 0,
+      "losses": 0
+    }
+  },
+  "support_triage_api": {
+    "calls": 12,
+    "call_audit": {
+      "truncations": 0,
+      "http_retry_events": 0,
+      "response_models": [
+        "group/deepseek-free"
+      ],
+      "final_errors": 0
+    },
+    "route": {
+      "base_url": "http://127.0.0.1:3425/v1",
+      "api_key": "<configured>",
+      "model_name": "group/deepseek-free",
+      "max_tokens": 16384,
+      "temperature": 0.0,
+      "actual_backend_disclosed": false
+    }
+  },
+  "artifacts": {
+    "molecule_predictions": "results/v016/molecule_predictions.csv",
+    "task_metrics": "results/v016/original8_task_metrics.csv",
+    "task_comparison": "results/v016/task_comparison.csv",
+    "broader_ml_audit": "results/v016/candidate_vs_broader_ml_audit.csv",
+    "support_density_audit": "results/v016/support_density_audit.csv",
+    "triage_run": "results/support_triage/"
+  },
+  "limitations": [
+    "The support-density threshold and reviewer policy were selected during development on the original-eight folds.",
+    "The seven unchanged tasks reuse the audited v013 predictions because the fixed gate does not trigger there.",
+    "The support-triage run is a fresh three-repeat LLM evaluation, not an independent replication of v013.",
+    "The actual Magpie backend remains undisclosed."
+  ]
+}

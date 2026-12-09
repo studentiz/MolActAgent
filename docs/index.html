@@ -15,13 +15,14 @@
   <nav aria-label="Project">
     <a href="#how-it-works">How it works</a>
     <a href="#use-your-data">Get started</a>
+    <a href="#reproducible-evaluation">Evaluation</a>
     <a href="https://github.com/studentiz/MolActAgent#readme">GitHub</a>
   </nav>
 </header>
 <main id="main">
   <header class="hero wrap">
-    <h1>Decide which compounds to test next</h1>
-    <p>MolActAgent is an open-source tool for prioritizing compounds when you have limited activity data. It uses the measurements you already have to suggest a shortlist for your next experiments and shows which measured compounds support each recommendation.</p>
+    <h1>An AI agent for deciding which compounds to test next</h1>
+    <p>MolActAgent helps chemists turn a small set of bioactivity measurements into a focused shortlist for the next experiments. It compares each candidate with compounds measured in the same assay and shows the evidence behind its recommendation.</p>
     <div class="actions">
       <a class="action" href="#use-your-data">Use it with your assay data</a>
       <a class="action secondary" href="#how-it-works">See how it works</a>
@@ -54,11 +55,19 @@
       <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#run-a-live-molecular-prediction">Read the tutorial</a>
     </div>
   </section>
+
+  <section class="section wrap" id="reproducible-evaluation" aria-labelledby="evaluation-title">
+    <h2 id="evaluation-title">See the complete evaluation run</h2>
+    <div class="section-copy">
+      <p>The repository includes a Jupyter notebook that calls the public MolActAgent benchmark code against eight bioactivity tasks, records every held-out prediction and compares the fresh results with the frozen evaluation. It requires access to the configured LLM service and keeps each assay's evidence separate.</p>
+      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb">Open the eight-assay notebook</a>
+    </div>
+  </section>
 </main>
 <footer class="foot wrap">
   <a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a>
-  <a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.10.1">Release 0.10.1</a>
-  <a href="https://github.com/studentiz/MolActAgent/blob/v0.10.1/LICENSE">MIT software license</a>
+  <a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.11.0">Release 0.11.0</a>
+  <a href="https://github.com/studentiz/MolActAgent/blob/v0.11.0/LICENSE">MIT software license</a>
 </footer>
 </body>
 </html>

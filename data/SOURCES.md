@@ -53,6 +53,10 @@ The benchmark tables retain ChEMBL identifiers, activity fields, compound struct
 
 The antiTB CSV is a small classification input inherited from the source project. Before a tagged public release, maintainers should add the upstream publication or dataset URL and confirm that redistribution is permitted.
 
+## v016 BSLT16 classification task
+
+`examples/v016-benchmark/reproduction/data/BSLT16.csv` contains the 16-compound binary task supplied for public reproduction of the v016 eight-task evaluation. Its inclusion is authorized by the project maintainer. The task's assay mapping, labels, class counts and evaluation scope are recorded in the benchmark bundle's [data documentation](../examples/v016-benchmark/reproduction/docs/data.md). It is distinct from the 15-row continuous-target example under `examples/bslt/` and from the study's separate 12-reference/4-query evaluation. The software license does not change the terms attached to third-party data.
+
 ## Data hygiene
 
 Do not commit API keys, private assay records, unverified datasets, generated reports, or cached feature matrices. If a new dataset is added, document its source, version, retrieval date, transformations, license, and any restrictions in this file and its local README.

@@ -1,0 +1,554 @@
+{
+  "configuration": {
+    "model": "xgboost",
+    "package": "3.4.1",
+    "n_external": 0,
+    "data": {
+      "source": "data/improvement/paper8/CHEMBL1136170.csv",
+      "source_sha256": "b56c2bb5381cfb19712bcde6b66979e49f7bc0836dbde03c618b7cac749f4ee5",
+      "external": null,
+      "archive_sha256": "54f7e51f85bda0bbbb0893144b6c1f2e826b113b78e26b0cef3e985deb0f56f0",
+      "settings_sha256": "212ebdfeb5e33a5ccb5e430a528252c7b723e65fe0b09d5664a517903a8faf3c"
+    },
+    "code_sha256": "4103999bdd05d90b248e9f3a25c37d753ed677145faa9e4ad18f9e857bd6d4c8",
+    "feature_limit": 192,
+    "feature_sources": {
+      "experiments/improvement/run_supplemental_ml.py": "9f6967544b22c97d6a834f8a961691604ac3802fe3d16ea5e4f60e7d80c265bc",
+      "experiments/improvement/matched_evidence.py": "b2d742f4862f890cb431c5190a66716b302d6cb1d10439e131b484e67fc196bb",
+      "experiments/improvement/check_ml_panel_sizes.py": "01c29a77b70eb702cc90e5425284597bd5dc7b4d5cd649d02a58ca1ff8b4737c",
+      "experiments/improvement/reference_llm.py": "03650fade2c6eb908454ffd20b2b49483dfb5765f11497f70751b984a8e28d16",
+      "experiments/improvement/pairwise_llm.py": "79209483c10c11fec540f1fee5027c1044110372e78c8c0f59b803fdbfc8ae7e",
+      "experiments/improvement/run_baselines.py": "e66e4ac43ff84ebdcb6a068cda70247c3168c4996dba44620b7771f2777bba9f",
+      "experiments/improvement/run_matched_ml.py": "47c3ed67642292759b628054cd7857a5d123ea6c853f81023202fc73078ecc0a"
+    },
+    "search": [
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 1,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 1,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 1,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 1,
+        "min_child_weight": 1.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 2,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 2,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 2,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 2,
+        "min_child_weight": 1.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 3,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 3,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 3,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 48,
+        "learning_rate": 0.12,
+        "max_depth": 3,
+        "min_child_weight": 1.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 1,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 1,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 1,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 1,
+        "min_child_weight": 1.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 2,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 2,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 2,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 2,
+        "min_child_weight": 1.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 0.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 0.0,
+        "balance": true
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 1.0,
+        "balance": false
+      },
+      {
+        "n_estimators": 112,
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 1.0,
+        "balance": true
+      }
+    ]
+  },
+  "predictions": [
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 0,
+      "sample_id": "C01",
+      "true": "inactive",
+      "prediction": "inactive",
+      "active_probability": 0.07904227823019028,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 3,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.25
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 1,
+      "sample_id": "C02",
+      "true": "inactive",
+      "prediction": "inactive",
+      "active_probability": 0.07904227823019028,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 3,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.25
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 2,
+      "sample_id": "C03",
+      "true": "active",
+      "prediction": "active",
+      "active_probability": 0.8143100738525391,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.1259881576697424
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 3,
+      "sample_id": "C04",
+      "true": "inactive",
+      "prediction": "active",
+      "active_probability": 0.6497455835342407,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 0.0,
+          "balance": true
+        },
+        "inner_mcc": 0.3779644730092272
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 4,
+      "sample_id": "C05",
+      "true": "inactive",
+      "prediction": "inactive",
+      "active_probability": 0.3821195960044861,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 3,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.3779644730092272
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 5,
+      "sample_id": "C06",
+      "true": "inactive",
+      "prediction": "active",
+      "active_probability": 0.7557822465896606,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.3779644730092272
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 6,
+      "sample_id": "C07",
+      "true": "active",
+      "prediction": "active",
+      "active_probability": 0.6684532761573792,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.2698412698412698
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 7,
+      "sample_id": "C08",
+      "true": "active",
+      "prediction": "inactive",
+      "active_probability": 0.4199906289577484,
+      "fit": {
+        "parameters": {
+          "n_estimators": 112,
+          "learning_rate": 0.05,
+          "max_depth": 1,
+          "min_child_weight": 1.0,
+          "balance": true
+        },
+        "inner_mcc": 0.629940788348712
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 8,
+      "sample_id": "C09",
+      "true": "active",
+      "prediction": "active",
+      "active_probability": 0.670455813407898,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.3578300267477955
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 9,
+      "sample_id": "C10",
+      "true": "inactive",
+      "prediction": "inactive",
+      "active_probability": 0.07335884124040604,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.3779644730092272
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 10,
+      "sample_id": "C11",
+      "true": "inactive",
+      "prediction": "active",
+      "active_probability": 0.8079332113265991,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 1.0,
+          "balance": false
+        },
+        "inner_mcc": 0.25
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 11,
+      "sample_id": "C12",
+      "true": "active",
+      "prediction": "active",
+      "active_probability": 0.7442541122436523,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 1.0,
+          "balance": true
+        },
+        "inner_mcc": 0.23809523809523808
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 12,
+      "sample_id": "C13",
+      "true": "inactive",
+      "prediction": "active",
+      "active_probability": 0.8508446216583252,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.5
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 13,
+      "sample_id": "C14",
+      "true": "active",
+      "prediction": "active",
+      "active_probability": 0.8504652380943298,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 1,
+          "min_child_weight": 1.0,
+          "balance": false
+        },
+        "inner_mcc": 0.23809523809523808
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 14,
+      "sample_id": "C15",
+      "true": "inactive",
+      "prediction": "active",
+      "active_probability": 0.9362025260925293,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.5163977794943222
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 15,
+      "sample_id": "C16",
+      "true": "active",
+      "prediction": "inactive",
+      "active_probability": 0.09866698831319809,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.49206349206349204
+      }
+    },
+    {
+      "cohort": "original8_internal",
+      "dataset": "CHEMBL1136170",
+      "model": "xgboost",
+      "profile": "descriptors_maccs",
+      "fold": 16,
+      "sample_id": "C17",
+      "true": "active",
+      "prediction": "inactive",
+      "active_probability": 0.2037789225578308,
+      "fit": {
+        "parameters": {
+          "n_estimators": 48,
+          "learning_rate": 0.12,
+          "max_depth": 2,
+          "min_child_weight": 0.0,
+          "balance": false
+        },
+        "inner_mcc": 0.629940788348712
+      }
+    }
+  ]
+}

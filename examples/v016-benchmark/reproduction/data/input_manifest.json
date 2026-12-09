@@ -1,0 +1,82 @@
+[
+  {
+    "dataset": "CHEMBL5727467",
+    "n": 7,
+    "classes": {
+      "active": 3,
+      "inactive": 4
+    },
+    "sha256": "2c3e21ce9059434f09afe7038e0247f363c1789c164b5e2ee4c8b0eee0634738",
+    "path": "data/CHEMBL5727467.csv"
+  },
+  {
+    "dataset": "CHEMBL1137856",
+    "n": 49,
+    "classes": {
+      "active": 11,
+      "inactive": 38
+    },
+    "sha256": "eed7299cffe86f3b25ae937ca0ea77ac23438edd6dc154f4dc3334694daa4eea",
+    "path": "data/CHEMBL1137856.csv"
+  },
+  {
+    "dataset": "CHEMBL1136294",
+    "n": 20,
+    "classes": {
+      "active": 8,
+      "inactive": 12
+    },
+    "sha256": "d9ac525fbe08b138907334bd93cc4d47f0ddffaba94b02b4cc228fae640d844a",
+    "path": "data/CHEMBL1136294.csv"
+  },
+  {
+    "dataset": "CHEMBL1136170",
+    "n": 17,
+    "classes": {
+      "active": 8,
+      "inactive": 9
+    },
+    "sha256": "b56c2bb5381cfb19712bcde6b66979e49f7bc0836dbde03c618b7cac749f4ee5",
+    "path": "data/CHEMBL1136170.csv"
+  },
+  {
+    "dataset": "CHEMBL1134689",
+    "n": 24,
+    "classes": {
+      "active": 17,
+      "inactive": 7
+    },
+    "sha256": "a5de3aa449b8b2181bf1f3fa005063f457b8478f2c8ce00d8069ffe6f3306099",
+    "path": "data/CHEMBL1134689.csv"
+  },
+  {
+    "dataset": "CHEMBL3393026",
+    "n": 15,
+    "classes": {
+      "active": 8,
+      "inactive": 7
+    },
+    "sha256": "6820b25c15a9af3ec49b1f6e3b976fa8e3884e502618f85a4619ba22e9f7587b",
+    "path": "data/CHEMBL3393026.csv"
+  },
+  {
+    "dataset": "CHEMBL1131001",
+    "n": 6,
+    "classes": {
+      "active": 4,
+      "inactive": 2
+    },
+    "sha256": "43020c24626fd5b937df3dfddba9c2dd9ef5b1a1cc09e4ebdecaa2f284bc2e70",
+    "path": "data/CHEMBL1131001.csv"
+  },
+  {
+    "dataset": "BSLT16",
+    "n": 16,
+    "classes": {
+      "active": 6,
+      "inactive": 10
+    },
+    "sha256": "c069fda65bc8b5f8204ea2429dbf2323f0cb19de9df89756a39e4b290c8675a1",
+    "path": "data/BSLT16.csv"
+  }
+]
