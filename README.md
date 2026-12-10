@@ -48,13 +48,18 @@ cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[chem]" -c examples/molecular/constraints.txt
+molactagent --version
 ```
 
-Prepare `reference.csv` with id, smiles and label columns, `query.csv` with candidate IDs and structures, and `assay.txt` with the target, what was measured, test conditions, units and the rule for labeling results. Configure an AI service supported by MolActAgent; its provider gives you the service address, model name and private access key. Run:
+Prepare `reference.csv` with id, smiles and label columns, `query.csv` with candidate IDs and structures, and `assay.txt` with the target, what was measured, test conditions, units and the rule for labeling results. Configure an AI service supported by MolActAgent; its provider gives you the service address, model name and private access key. Create the settings file:
 
 ```bash
 molactagent init-config --path llm_config.jsonc
+```
 
+Enter the service address, model name and private access key supplied by your provider in `llm_config.jsonc`. Then run:
+
+```bash
 molactagent molecular \
   --reference reference.csv --test query.csv \
   --id-column id --endpoint @assay.txt \

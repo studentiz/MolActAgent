@@ -72,17 +72,19 @@ def verify_default_docs():
     tutorial = (ROOT / "docs/tutorial.md").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     site = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    for surface in (tutorial, readme, site):
-        assert __version__ in surface
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert __version__ in readme and __version__ in changelog
+    assert "releases/tag/v" not in readme + tutorial + site
     assert 'href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"' in site
 
     command_blocks = [re.findall(r"```bash\n(.*?)\n```", surface, flags=re.S) for surface in (readme, tutorial)]
-    install_commands = [next(command for command in blocks if "git clone --branch" in command) for blocks in command_blocks]
+    clone_command = "git clone https://github.com/studentiz/MolActAgent.git"
+    install_commands = [next(command for command in blocks if clone_command in command) for blocks in command_blocks]
     assert install_commands[0] == install_commands[1], "The README and tutorial setup commands differ."
-    live_commands = [
-        next(command for command in blocks if "--record assay-responses.json" in command)
-        for blocks in command_blocks
-    ]
+    live_commands = []
+    for blocks in command_blocks:
+        command = next(command for command in blocks if "--record assay-responses.json" in command)
+        live_commands.append(command[command.index("molactagent molecular"):].strip())
     assert live_commands[0] == live_commands[1], "The README and tutorial live commands differ."
     tutorial_replay = next(
         command for command in command_blocks[1] if "--replay examples/offline-molecular/responses.json" in command
