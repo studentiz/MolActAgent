@@ -10,7 +10,7 @@ pytest.importorskip("rdkit")
 
 from molactagent import _molecular_cli
 from molactagent.cli import main
-from molactagent._molecular_profiles import DEFAULT_POLICY, _LEGACY_DEFAULT_NAME
+from molactagent._molecular_profiles import DEFAULT_POLICY
 from molactagent._molecular_recording import ReplayClient
 from molactagent.molecular import MolecularClassifier
 
@@ -36,8 +36,7 @@ def test_default_default_cli_and_python_match_explicit_profile(tmp_path, monkeyp
                 "--id-column", "id", "--endpoint", "@" + str(CASE / "endpoint.txt"),
                 "--api-key", "fixture", "--base-url", "https://example.invalid/v1", "--model", client.model_name]
     outputs, hashes = [], []
-    for name, opts in (("implicit", []), ("pinned", ["--molecular-profile", DEFAULT_POLICY.name]),
-                       ("legacy", ["--molecular-profile", _LEGACY_DEFAULT_NAME])):
+    for name, opts in (("implicit", []), ("pinned", ["--molecular-profile", DEFAULT_POLICY.name])):
         path = tmp_path / name
         assert main([*cli_args, *opts, "-o", str(path), "--record", str(path / "calls.json")]) == 0
         outputs.append(json.loads((path / "predictions.json").read_text()))

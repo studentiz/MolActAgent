@@ -23,8 +23,7 @@ except ModuleNotFoundError as exc:
     raise
 
 from ._molecular_profiles import (
-    DEFAULT_MOLECULAR_PROFILE, DEFAULT_POLICY, MOLECULAR_PROFILES, normalize_molecular_profile,
-    normalize_molecular_policy,
+    DEFAULT_MOLECULAR_PROFILE, DEFAULT_POLICY, MOLECULAR_PROFILES,
 )
 from ._molecular_recording import CallRecorder, ReplayClient, digest, runtime_versions
 from .config import MOLECULAR_MAX_TOKENS
@@ -119,8 +118,6 @@ class MolecularClassifier:
         workers: int | None = None,
         policy: dict | None = None,
     ):
-        profile = normalize_molecular_profile(profile)
-        policy = normalize_molecular_policy(policy)
         if profile not in MOLECULAR_PROFILES:
             raise ValueError(f"Profile must be one of {', '.join(MOLECULAR_PROFILES)}.")
         expected_policy = asdict(DEFAULT_POLICY) if profile == DEFAULT_POLICY.name else None

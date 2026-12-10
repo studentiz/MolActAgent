@@ -1,6 +1,6 @@
 # How MolActAgent supports assay decisions
 
-MolActAgent helps researchers decide which compounds to test next when they already have some results from an assay. It builds a comparison for each candidate and shows the evidence behind its recommendation so a researcher can judge whether to spend an assay slot on it.
+MolActAgent helps researchers decide which compounds to test next when they already have results from a biological activity test, often called an assay. It compares each candidate with compounds measured in that same test and shows the evidence behind its active or inactive assessment. A reference compound is one already measured; a candidate is one whose result is not yet known.
 
 ## Molecular classification
 
@@ -10,23 +10,23 @@ The molecular classifier compares candidate structures with compounds already me
 
 Supply candidate structures, structures and activity labels for the measured compounds, and the definition of activity in your assay. MolActAgent checks that both active and inactive comparisons remain after excluding any reference with the same specified structure as the candidate. An inconclusive report can flag a gap in those comparisons.
 
-SMILES encodes a compound's structure. Include stereochemistry when it is known. MolActAgent distinguishes specified stereoisomers and uses structural fingerprints to find related compounds in each measured class. A high fingerprint similarity shows structural resemblance. How that resemblance relates to the assay still needs to be judged.
+SMILES is a compact text representation of a compound’s structure. Stereochemistry describes the three-dimensional arrangement of atoms; include it when known because two structures with the same atoms and bonds can behave differently. MolActAgent uses a computer-readable summary of atom and bond patterns (a structural fingerprint) to find related compounds in each measured group. Similarity means the structures resemble one another; it does not by itself establish the biological result.
 
 [Prepare your assay data](tutorial.md#use-your-own-data) · [Supported input fields](tutorial-reference.md#molecular-cli)
 
 ### From comparisons to a recommendation
 
-The language model compares the candidate with the selected active and inactive compounds and explains which structural differences support its judgment. MolActAgent checks the returned classes and combines usable judgments. Where the required evidence exists, additional comparisons can assess a local halogen change or stereochemistry before the final prediction is recorded. The report presents the decision, disagreements and details of the comparisons. If the evidence or responses leave the class unresolved, the report marks it inconclusive.
+A language model, an AI system trained to work with text, compares the candidate with selected active and inactive compounds and explains which structural differences support its judgment. MolActAgent checks the returned classes and combines usable judgments. Where the required evidence exists, additional comparisons can assess a local halogen change or stereochemistry before the final prediction is recorded. The report presents the decision, disagreements and details of the comparisons. If the evidence or responses leave the class unresolved, the report marks it inconclusive.
 
-In conventional supervised learning, a classifier learns from labeled compounds and uses the fitted model to predict a new compound. MolActAgent retrieves comparisons for the specific candidate and uses a pre-trained language model to assess them for the stated assay. A researcher can then check the cited structures and measured activity. The result supports experimental prioritization. Confidence in the prediction depends on the quality and coverage of the measured reference compounds.
+A conventional machine-learning classifier learns patterns from labeled compounds and applies them to a new one. MolActAgent instead retrieves measured comparisons for each specific candidate and asks a pre-trained AI language model to assess those comparisons for the stated test. A researcher can then check the cited structures and measured activity. The result supports experimental prioritization. Confidence in the prediction depends on the quality and coverage of the measured reference compounds.
 
 [Read the report](reports.md#reports-from-smiles) · [Default settings](tutorial-reference.md#default-molecular-settings)
 
-### Support review in the v016 benchmark
+### Review when local activity support is missing
 
-The v016 eight-assay benchmark adds a review step when a first-stage active call lacks direct same-core, same-key-site active support and the training assay's active class has dense local support. Support coverage is calculated by leaving each training active out in turn. A threshold selects which calls receive review; it does not assign the activity label. The final class is selected by three fresh LLM judgments using the same-assay evidence.
+In the worked bioactivity example, an additional AI judgment is included when active compounds have broad local support in that test but the candidate lacks a direct active comparison at a key structural site. This support check selects cases for review; it does not choose the final activity class. The AI model assesses the same-test chemical evidence and returns the final decision.
 
-The benchmark is tied to its frozen evaluation protocol. Its first-stage source uses the recorded classic profile for seven tasks and the adaptive profile for CHEMBL1131001. The gate threshold and reviewer prompt were selected after examining errors on these same eight tasks. The gate only selects cases for review; it does not assign their labels. In the frozen evaluation, all 12 reviewer votes were inactive, matching a separate inactive-label control. This result does not establish that the reviewer adds predictive value beyond that control. The accompanying [live Jupyter reproduction](../examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb) runs the benchmark code included in this repository, records fresh requests and compares every task with the frozen result. Those eight-task scores should not be read as independent validation or as a guarantee for a new assay.
+The [compound bioactivity walkthrough](../examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb) follows a candidate through this process and explains its measured comparisons and final classification. Results from the included biological tests do not establish performance on a different endpoint or protocol.
 
 ### Pairwise reference comparisons
 

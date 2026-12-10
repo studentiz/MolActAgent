@@ -1,67 +1,60 @@
-<p align="center"><img src="docs/assets/logo.svg" alt="MolActAgent project mark" width="76" height="76"></p>
+<p align="center"><img src="docs/assets/logo.svg" alt="MolActAgent" width="76" height="76"></p>
 
 # MolActAgent
 
-**MolActAgent helps chemistry researchers decide which compounds to test next when activity data is limited.** It uses the measurements you already have to suggest a shortlist and shows which measured compounds support each recommendation.
+**MolActAgent helps chemists decide which compounds to test next when only a few biological activity measurements are available. A biological activity test (often called an assay) measures how a compound behaves in a biological system. MolActAgent uses results from one test to compare candidate structures and returns an active or inactive assessment with the measured comparisons shown, so chemists can review the evidence before planning the next experiment.**
 
-[![Release 0.11.1](https://img.shields.io/badge/release-0.11.1-20553d)](https://github.com/studentiz/MolActAgent/releases/tag/v0.11.1)
-[![Software license MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.11.2-20553d)](CHANGELOG.md#0112--2026-12-09)
+[![License: MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
-[Project site](https://studentiz.github.io/MolActAgent/) · [Use your own assay data](#run-molactagent-on-assay-data) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md) · [Eight-assay v016 notebook](examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb)
+[Project site](https://studentiz.github.io/MolActAgent/) · [Start with your assay](#run-molactagent-on-your-assay) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md) · [Worked bioactivity example](examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb)
 
-## Why it matters
+## 🧪 The problem MolActAgent helps with
 
-Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.
+Bioactivity experiments take time, samples and specialist equipment. Early in a study, researchers may have results for only a small number of compounds. They still need to choose which candidates deserve scarce samples and laboratory time.
 
-An inactive compound on the shortlist costs an assay slot. A genuinely active compound left off the shortlist may never get tested. The shortlist gives you an evidence-based starting point to review before committing resources.
+MolActAgent turns those early measurements into a **shortlist with traceable reasons**. For each candidate, the report identifies measured compounds that support or challenge the prediction, so a chemist can review the evidence before planning the next experiment.
 
-## How it works
+## 🔎 How a decision is made
 
-MolActAgent starts with your candidate structures and compounds measured as active or inactive under comparable assay conditions. For each candidate, it finds structurally related compounds from both groups. A language model reviews the similarities and differences for your assay. MolActAgent combines several judgments and reports the recommendation, the measurements behind it and any inconclusive results.
+```mermaid
+flowchart LR
+    A[Measure compounds in a biological test] --> B[Record which met that test's activity rule]
+    B --> C[Add structures of compounds to consider]
+    C --> D[Find similar compounds measured in the same test]
+    D --> E[AI weighs the structural comparisons in the test's context]
+    E --> F[MolActAgent gives a classification and shows the comparisons]
+    F --> G[Chemist uses the evidence to prioritize the next experiment]
+```
 
-A conventional supervised classifier fits a model to labeled compounds and uses the fitted model to predict new ones. MolActAgent builds a comparison for each candidate from the measurements you supply, then asks an existing language model to judge it. The report lets you trace that specific judgment back to the measured compounds. [Full design rationale](docs/design.md) · [How to read a report](docs/reports.md)
+An AI model assesses the chemical comparisons in the context of the biological test. MolActAgent shows the measured compounds behind the assessment so a chemist can inspect the reasons. Chemical calculations help find and describe comparisons; they do not choose the final class. If the evidence or AI answers are insufficient, the result can be inconclusive.
 
-<a name="start-here"></a>
-<a name="quick-start-with-smiles"></a>
+## ⚗️ Run MolActAgent on your assay
 
-## Installation
+A reference compound is one that has already been measured; a candidate is one whose result is not yet known. SMILES is a compact text form of a chemical structure. The test description states what was measured and how results are labeled active or inactive.
 
-Use Git and Python 3.12 for the pinned release setup. The package supports Python 3.10–3.12.
+You need:
+
+- measured active and inactive compounds from the same biological test and comparable conditions;
+- candidate structures, usually as SMILES;
+- an online AI service supported by MolActAgent, plus its service address, model name and private access key.
+
+Install the package and chemistry dependencies:
 
 ```bash
-git clone --branch v0.11.1 https://github.com/studentiz/MolActAgent.git
+git clone https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[chem]" -c examples/molecular/constraints.txt
-molactagent --version
 ```
 
-[Windows setup](docs/tutorial.md#2-installing-molactagent)
-
-<a name="start-with-your-own-assay"></a>
-<a name="use-your-own-data"></a>
-
-## Run MolActAgent on assay data
-
-<a name="data-requirements"></a>
-
-| File | Contents |
-| --- | --- |
-| `reference.csv` | `id,smiles,label` for experimentally measured compounds. Include both `active` and `inactive` under comparable assay conditions. |
-| `query.csv` | `id,smiles` for the candidate structures. |
-| `assay.txt` | The measured endpoint, units, assay conditions and rules for assigning each activity label. |
-
-SMILES is a text representation of a compound's structure. Use unique IDs and keep results from different endpoints or protocols in separate runs. [Input preparation and optional measurement fields](docs/tutorial.md#use-your-own-data)
-
-<a name="configuration"></a>
-<a name="command-line-usage"></a>
-<a name="run-a-live-prediction"></a>
-
-Create a model configuration with `molactagent init-config --path llm_config.jsonc`. Fill in `api_key`, `base_url` and `model_name` for a compatible service. The service receives the assay description and selected compound data. If you want to replay a run later, keep the input files and the response recording with your lab's records. [Model configuration](docs/tutorial.md#use-a-live-model)
+Prepare `reference.csv` with id, smiles and label columns, `query.csv` with candidate IDs and structures, and `assay.txt` with the target, what was measured, test conditions, units and the rule for labeling results. Configure an AI service supported by MolActAgent; its provider gives you the service address, model name and private access key. Run:
 
 ```bash
+molactagent init-config --path llm_config.jsonc
+
 molactagent molecular \
   --reference reference.csv --test query.csv \
   --id-column id --endpoint @assay.txt \
@@ -69,26 +62,25 @@ molactagent molecular \
   --record assay-responses.json --output-dir assay-output
 ```
 
-<a name="read-the-chemistry-behind-the-decision"></a>
+Open `assay-output/report.html` to review each prediction, the measured reference compounds and the model's explanation. Keep your input files and response recording so you can replay the same assessment later. New predictions require access to the configured AI service.
 
-The command writes `assay-output/report.html` and `assay-output/predictions.json`. An inconclusive query returns exit code `4` and still produces both files. [Live-run walkthrough and recovery](docs/tutorial.md#run-your-own-candidate-batch)
+## 📓 Follow a compound from experiment to assessment
 
-<a name="run-the-same-assessment-from-python"></a>
+The Jupyter walkthrough starts with compounds measured in biological tests. It follows one candidate through comparisons with measured compounds from the same test, shows the resulting activity classification and explains the evidence in plain language. A later section gives the complete results for every included experiment.
 
-The same molecular classifier is available as `MolecularClassifier` for scripts and notebooks. [Python interface](docs/tutorial-reference.md#molecular-classifier)
+The notebook rebuilds the candidate comparisons, checks each saved AI answer against the request it belongs to, and recalculates the predictions and scores. This replay does not contact an online AI service. To assess new compounds, connect an AI service and request fresh judgments. [Open the compound bioactivity walkthrough](examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb) · [Read about the source experiments](examples/bioactivity-tutorial/reproduction/docs/data.md)
 
-## Numeric feature tables
+The included results describe only the listed experiments. They do not establish performance under a different biological test or protocol.
 
-MolActAgent also supports classification from precomputed numeric features, with two or more classes. [Numeric inputs and outputs](docs/tutorial-reference.md#numeric-table-inputs) · [Report guide](docs/reports.md#reports-from-numeric-tables)
+## 📚 Documentation
 
-## Documentation and development
-
-- [Tutorial reference](docs/tutorial-reference.md) covers command options, Python interfaces and troubleshooting.
+- [Project site](https://studentiz.github.io/MolActAgent/) explains the scientific problem and the role of MolActAgent.
+- [Tutorial](docs/tutorial.md) walks through assay inputs, live use and reports.
+- [Design rationale](docs/design.md) explains reference retrieval, AI judgments and how evidence is combined.
 - [Report guide](docs/reports.md) explains molecular and numeric outputs.
-- [Changelog](CHANGELOG.md) records algorithm and compatibility changes by release.
-- [Eight-assay v016 reproduction](examples/v016-benchmark/README.md) includes the runnable notebook, frozen input data and source required to repeat the full live LOOCV evaluation through this repository's code.
-- [Development and tests](docs/tutorial-reference.md#development-and-tests) · [Contributing](CONTRIBUTING.md)
+- [Worked bioactivity example](examples/bioactivity-tutorial/README.md) explains the data, recorded AI replies, complete results and how to request new judgments.
+- [Changelog](CHANGELOG.md) lists user-visible changes by software release.
 
-## License
+## 📄 License and citation
 
-The software is available under the MIT license. [Software license](LICENSE) · [Citation information](CITATION.cff)
+The software is available under the MIT license. Data and source records retain their own attribution and terms. See [license](LICENSE), [data sources](data/SOURCES.md) and [citation information](CITATION.cff).

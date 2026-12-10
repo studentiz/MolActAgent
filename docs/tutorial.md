@@ -1,14 +1,13 @@
 # MolActAgent tutorial
 
-Use MolActAgent when you have measured compounds from an assay and need to decide which related candidates to test next. Start with the measurements you already have and bring the candidate structures you want to assess. Review the measured comparisons before you commit sample or bench time.
+MolActAgent helps chemists choose compounds for follow-up testing when only a few results are available. An assay is a biological test with a stated target, procedure and rule for interpreting activity. A reference is a compound already measured in that test; a candidate is a compound whose result is not yet known. MolActAgent compares each candidate with measured compounds from the same test and shows the evidence behind its active or inactive assessment.
 
 - [Prepare your own assay data](#use-your-own-data)
 - [See a worked cell-assay example](https://studentiz.github.io/MolActAgent/cell-assay.html)
 - [Try the offline example](#replay-a-complete-prediction)
 - [Run a live prediction on assay data](#run-a-live-molecular-prediction)
 - [Use pairwise references](#pairwise-reference-profile)
-- [Reproduce the v016 eight-assay evaluation](#reproduce-the-v016-eight-assay-evaluation)
-- [Review an inconclusive CDK2 prediction](#optional-worked-example)
+- [Follow a worked compound assessment](#follow-a-compound-through-a-biological-test)
 - [Classify numeric tables with the Iris example](#iris-tutorial-for-numeric-tables)
 - [Find commands, configuration and Python interfaces](tutorial-reference.md)
 
@@ -24,10 +23,10 @@ SMILES is a text representation of a chemical structure. For your own assay, sta
 
 ### Install MolActAgent
 
-The following commands use Git and Python 3.12 and install version 0.11.1 with pinned chemistry dependencies.
+The following commands use Git and Python 3.12 and install the version currently available in the project repository with pinned chemistry dependencies.
 
 ```bash
-git clone --branch v0.11.1 https://github.com/studentiz/MolActAgent.git
+git clone https://github.com/studentiz/MolActAgent.git
 cd MolActAgent
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -35,9 +34,7 @@ python -m pip install -e ".[chem]" -c examples/molecular/constraints.txt
 molactagent --version
 ```
 
-In Windows PowerShell, run the same clone and `cd` commands, then use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. If PowerShell blocks activation, use `.\.venv\Scripts\python.exe -m pip` in place of `python -m pip` and `.\.venv\Scripts\molactagent.exe` in place of `molactagent`. Paste each multiline command as one line, removing the trailing backslashes.
-
-Run the examples from the `MolActAgent` folder. The package supports Python 3.10–3.12. For numeric tables alone, install with `python -m pip install -e .` in an active environment. [Optional readers and development setup](tutorial-reference.md#development-and-tests)
+Run the examples from the `MolActAgent` folder. The package supports Python 3.10–3.12. For numeric tables alone, install with `python -m pip install -e .` in an active environment. See the [command and Python reference](tutorial-reference.md) for optional readers and configuration details.
 
 ### Replay a complete prediction
 
@@ -94,17 +91,17 @@ Put the following files in the project folder. The references should share an en
 
 Use unique IDs and isomeric SMILES when the stereochemistry is known. An optional `name` column identifies compounds in the report. A `pchembl` column can supply numeric reference evidence with `--pchembl-column pchembl`. The optional `measurement` and `source_url` columns display original values and source links. Keep candidate measurements in a separate file for checking the predictions afterward. [Molecular input options](tutorial-reference.md#molecular-cli)
 
-<a name="5-setting-up-your-llm-your-ai-service"></a>
+<a name="5-setting-up-your-ai-service"></a>
 
 ### Use a live model
 
-Live predictions use a service that supports OpenAI-compatible Chat Completions. The service receives the assay description and selected compound data. Create a local settings file.
+To assess new compounds, MolActAgent sends the test description and selected chemical comparisons to an AI model through an online service. The provider must accept OpenAI-compatible chat requests, a standard way for software to send messages to an AI model. Create a local settings file for the service.
 
 ```bash
 molactagent init-config --path llm_config.jsonc
 ```
 
-In `llm_config.jsonc`, enter the service's `api_key`, API root `base_url` and `model_name`. Keep the settings file private. [Credentials, profiles, and local services](tutorial-reference.md#model-and-api-configuration)
+In the settings file, enter the service address, the model name supplied by the provider and your API key. This private key lets the program access your service; protect it like a password and keep it out of shared notebooks and public files. In the example commands, the file is named llm_config.jsonc and the CLI option --llm-config points to it. [Credentials, profiles, and local services](tutorial-reference.md#model-and-api-configuration)
 
 ### Run your own candidate batch
 
@@ -124,11 +121,20 @@ To resume an interrupted run, repeat the original command with `--resume`. Keep 
 
 ## Further molecular examples
 
-### Reproduce the v016 eight-assay evaluation
+### Follow a compound through a biological test
 
-The repository includes a Jupyter notebook that runs all 154 leave-one-out predictions with fresh model calls through the public MolActAgent source checkout. It displays complete per-task metrics for the v016 implementation and the strongest saved ML comparator, and compares the fresh run with the frozen v016 reference. The notebook requires the Magpie-compatible route `group/deepseek-free`; it does not use archived LLM replies for its predictions. The run is a development-set reproduction, not independent validation.
+To run the notebook interactively, first install JupyterLab in the Python environment created above and start it from the MolActAgent project folder:
 
-Start from the repository root with Python 3.12 and an available Jupyter kernel. Follow the setup and API instructions in the [benchmark guide](../examples/v016-benchmark/README.md), then run [the notebook](../examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb) from top to bottom. The full run makes hundreds of model calls and saves fold-level outputs and API audits under `examples/v016-benchmark/runs/`.
+```bash
+python -m pip install jupyterlab
+python -m jupyter lab
+```
+
+In the Jupyter page that opens, open examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb and choose Run All. The notebook installs the example’s chemistry dependencies, rebuilds the comparisons and checks the saved answers against the included results.
+
+The [compound bioactivity walkthrough](../examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb) starts with measured compounds, follows a candidate through comparisons with compounds from the same biological test, and explains its final classification using a structural example. It also defines the reported metrics in plain language and lists the complete results for the included experiments.
+
+The worked example uses the AI replies supplied with the project after rebuilding and checking the requests that produced them. To classify your own compounds, configure an OpenAI-compatible AI service and request fresh assessments. The [example guide](../examples/bioactivity-tutorial/README.md) describes the included measurements and their sources.
 
 ### Run the published cell assay
 
@@ -174,33 +180,10 @@ molactagent molecular \
 ```
 
 The report shows the structures and measured classes in each selected pair,
-the LLM's choice and its cited reasoning. It records uncertain or failed
+the AI model's choice and the evidence it cites. It records uncertain or failed
 calls separately. The result is `Inconclusive` if too few judgments supply a
 class or the weighted class totals tie. References must come from the same
 assay and conditions. [How pairwise decisions work](design.md#pairwise-reference-comparisons)
-
-<a id="optional-worked-example"></a>
-
-### Understand an abstention in the CDK2 example
-
-The recorded CDK2 case illustrates why a decision can remain inconclusive even when all planned model calls return valid replies. It has four references from human CDK2 inhibition assay `CHEMBL897015` and one query, `Q1`, an alias for `CHEMBL392776`. The assay file defines active as IC₅₀ at or below 100 nM (pChEMBL ≥ 7) and inactive as IC₅₀ at or above 10,000 nM (pChEMBL ≤ 5). The query CSV supplies its ID and SMILES. [ChEMBL assay](https://www.ebi.ac.uk/chembl/explore/assay/CHEMBL897015) · [Query compound](https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL392776) · [Example files](../examples/cdk2)
-
-```bash
-molactagent molecular \
-  --reference examples/cdk2/reference.csv \
-  --test examples/cdk2/query.csv \
-  --id-column id \
-  --pchembl-column pchembl \
-  --endpoint @examples/cdk2/endpoint.txt \
-  --llm-config llm_config.jsonc \
-  --molecular-profile panel --temperature 0 --max-tokens 16384 \
-  --record cdk2-responses.json \
-  --output-dir cdk2-output
-```
-
-The release recording returned `Inconclusive`. Four judgments explicitly chose `Uncertain` and one voted `active`, with zero failures. The engine needed at least three usable class votes out of five. Exit code `4` signals an inconclusive prediction after the CLI has written the full HTML and JSON. A fresh live run may return different judgments. [CDK2 report](https://studentiz.github.io/MolActAgent/cdk2-report.html)
-
-The close active reference `CHEMBL232557` measured 87 nM, near the 100 nM cutoff. At the same site in `Q1`, a bromine takes the place of the terminal hydroxyl group. The nearest inactive reference, `CHEMBL50`, measured 40,000 nM. All four references are halogen-free, so the effect of the OH-to-Br substitution remains a question for measurement.
 
 ### Replay a recorded run
 

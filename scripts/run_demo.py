@@ -1,27 +1,8 @@
+"""Shared metric and model-configuration helpers for repository scripts.
+
+For direct compound predictions, use the public ``molactagent molecular``
+command or the Python classifier documented in the project guide.
 """
-MolActAgent evaluation with scaffold split, ML baselines, and pure-LLM baseline.
-
-Usage:
-    python scripts/run_demo.py                        # default: scaffold split, 3 test samples
-    python scripts/run_demo.py --max-samples 0        # all test samples from scaffold split
-    python scripts/run_demo.py --k 3 --use-reflection  # ablation: enable multi-round reflection
-
-NOTE — only ``load_llm_config`` (used as a helper by other scripts)
-has been kept usable; the standalone ``main()`` path is NOT yet
-migrated to the multi-class label contract.
-
-The scaffold-split, ML baselines, pure-LLM baseline, and
-prediction-loop code in this file all hard-code the legacy
-``"Pos"`` / ``"Neg"`` label strings. After the multi-class refactor
-``prepare_features.build_dataset_from_dataframe`` returns ``y`` with
-the original user labels (e.g. ``"active"`` / ``"inactive"``), so
-running this script as-is would silently misclassify every sample.
-
-For binary LOOCV evaluation use the migrated
-``scripts/run_loocv_metrics.py`` (the validation path documented in
-``data/refactor_validation.md``).
-"""
-
 import argparse
 import json
 import logging
@@ -32,24 +13,12 @@ import sys
 
 def _refuse_to_run_unmigrated_main() -> None:
     print(
-        "\nERROR: scripts/run_demo.py main() has not been migrated to "
-        "the multi-class label contract. The script still assumes "
-        "``y == 'Pos'`` / ``y == 'Neg'`` throughout, but "
-        "``prepare_features.build_dataset_from_dataframe`` now returns "
-        "the original user labels (e.g. ``'active'`` / ``'inactive'``).\n\n"
-        "Use scripts/run_loocv_metrics.py instead for binary LOOCV "
-        "evaluation:\n\n"
-        "  python scripts/run_loocv_metrics.py "
-        "--csv data/antiTB_evidence_table.csv --k 3 --llm-profile deepseek\n\n"
-        "(``load_llm_config`` from this file is still safe to import "
-        "as a helper.)\n",
+        "This module supplies shared helpers and is not a prediction command. "
+        "Use the documented MolActAgent CLI for compound classification.",
         file=sys.stderr,
     )
     raise SystemExit(2)
 
-
-if __name__ == "__main__":
-    _refuse_to_run_unmigrated_main()
 import time
 
 import numpy as np

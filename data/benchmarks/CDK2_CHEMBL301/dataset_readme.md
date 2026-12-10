@@ -7,7 +7,7 @@
 - ChEMBL release date: 2025-07-28
 - Target: CHEMBL301, Cyclin-dependent kinase 2 (CDK2), Homo sapiens
 - Query filter: target_chembl_id=CHEMBL301; standard_type=IC50; standard_relation="="; pchembl_value not null; assay_type=B
-- Download cap for this pilot: at most 500 unique molecules
+- Collection limit: at most 500 unique molecules
 
 ## File
 

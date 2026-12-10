@@ -1,0 +1,65 @@
+{
+  "input_data": "All molecular structures, labels and measurements used by the reproduction are included under data/.",
+  "initial_assessments": {
+    "CHEMBL5727467": {
+      "source": "evidence/panel/CHEMBL5727467.jsonl.gz",
+      "reply_count": 36,
+      "file": "evidence/panel/CHEMBL5727467.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL1137856": {
+      "source": "evidence/panel/CHEMBL1137856.jsonl.gz",
+      "reply_count": 246,
+      "file": "evidence/panel/CHEMBL1137856.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL1136294": {
+      "source": "evidence/panel/CHEMBL1136294.jsonl.gz",
+      "reply_count": 102,
+      "file": "evidence/panel/CHEMBL1136294.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL1136170": {
+      "source": "evidence/panel/CHEMBL1136170.jsonl.gz",
+      "reply_count": 86,
+      "file": "evidence/panel/CHEMBL1136170.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL1134689": {
+      "source": "evidence/panel/CHEMBL1134689.jsonl.gz",
+      "reply_count": 120,
+      "file": "evidence/panel/CHEMBL1134689.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL3393026": {
+      "source": "evidence/panel/CHEMBL3393026.jsonl.gz",
+      "reply_count": 99,
+      "file": "evidence/panel/CHEMBL3393026.jsonl.gz",
+      "engine": "standard"
+    },
+    "CHEMBL1131001": {
+      "source": "evidence/panel/CHEMBL1131001.jsonl.gz",
+      "reply_count": 34,
+      "file": "evidence/panel/CHEMBL1131001.jsonl.gz",
+      "engine": "assay_weighted"
+    },
+    "BSLT16": {
+      "source": "evidence/panel/BSLT16.jsonl.gz",
+      "reply_count": 82,
+      "file": "evidence/panel/BSLT16.jsonl.gz",
+      "engine": "standard"
+    }
+  },
+  "additional_evidence_review": {
+    "CHEMBL1136170": {
+      "source": "evidence/reviews/requests/",
+      "folds": [
+        3,
+        4,
+        5,
+        14
+      ],
+      "saved_reply_count": 12
+    }
+  }
+}

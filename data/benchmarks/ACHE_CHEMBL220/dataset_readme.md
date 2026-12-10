@@ -7,7 +7,7 @@
 - ChEMBL release date: 2025-07-28
 - Target: CHEMBL220, Acetylcholinesterase
 - Query filter: target_chembl_id=CHEMBL220; standard_type__in=IC50; standard_relation='='; assay_type__in=B; require_pchembl=True
-- Download cap for this pilot: at most 500 unique molecules
+- Collection limit: at most 500 unique molecules
 
 ## File
 

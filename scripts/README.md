@@ -1,13 +1,10 @@
-# Development and evaluation scripts
+# Additional scripts
 
-Use the [tutorial](../docs/tutorial.md) to run MolActAgent on assay data.
-The [Python reference](../docs/tutorial-reference.md#python-interfaces) describes
-the supported classification and evaluation interfaces.
+These scripts support selected data-preparation and result-inspection tasks. For the usual compound-assessment workflow, start with the [MolActAgent tutorial](../docs/tutorial.md).
 
-- `verify_molecular_examples.py` replays the public molecular recordings offline.
-- `prepare_features.py` converts a labeled SMILES table into numeric features.
-- `run_loocv_metrics.py` runs leave-one-out evaluation for a binary classification table.
-- `split_cox2.py` prepares a scaffold-based split for a local COX-2 input table.
+- `prepare_features.py` converts labeled SMILES into numeric molecular features.
+- `run_loocv_metrics.py` evaluates a binary classification table with leave-one-molecule-out splits.
+- `split_cox2.py` prepares a scaffold-based split for a COX-2 input table.
+- `verify_molecular_examples.py` checks that included recorded examples replay correctly.
 
-Use input files you are authorized to share. Model configuration and
-generated evidence should be kept with the corresponding analysis.
+Keep the original assay inputs, settings and model responses with each assessment.

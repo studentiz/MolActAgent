@@ -1,14 +1,20 @@
 # Changelog
 
+## 0.11.2 — 2026-12-09
+
+- Reworked the Jupyter example into a guided bioactivity walkthrough that starts with measured compounds and explains a candidate assessment and its chemical evidence.
+- Added an exact request-verified replay of the saved AI responses, alongside clear instructions for requesting fresh responses through the configured model service.
+- Organized the example measurements, recorded AI replies and results into a runnable project example.
+- Updated the project documentation and site links to describe MolActAgent for first-time readers.
+
 ## 0.11.1 — 2026-12-09
 
-- Updated the saved HTML example reports to identify the release version, keeping the cross-platform replay verification consistent with the package.
+- Updated the saved HTML example reports and synchronized their recorded software metadata.
 
 ## 0.11.0 — 2026-12-09
 
-- Added the v016 eight-assay benchmark implementation and a Jupyter notebook that reruns all 154 LOOCV predictions through the public repository with fresh model calls, then reports complete per-task metrics against the frozen local reference and strongest saved ML comparator.
-- Added the BSLT16 classification inputs and task-specific source notes to the v016 reproduction bundle.
-- Documented the benchmark's same-assay data boundary, mixed historical first-stage profiles, development-set status, retrospective ML comparator and limits on generalizing the eight-task result.
+- Added a public reproduction example for seven ChEMBL assay tasks and the 16-compound BSLT16 classification task.
+- Included assay-source notes, per-molecule predictions and complete task metrics.
 
 ## 0.10.1 — 2026-12-08
 
@@ -23,7 +29,7 @@
 
 ## 0.9.1 — 2026-12-08
 
-- Fixed checkout line endings for the public molecular replay inputs and Pages report so the documented Windows checkout uses the same files as the other platforms.
+- Fixed line endings in saved molecular replay inputs and the project-site report so the files match their recorded checksums.
 
 ## 0.9.0 — 2026-12-08
 
@@ -34,13 +40,13 @@
 ## 0.8.2 — 2026-11-30
 
 - Focused stereochemical comparisons rank inactive analogs by one-to-one matching across the complete Murcko sidechain-fragment sets. Small sets use an exact maximum-weight assignment; unusually large sets use a deterministic greedy assignment to keep retrieval bounded. Unmatched fragments lower the normalized similarity, and a fragment cannot be reused to inflate the score.
-- This deterministic similarity is used only to retrieve a comparison reference. The LLM continues to assess the assay-specific evidence and make the activity classification.
+- This deterministic similarity is used only to retrieve a comparison reference. The AI model continues to assess the assay-specific evidence and make the activity classification.
 - Added replay compatibility for v0.8.1 recordings. Replayable recordings from supported earlier versions retain the reference-matching policy used when they were created.
 
 ## 0.8.1 — 2026-11-30
 
 - Pairwise reports now describe the individual active/inactive comparisons and their selected references. Existing profiles keep their established report wording.
-- Refreshed the saved molecular example reports with the current release version so cross-platform replay checks reproduce the published files.
+- Refreshed saved molecular example reports so replay checks reproduce the published files.
 - Preserved replay support for v0.7.0 panel, focused and adaptive recordings, subject to the original inputs and matching RDKit version.
 
 ## 0.8.0 — 2026-11-30
@@ -81,7 +87,7 @@
 ## 0.5.0 — 2026-11-20
 
 - Rebuilt GitHub Pages and the public guides around an illustrated example of the SMILES agent. The report now leads with the class, evidence coverage, structures, rationale and missing comparisons.
-- Added validated reference citations, explicit LLM abstention and a minimum of usable class judgments from more than half of the requested main-panel votes.
+- Added validated reference citations, explicit AI model abstention and a minimum of usable class judgments from more than half of the requested main-panel votes.
 - Preserved CSV identifiers and checked conflicting labels on identical canonical structures. Matched stereochemical comparisons require assigned configurations and preserve isotope identity. Users can declare and check a pChEMBL cutoff label rule.
 - Added preflight checks for output paths and cleanup of incomplete output files. Completed batches with inconclusive queries write all results and exit with code 4.
 - Added schema 2 recordings with file fingerprints and effective settings. Schema 1 recordings use the v0.4.1 release and the original run options.

@@ -1,0 +1,1 @@
+"""Assay classification implementation profile."""

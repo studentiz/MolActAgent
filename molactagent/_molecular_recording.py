@@ -9,10 +9,7 @@ from pathlib import Path
 from platform import python_version
 
 from . import __version__
-from ._molecular_profiles import (
-    MOLECULAR_PROFILES,
-    normalize_molecular_policy, normalize_molecular_profile,
-)
+from ._molecular_profiles import MOLECULAR_PROFILES
 
 
 class ReplayError(ValueError):
@@ -64,10 +61,6 @@ class ReplayClient:
             raise ReplayError("The recording must contain a model name.")
         self.model_name = payload["model"]
         self.settings = payload["settings"].copy()
-        if "profile" in self.settings:
-            self.settings["profile"] = normalize_molecular_profile(self.settings["profile"])
-        if "policy" in self.settings:
-            self.settings["policy"] = normalize_molecular_policy(self.settings["policy"])
         self.demonstration = payload.get("demonstration") is True
         self.command = payload.get("command")
         if self.command is not None and (

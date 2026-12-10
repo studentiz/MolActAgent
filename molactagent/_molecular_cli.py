@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from ._molecular_profiles import (
-    DEFAULT_MOLECULAR_PROFILE, DEFAULT_POLICY, MOLECULAR_PROFILES, normalize_molecular_profile,
+    DEFAULT_MOLECULAR_PROFILE, DEFAULT_POLICY, MOLECULAR_PROFILES,
 )
 from .config import MOLECULAR_MAX_TOKENS, build_llm_client, load_llm_config
 from .io import load_background, load_table
@@ -33,7 +33,7 @@ def add_molecular_parser(commands):
                         help="Check reference labels against active at or above the cutoff.")
     parser.add_argument("--endpoint", help="Assay and label definition. Use @file to read text.")
     parser.add_argument("--series", help="Optional reference compound series.")
-    parser.add_argument("--molecular-profile", type=normalize_molecular_profile, choices=MOLECULAR_PROFILES,
+    parser.add_argument("--molecular-profile", choices=MOLECULAR_PROFILES,
                         help=f"Comparison mode (default: {DEFAULT_MOLECULAR_PROFILE}).")
     parser.add_argument("--neighbors", type=int, help=f"Maximum references per class (default: {DEFAULT_POLICY.neighbors}).")
     parser.add_argument("--repeats", type=int, help=f"Main-panel judgments per query (default: {DEFAULT_POLICY.repeats}).")

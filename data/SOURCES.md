@@ -45,7 +45,7 @@ The example files are distributed with the project under its MIT license.
 
 ## ChEMBL benchmark tables
 
-The files under `data/benchmarks/` are raw evidence-table extracts from ChEMBL 36. Each dataset directory contains its target, query filters, row counts, and retrieval timestamp. ChEMBL is provided by the European Bioinformatics Institute; consult the [ChEMBL data documentation](https://www.ebi.ac.uk/chembl/) and current terms before redistributing a release.
+The files under `data/benchmarks/` are source evidence-table extracts from ChEMBL 36. Each dataset directory contains its target, query filters, row counts, and retrieval timestamp. ChEMBL is provided by the European Bioinformatics Institute; consult the [ChEMBL data documentation](https://www.ebi.ac.uk/chembl/) and current terms before redistributing a release.
 
 The benchmark tables retain ChEMBL identifiers, activity fields, compound structures, and publication metadata. They are research inputs, not clinical or regulatory data, and should not be interpreted as validated drug-discovery results.
 
@@ -53,9 +53,9 @@ The benchmark tables retain ChEMBL identifiers, activity fields, compound struct
 
 The antiTB CSV is a small classification input inherited from the source project. Before a tagged public release, maintainers should add the upstream publication or dataset URL and confirm that redistribution is permitted.
 
-## v016 BSLT16 classification task
+## Brine-shrimp activity example
 
-`examples/v016-benchmark/reproduction/data/BSLT16.csv` contains the 16-compound binary task supplied for public reproduction of the v016 eight-task evaluation. Its inclusion is authorized by the project maintainer. The task's assay mapping, labels, class counts and evaluation scope are recorded in the benchmark bundle's [data documentation](../examples/v016-benchmark/reproduction/docs/data.md). It is distinct from the 15-row continuous-target example under `examples/bslt/` and from the study's separate 12-reference/4-query evaluation. The software license does not change the terms attached to third-party data.
+`examples/bioactivity-tutorial/reproduction/data/BSLT16.csv` contains measured brine-shrimp survival labels used in the worked bioactivity example. Its source and class counts are described in the [measurement guide](../examples/bioactivity-tutorial/reproduction/docs/data.md). It is distinct from the 15-row continuous-target example under `examples/bslt/` and from the study's separate 12-reference/4-query evaluation. The software license does not change the terms attached to third-party data.
 
 ## Data hygiene
 

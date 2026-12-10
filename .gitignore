@@ -24,16 +24,9 @@ logs/
 # Generated example outputs (produced by `molactagent run`)
 examples/*/outputs/
 reports/
-examples/v016-benchmark/runs/
+examples/bioactivity-tutorial/runs/
 
-# Research / benchmark output artefacts (kept locally; not part of
-# the repo deliverable). Source CSVs are still tracked — only the
-# LOOCV / ablation OUTPUTS are ignored.
-data/loocv_*
-data/ablation_*
-data/prior_*
-data/tabpfn_*
-data/refactor_*.md
+# Generated local analysis files
 data/processed/
 data/raw/
 data/report_*.html

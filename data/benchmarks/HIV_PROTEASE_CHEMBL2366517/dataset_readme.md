@@ -7,7 +7,7 @@
 - ChEMBL release date: 2025-07-28
 - Target: CHEMBL2366517, HIV-1 protease
 - Query filter: target_chembl_id=CHEMBL2366517; standard_type__in=None; standard_relation=None; assay_type__in=None; require_pchembl=False
-- Download cap for this pilot: at most 500 unique molecules
+- Collection limit: at most 500 unique molecules
 
 ## File
 

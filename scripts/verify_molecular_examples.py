@@ -52,7 +52,7 @@ def verify_default_docs():
     import shlex
     from molactagent import __version__
     from molactagent.config import MOLECULAR_MAX_TOKENS
-    from molactagent._molecular_profiles import DEFAULT_POLICY, _LEGACY_DEFAULT_NAME
+    from molactagent._molecular_profiles import DEFAULT_POLICY
     from molactagent.molecular import MolecularClassifier
 
     reference = (ROOT / "docs/tutorial-reference.md").read_text(encoding="utf-8")
@@ -72,8 +72,6 @@ def verify_default_docs():
     tutorial = (ROOT / "docs/tutorial.md").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     site = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    for surface in (tutorial, readme, site, reference):
-        assert _LEGACY_DEFAULT_NAME not in surface
     for surface in (tutorial, readme, site):
         assert __version__ in surface
     assert 'href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"' in site
@@ -101,7 +99,7 @@ def verify_default_docs():
         assert result["run"]["policy"] == expected["run"]["policy"]
         report = (output / "report.html").read_text(encoding="utf-8")
         assert "Software demonstration" in report
-        assert "Prioritize for measurement" not in report and _LEGACY_DEFAULT_NAME not in report
+        assert "Prioritize for measurement" not in report
         assert PNG.sub(b"[PNG]", (output / "report.html").read_bytes()) == PNG.sub(
             b"[PNG]", (ROOT / "docs/offline-molecular-report.html").read_bytes())
     code = next(block for block in re.findall(r"```python\n(.*?)\n```", tutorial, flags=re.S) if 'Path("examples/offline-molecular")' in block)

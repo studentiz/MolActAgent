@@ -1,0 +1,39 @@
+{
+  "project": "MolActAgent",
+  "study": {
+    "tasks": [
+      "CHEMBL5727467",
+      "CHEMBL1137856",
+      "CHEMBL1136294",
+      "CHEMBL1136170",
+      "CHEMBL1134689",
+      "CHEMBL3393026",
+      "CHEMBL1131001",
+      "BSLT16"
+    ],
+    "molecules": 154,
+    "evaluation": "Each molecule is held out once; reference compounds are drawn only from the same assay.",
+    "assay_source_file": "data/input_manifest.json",
+    "measurements_file": "data/measurements.json"
+  },
+  "method": [
+    "Find chemically similar compounds measured in the same biological test.",
+    "Compare their structures and any available measured properties.",
+    "Ask an AI model to assess the candidate using those measured comparisons.",
+    "Combine the usable judgments and show the compounds behind each result."
+  ],
+  "llm_service": {
+    "api": "OpenAI-compatible Chat Completions",
+    "base_url": "http://127.0.0.1:3425/v1",
+    "route": "group/deepseek-free",
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "individual_backend_may_be_undisclosed": true
+  },
+  "results": {
+    "summary": "results/assay_assessment/summary.json",
+    "molecule_predictions": "results/assay_assessment/molecule_predictions.csv",
+    "task_metrics": "results/assay_assessment/task_metrics.csv",
+    "support_evidence": "results/assay_assessment/reference_support_audit.csv"
+  }
+}

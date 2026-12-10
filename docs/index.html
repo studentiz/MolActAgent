@@ -15,14 +15,14 @@
   <nav aria-label="Project">
     <a href="#how-it-works">How it works</a>
     <a href="#use-your-data">Get started</a>
-    <a href="#reproducible-evaluation">Evaluation</a>
+    <a href="#reproducible-evaluation">Worked example</a>
     <a href="https://github.com/studentiz/MolActAgent#readme">GitHub</a>
   </nav>
 </header>
 <main id="main">
   <header class="hero wrap">
     <h1>An AI agent for deciding which compounds to test next</h1>
-    <p>MolActAgent helps chemists turn a small set of bioactivity measurements into a focused shortlist for the next experiments. It compares each candidate with compounds measured in the same assay and shows the evidence behind its recommendation.</p>
+    <p>MolActAgent helps chemists decide what to test next when only a few biological activity measurements are available. A biological activity test, often called an assay, measures how a compound behaves under stated conditions. MolActAgent compares each candidate with compounds measured in that same test and shows the evidence behind its classification. Active and inactive mean only whether a compound met that test’s rule; they are not permanent labels or a promise of benefit.</p>
     <div class="actions">
       <a class="action" href="#use-your-data">Use it with your assay data</a>
       <a class="action secondary" href="#how-it-works">See how it works</a>
@@ -33,17 +33,15 @@
     <h2 id="why-title">Why the shortlist matters</h2>
     <div class="section-copy">
       <p>Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.</p>
-      <p>Testing an inactive candidate uses an assay slot. Leaving a genuinely active candidate off the shortlist can mean it never gets tested. You can review the comparisons behind the shortlist before committing samples and time.</p>
+      <p>Testing a candidate that does not meet the activity rule uses time and sample. Leaving a genuinely active candidate off the shortlist can mean it never gets tested. You can review the comparisons behind the shortlist before committing samples and time.</p>
     </div>
   </section>
 
   <section class="section wrap" id="how-it-works" aria-labelledby="method-title">
     <h2 id="method-title">How MolActAgent works</h2>
     <div class="section-copy">
-      <p>Give it the structures of your candidates and results for active and inactive compounds measured under comparable conditions. For each candidate, MolActAgent finds structurally related compounds from both groups.</p>
-      <p>A language model reviews the similarities and differences in the context of your assay. MolActAgent combines several judgments and produces a report with the recommendation, the measured compounds behind it and any inconclusive results.</p>
-      <h3>How it compares with a supervised classifier</h3>
-      <p>A conventional supervised classifier fits a model to labeled compounds and uses that fitted model to predict new ones. MolActAgent builds a comparison anew for each candidate from the measurements you supply. It uses an existing language model to assess the comparison and records the evidence for that specific decision.</p>
+      <p>Start with compounds already measured in one biological test and the structures of compounds you may test next. MolActAgent finds chemically similar measured compounds from that same test, including results on both sides of its active/inactive rule.</p>
+      <p>An AI model weighs the structural similarities and differences in the test’s context. MolActAgent combines its judgments into a classification and shows the measured compounds behind that decision. Because activity depends on what was measured and under which conditions, measurements from different tests are kept separate.</p>
       <a href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md">Read the design rationale</a>
     </div>
   </section>
@@ -51,23 +49,23 @@
   <section class="section start wrap" id="use-your-data" aria-labelledby="start-title">
     <h2 id="start-title">Start with the data you already have</h2>
     <div class="section-copy">
-      <p>Prepare a list of measured compounds, a list of candidates and a short description of how your assay defines activity. The tutorial walks through setup, running the tool and reading the report.</p>
+      <p>Prepare a list of measured compounds, a list of candidates and a short description of how your assay defines activity. The tutorial explains the inputs, walks through a worked example and shows how to read the report.</p>
       <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#run-a-live-molecular-prediction">Read the tutorial</a>
     </div>
   </section>
 
   <section class="section wrap" id="reproducible-evaluation" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title">See the complete evaluation run</h2>
+    <h2 id="evaluation-title">See the evidence behind a decision</h2>
     <div class="section-copy">
-      <p>The repository includes a Jupyter notebook that calls the public MolActAgent benchmark code against eight bioactivity tasks, records every held-out prediction and compares the fresh results with the frozen evaluation. It requires access to the configured LLM service and keeps each assay's evidence separate.</p>
-      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/examples/v016-benchmark/V016_full_eight_dataset_reproduction.ipynb">Open the eight-assay notebook</a>
+      <p>Start with compounds measured in a biological test. Follow a candidate as MolActAgent compares its structure with measured compounds from the same test, forms an activity classification and shows the chemical evidence behind it. The walkthrough explains the result in plain language and includes the complete measurements for its worked examples.</p>
+      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb">Explore a worked compound assessment</a>
     </div>
   </section>
 </main>
 <footer class="foot wrap">
   <a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a>
-  <a href="https://github.com/studentiz/MolActAgent/releases/tag/v0.11.1">Release 0.11.1</a>
-  <a href="https://github.com/studentiz/MolActAgent/blob/v0.11.1/LICENSE">MIT software license</a>
+  <a href="https://github.com/studentiz/MolActAgent">Source code</a>
+  <a href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE">MIT software license</a>
 </footer>
 </body>
 </html>

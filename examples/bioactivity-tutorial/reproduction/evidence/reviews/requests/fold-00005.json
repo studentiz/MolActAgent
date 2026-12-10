@@ -1,0 +1,131 @@
+{
+  "fold": 5,
+  "sample_id": "C06",
+  "active_support_coverage": 0.875,
+  "support_status": {
+    "exact_core_reference_count": 0,
+    "key_site": null,
+    "query_key_value": null,
+    "direct_active_match": false,
+    "direct_inactive_match": false,
+    "active_key_values": [],
+    "inactive_key_values": []
+  },
+  "support_text": "LOCAL-SITE SUPPORT (outer-training references only; descriptive)\nNo exact-core measured reference is available for the test.\nNearest active core edit: C17 (pChEMBL=7.240, Morgan_Tanimoto=0.860).\nNearest inactive core edit: C05 (pChEMBL=6.710, Morgan_Tanimoto=0.828).\nA core edit is an analogical boundary, not a direct same-core measurement. Do not treat it as equivalent to the test's unmeasured local change.",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the final assay triage reviewer. A first-stage panel has proposed active. You must decide whether the query's exact local structural change is sufficiently supported by measured same-assay active evidence to promote it as active. Exact same-core/key-site active support is direct evidence. A core edit or an unseen R-group is only an extrapolation. Do not use known-drug identity, PPAR pharmacology, or general target associations. Use the measured same-assay references and the structural support table. Do not use the reference count as a vote. Return one JSON object only."
+    },
+    {
+      "role": "user",
+      "content": "TASK\nEndpoint: PPAR-gamma binding/agonist series; supplied labels use pChEMBL >= 7 as active.\nChemical series: Synthetic thiazolidine derivatives.\n\nQUERY\nSMILES: CCCc1cc(Oc2ccccc2)ccc1OCCCOc1ccc(C2SC(=O)NC2=O)cc1\nMurcko scaffold: O=C1NC(=O)C(c2ccc(OCCCOc3ccc(Oc4ccccc4)cc3)cc2)S1\nProperties: {\"BertzCT\": 1117.6241814715331, \"Chi0v\": 19.807073729108783, \"Chi1v\": 12.22966947771447, \"FractionCSP3\": 0.25925925925925924, \"HallKierAlpha\": -3.4499999999999993, \"HeavyAtomCount\": 34.0, \"Kappa1\": 23.699606544050862, \"Kappa2\": 11.60895018923488, \"Kappa3\": 6.321141615514707, \"LabuteASA\": 203.16089150524672, \"MaxEStateIndex\": 11.791913687690311, \"MinEStateIndex\": -0.4891223632584347, \"MolLogP\": 6.303400000000005, \"MolWt\": 477.58200000000016, \"NHOHCount\": 1.0, \"NOCount\": 6.0, \"NumAliphaticRings\": 1.0, \"NumAromaticRings\": 3.0, \"NumHAcceptors\": 6.0, \"NumHDonors\": 1.0, \"NumHeteroatoms\": 7.0, \"NumRotatableBonds\": 11.0, \"NumValenceElectrons\": 176.0, \"RingCount\": 4.0, \"TPSA\": 73.86000000000001, \"qed\": 0.32663666160438176}\n\nFIRST-STAGE PANEL\nlabel=active; confidence=0.672\nThis is provisional and may be an extrapolation.\n\nSTRUCTURAL SUPPORT AUDIT\nLOCAL-SITE SUPPORT (outer-training references only; descriptive)\nNo exact-core measured reference is available for the test.\nNearest active core edit: C17 (pChEMBL=7.240, Morgan_Tanimoto=0.860).\nNearest inactive core edit: C05 (pChEMBL=6.710, Morgan_Tanimoto=0.828).\nA core edit is an analogical boundary, not a direct same-core measurement. Do not treat it as equivalent to the test's unmeasured local change.\n\nNEAREST MEASURED SAME-ASSAY REFERENCES\n- active; pChEMBL=7.240; Tanimoto=0.860; same_Murcko=False; SMILES=CCCc1cc(Oc2ccccc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- active; pChEMBL=7.520; Tanimoto=0.770; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(O)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- active; pChEMBL=7.140; Tanimoto=0.758; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(Cl)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- active; pChEMBL=7.110; Tanimoto=0.758; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(F)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- active; pChEMBL=7.190; Tanimoto=0.719; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(Cl)c(Cl)c2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- active; pChEMBL=7.250; Tanimoto=0.697; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(Cl)c(C)c2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.710; Tanimoto=0.828; same_Murcko=False; SMILES=CCCc1cc(Oc2ccccc2)ccc1OCCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.650; Tanimoto=0.803; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(-c3ccccc3)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.520; Tanimoto=0.770; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(OC)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.480; Tanimoto=0.750; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(C3CCCC3)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.770; Tanimoto=0.734; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(C(C)C)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n- inactive; pChEMBL=6.470; Tanimoto=0.734; same_Murcko=False; SMILES=CCCc1cc(Oc2ccc(C(C)(C)C)cc2)ccc1OCCCOc1cccc(C2SC(=O)NC2=O)c1\n\nDECISION POLICY\nChoose active only if the measured same-assay evidence directly covers the\nquery's local change. If the exact key site is unseen in the active class, or\nthe active proposal depends on a core edit, choose inactive unless a measured\nmatched pair directly supports the query's change. This is an operational\ntriage decision, not a claim that an unsupported molecule is intrinsically\ninactive. If the exact key site is unseen in both classes, do not promote the\nquery to active from broad similarity alone.\n\nOUTPUT (JSON only)\n{\n  \"choice\": \"active\" or \"inactive\",\n  \"confidence\": 0.0 to 1.0,\n  \"direct_active_support\": \"none or the exact reference/support\",\n  \"decisive_reason\": \"one or two sentences\"\n}\n"
+    }
+  ],
+  "reviews": [
+    {
+      "repeat": 0,
+      "parsed": {
+        "choice": "inactive",
+        "confidence": 0.62,
+        "direct_active_support": "none",
+        "decisive_reason": "Every measured active (including the nearest, pChEMBL=7.240, Tanimoto=0.860) places the thiazolidinedione meta to the ether linker on the distal ring (Oc1cccc(...)c1), whereas the query places it para (Oc1ccc(...)cc1); this positional-isomer core edit is unmeasured in both classes. Active promotion would therefore rest on an analogical boundary (core edit), not direct same-site evidence."
+      },
+      "attempts": [
+        {
+          "accepted": true,
+          "error": null,
+          "call": {
+            "call_id": 7,
+            "tag": "CHEMBL1136170:5:assay_review:r0:a0",
+            "elapsed_s": 17.26,
+            "prompt_tokens": 1756,
+            "completion_tokens": 1544,
+            "prompt_chars": 4388,
+            "response_chars": 498,
+            "truncated": false,
+            "finish_reason": "stop",
+            "response_model": "group/deepseek-free",
+            "system_fingerprint": null,
+            "http_attempts": 1,
+            "retry_failures": []
+          },
+          "raw_response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.62,\n  \"direct_active_support\": \"none\",\n  \"decisive_reason\": \"Every measured active (including the nearest, pChEMBL=7.240, Tanimoto=0.860) places the thiazolidinedione meta to the ether linker on the distal ring (Oc1cccc(...)c1), whereas the query places it para (Oc1ccc(...)cc1); this positional-isomer core edit is unmeasured in both classes. Active promotion would therefore rest on an analogical boundary (core edit), not direct same-site evidence.\"\n}"
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "parsed": {
+        "choice": "inactive",
+        "confidence": 0.68,
+        "direct_active_support": "none — nearest active C17 (pChEMBL=7.240, Tanimoto=0.860) shares the left aryl-phenoxy-propoxy chain but places the thiazolidinedione meta on the terminal ring, whereas the query places it para (distinct Murcko scaffold; same_Murcko=False for all references)",
+        "decisive_reason": "The query's local change is a regioisomeric core edit (para vs meta TZD placement) that is unmeasured in the active class; every active reference has the meta arrangement and none shares the query's Murcko scaffold. No matched pair isolates or supports the meta-to-para shift, so the active proposal is an analogical extrapolation across a core boundary rather than direct same-core evidence."
+      },
+      "attempts": [
+        {
+          "accepted": true,
+          "error": null,
+          "call": {
+            "call_id": 8,
+            "tag": "CHEMBL1136170:5:assay_review:r1:a0",
+            "elapsed_s": 49.34,
+            "prompt_tokens": 1756,
+            "completion_tokens": 4428,
+            "prompt_chars": 4388,
+            "response_chars": 754,
+            "truncated": false,
+            "finish_reason": "stop",
+            "response_model": "group/deepseek-free",
+            "system_fingerprint": null,
+            "http_attempts": 1,
+            "retry_failures": []
+          },
+          "raw_response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.68,\n  \"direct_active_support\": \"none — nearest active C17 (pChEMBL=7.240, Tanimoto=0.860) shares the left aryl-phenoxy-propoxy chain but places the thiazolidinedione meta on the terminal ring, whereas the query places it para (distinct Murcko scaffold; same_Murcko=False for all references)\",\n  \"decisive_reason\": \"The query's local change is a regioisomeric core edit (para vs meta TZD placement) that is unmeasured in the active class; every active reference has the meta arrangement and none shares the query's Murcko scaffold. No matched pair isolates or supports the meta-to-para shift, so the active proposal is an analogical extrapolation across a core boundary rather than direct same-core evidence.\"\n}"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "parsed": {
+        "choice": "inactive",
+        "confidence": 0.78,
+        "direct_active_support": "none — nearest active (C17, pChEMBL=7.240, Tanimoto=0.860, same_Murcko=False) shares the left aryl and 3-carbon linker but is a core regioisomer with the thiazolidinedione meta, not para, to the propoxy chain",
+        "decisive_reason": "Every measured same-assay reference, active and inactive, places the thiazolidinedione meta to the propoxy linker, whereas the query is the para regioisomer, so the query's exact core/key-site arrangement is unmeasured. The active proposal rests entirely on the C17 meta-to-para core edit (Tanimoto 0.860) with no matched pair covering that shift, which is an extrapolation rather than direct support."
+      },
+      "attempts": [
+        {
+          "accepted": true,
+          "error": null,
+          "call": {
+            "call_id": 9,
+            "tag": "CHEMBL1136170:5:assay_review:r2:a0",
+            "elapsed_s": 88.23,
+            "prompt_tokens": 1756,
+            "completion_tokens": 8714,
+            "prompt_chars": 4388,
+            "response_chars": 713,
+            "truncated": false,
+            "finish_reason": "stop",
+            "response_model": "group/deepseek-free",
+            "system_fingerprint": null,
+            "http_attempts": 1,
+            "retry_failures": []
+          },
+          "raw_response": "{\n  \"choice\": \"inactive\",\n  \"confidence\": 0.78,\n  \"direct_active_support\": \"none — nearest active (C17, pChEMBL=7.240, Tanimoto=0.860, same_Murcko=False) shares the left aryl and 3-carbon linker but is a core regioisomer with the thiazolidinedione meta, not para, to the propoxy chain\",\n  \"decisive_reason\": \"Every measured same-assay reference, active and inactive, places the thiazolidinedione meta to the propoxy linker, whereas the query is the para regioisomer, so the query's exact core/key-site arrangement is unmeasured. The active proposal rests entirely on the C17 meta-to-para core edit (Tanimoto 0.860) with no matched pair covering that shift, which is an extrapolation rather than direct support.\"\n}"
+        }
+      ]
+    }
+  ],
+  "aggregation": {
+    "requested_repeats": 3,
+    "valid_repeats": 3,
+    "required_votes": 2,
+    "vote_counts": {
+      "inactive": 3
+    },
+    "selected_label": "inactive",
+    "selected_confidence": 0.6933333333333334,
+    "failed": false
+  }
+}

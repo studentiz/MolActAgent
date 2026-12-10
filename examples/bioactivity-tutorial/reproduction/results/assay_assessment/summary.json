@@ -1,0 +1,9 @@
+{
+  "datasets": 8,
+  "molecules": 154,
+  "seven_chembl_macro_balanced_accuracy": 0.8591246307135295,
+  "seven_chembl_macro_mcc": 0.7236158937534698,
+  "bslt16_balanced_accuracy": 1.0,
+  "bslt16_mcc": 1.0,
+  "abstentions": 0
+}

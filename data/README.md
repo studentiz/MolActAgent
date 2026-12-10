@@ -7,7 +7,7 @@ This directory contains small, reproducible inputs for MolActAgent's chemistry e
 | Path | Purpose |
 | --- | --- |
 | `antiTB_evidence_table.csv` | Small binary activity-classification example. |
-| `benchmarks/` | Raw ChEMBL evidence tables used for chemistry benchmark experiments. |
+| `benchmarks/` | ChEMBL source tables retained for assay provenance and reference checking. |
 
 Generated LOOCV results, reports, temporary tables, cached features, and downloaded raw sources are intentionally excluded from the public working tree and are covered by `.gitignore`.
 

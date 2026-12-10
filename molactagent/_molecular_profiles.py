@@ -30,15 +30,4 @@ class DefaultMolecularPolicy:
 
 DEFAULT_POLICY = DefaultMolecularPolicy()
 DEFAULT_MOLECULAR_PROFILE = DEFAULT_POLICY.name
-_LEGACY_DEFAULT_NAME = "unified_v7_final_r5_noextra_two_votes"
 MOLECULAR_PROFILES = (DEFAULT_MOLECULAR_PROFILE, "panel", "focused", "adaptive", "pairwise")
-
-
-def normalize_molecular_profile(profile: str) -> str:
-    return DEFAULT_MOLECULAR_PROFILE if profile == _LEGACY_DEFAULT_NAME else profile
-
-
-def normalize_molecular_policy(policy):
-    if isinstance(policy, dict) and policy.get("name") == _LEGACY_DEFAULT_NAME:
-        return {**policy, "name": DEFAULT_MOLECULAR_PROFILE}
-    return policy

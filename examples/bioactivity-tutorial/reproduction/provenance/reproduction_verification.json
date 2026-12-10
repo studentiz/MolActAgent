@@ -1,0 +1,50 @@
+{
+  "status": "reproduced",
+  "method": "saved_response_replay",
+  "tasks": 8,
+  "molecules": 154,
+  "llm_route": {
+    "base_url": "http://127.0.0.1:3425/v1",
+    "model_name": "group/deepseek-free",
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "individual_backend_disclosed": false
+  },
+  "main_judgments": {
+    "recorded_attempts": 805,
+    "request_hash_matches": 805,
+    "truncated_attempts": 5,
+    "transport_retries": 5,
+    "format_retries": 4,
+    "reported_route": [
+      "group/deepseek-free"
+    ]
+  },
+  "additional_evidence_review": {
+    "calls": 12,
+    "truncated_attempts": 0,
+    "transport_retries": 0,
+    "format_retries": 0,
+    "invalid_final_judgments": 0,
+    "molecules": [
+      "C04",
+      "C05",
+      "C06",
+      "C15"
+    ],
+    "assay": "CHEMBL1136170"
+  },
+  "reference_tables_matched": [
+    "molecule_predictions.csv",
+    "reference_support_audit.csv",
+    "task_metrics.csv"
+  ],
+  "summary_numeric_tolerance": 1e-12,
+  "metrics": {
+    "seven_chembl_macro_balanced_accuracy": 0.8591246307135294,
+    "seven_chembl_macro_mcc": 0.7236158937534697,
+    "bslt16_balanced_accuracy": 1.0,
+    "bslt16_mcc": 1.0,
+    "abstentions": 0
+  }
+}
