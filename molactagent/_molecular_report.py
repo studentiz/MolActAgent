@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 from rdkit import Chem
 from rdkit.Chem.Draw import rdMolDraw2D
 
+from ._molecular_depiction import prepared_depiction
+from ._molecular_report_assets import NAVIGATION, STYLE
 from ._molecules import CLASSES
 from .pp.descriptors import compute
 
@@ -42,6 +44,18 @@ _PROPERTIES = {
     "MolLogP": ("Calculated logP", 2),
     "TPSA": ("Polar surface area (Å²)", 1),
     "MolWt": ("Molecular weight (Da)", 1),
+    "NumRotatableBonds": ("Rotatable bonds", 0),
+    "RingCount": ("Rings", 0),
+}
+_ARYL_HALOGENS = {
+    "F": "Aryl fluorine atoms", "Cl": "Aryl chlorine atoms",
+    "Br": "Aryl bromine atoms", "I": "Aryl iodine atoms",
+}
+_PAIR_VIEWS = {"pairwise", "stereo_pair"}
+_FOCUSED_COMPARISONS = {
+    "halogen_deletion": "The model examined whether the change in halogen substitution could affect activity.",
+    "stereo_gate_pair": "The model compared stereochemistry and terminal groups with measured compounds.",
+    "stereo_pair": "The model compared pairs of measured compounds to assess the effect of stereochemistry.",
 }
 _CALL_STATES = {
     "accepted": "Accepted judgment",
@@ -64,7 +78,7 @@ def _text(value):
 
 
 def _view_name(view):
-    return _VIEW_NAMES[view]
+    return _VIEW_NAMES.get(view, "Additional comparison")
 
 
 @lru_cache(maxsize=256)
@@ -103,45 +117,57 @@ def _structure(smiles, site=None):
     if mol is None:
         return None, {}, ""
     properties = compute(mol)
-    note = f"Marked bond · {site[2]}" if site else ""
+    properties.update(Counter(
+        atom.GetSymbol() for atom in mol.GetAtoms()
+        if atom.GetSymbol() in _ARYL_HALOGENS
+        and any(neighbor.GetIsAromatic() and neighbor.GetAtomicNum() == 6 for neighbor in atom.GetNeighbors())
+    ))
+    notes = [f"Marked bond · {site[2]}"] if site else []
 
     try:
+        depiction, crossings = prepared_depiction(mol)
+        if depiction is None:
+            return None, properties, ""
+        if crossings:
+            notes.append("Some bonds cross in this 2D projection. See the SMILES for connectivity.")
         drawer = rdMolDraw2D.MolDraw2DCairo(340, 176)
+        drawer.drawOptions().prepareMolsBeforeDrawing = False
         drawer.drawOptions().fixedBondLength = 40
         drawer.drawOptions().setHighlightColour(_HIGHLIGHT)
         drawer.drawOptions().updateAtomPalette({8: (0.66, 0.13, 0.14), 9: (0, 0.39, 0.28)})
-        rdMolDraw2D.PrepareAndDrawMolecule(
-            drawer, mol,
+        drawer.DrawMolecule(
+            depiction,
             highlightAtoms=list(site[:2]) if site else [],
             highlightBonds=[mol.GetBondBetweenAtoms(*site[:2]).GetIdx()] if site else [],
         )
         drawer.FinishDrawing()
-        return b64encode(drawer.GetDrawingText()).decode("ascii"), properties, note
+        return b64encode(drawer.GetDrawingText()).decode("ascii"), properties, " ".join(notes)
     except (AttributeError, RuntimeError, ValueError):
-        return None, properties, note
+        return None, properties, ""
 
 
 def _compound_name(identifier, name):
     return f"{_text(name)} <small>{_text(identifier)}</small>" if name and name != identifier else _text(identifier)
 
 
-def _image(png, alternate):
+def _image(png, alternate, note="", *, lazy=True):
     if png is None:
-        return '<span class="diagram-missing">Structure drawing unavailable</span>'
+        return '<span class="diagram-missing">Structure drawing unavailable. See the SMILES.</span>'
+    loading = ' loading="lazy"' if lazy else ""
+    caption = f'<span class="diagram-note">{_text(note)}</span>' if note else ""
     return (f'<img src="data:image/png;base64,{png}" width="340" height="176" '
-            f'alt="{_text(alternate)}">')
+            f'alt="{_text(alternate)}"{loading}>{caption}')
 
 
 def _molecule(smiles, identifier, name, role, style, *, row=None, row_url="", site=None):
     png, _, feature = _structure(smiles, site)
-    alt = f"2D structure of {name or identifier}" + (f". {feature}." if feature else "")
-    feature_html = f'<span class="feature">{_text(feature)}</span>' if feature else ""
+    alt = f"2D structure of {name or identifier}"
     measured = _measurement(row) if row else ""
     ref = f'<span><a href="{_text(row_url)}">Reference record</a></span>' if row_url else ""
     return f"""<figure class="structure {_text(style)}">
   <figcaption><span class="role">{_text(role)}</span><strong>{_compound_name(identifier, name)}</strong></figcaption>
-  {_image(png, alt)}
-  <div class="structure-meta">{feature_html}{measured}{ref}<details><summary>SMILES</summary><code>{_text(smiles)}</code></details></div>
+  {_image(png, alt, feature)}
+  <div class="structure-meta">{measured}{ref}<details><summary>SMILES</summary><code>{_text(smiles)}</code></details></div>
 </figure>"""
 
 
@@ -171,9 +197,7 @@ def _reference_url(anchor, position):
     return f"#{anchor}-ref-{position}"
 
 
-def _reference_table(anchor, rows, names, selected_positions, selected_label="Retrieved panel"):
-    if not rows:
-        return ""
+def _reference_table(anchor, rows, names, uses, *, diagrams=True):
     measured = any(_measurement(row) for row in rows)
     potency_header = '<th scope="col">Reference measurement</th>' if measured else ""
     body = []
@@ -183,35 +207,45 @@ def _reference_table(anchor, rows, names, selected_positions, selected_label="Re
         repeats = row.get("measurements", [])
         repeated = ""
         if repeats:
-            items = "".join(f'<li>{_text(rep["reference"])} · {_text(rep["label"])} {_measurement(rep)}</li>' for rep in repeats)
+            items = "".join(
+                f'<li>{_text(rep["reference"])} · {_text(rep["label"])} {_measurement(rep)}</li>'
+                for rep in repeats
+            )
             repeated = f'<details><summary>{len(repeats)} measurements of this structure</summary><ul>{items}</ul></details>'
         potency = f'<td>{_measurement(row) or "—"}</td>' if measured else ""
-        views = selected_label if position in selected_positions else "Additional comparison"
-        png, _, _ = _structure(row["smiles"])
+        identity = f'<code>{_text(row["smiles"])}</code>'
+        if diagrams:
+            png, _, note = _structure(row["smiles"])
+            identity = _image(png, f"2D structure of {name or row['reference']}", note) + identity
+        views = " · ".join(uses.get(position, [])) or "Available reference"
         body.append(f"""<tr id="{_reference_url(anchor, position)[1:]}">
   <th scope="row">{_compound_name(row["reference"], name)}</th><td>{_text(row["label"].capitalize())}</td>
-  <td class="table-structure">{_image(png, f"2D structure of {name or row['reference']}")}
-    <code>{_text(row["smiles"])}</code></td>
-  <td>{row["similarity"]:.3f}</td>{potency}<td>{views}{repeated}</td>
+  <td class="table-structure">{identity}</td>
+  <td>{row["similarity"]:.3f}</td>{potency}<td>{_text(views)}{repeated}</td>
 </tr>""")
     return f"""<div class="table-scroll" role="region" aria-label="Reference compounds" tabindex="0">
 <table><thead><tr><th scope="col">Compound</th><th scope="col">Input label</th>
 <th scope="col">Structure</th><th scope="col">Fingerprint similarity</th>{potency_header}
-<th scope="col">Used in</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>"""
+<th scope="col">Role in the record</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>"""
 
 
-def _property_table(result, references, names):
-    compounds = [(result.identifier, result.smiles)]
+def _property_table(result, name, references, names):
+    compounds = [(name or result.identifier, result.smiles)]
     compounds.extend((names.get(row["position"]) or row["reference"], row["smiles"]) for row in references)
     columns = "".join(f'<th scope="col">{_text(identifier)}</th>' for identifier, _ in compounds)
     descriptors = [_structure(smiles)[1] for _, smiles in compounds]
+    fields = dict(_PROPERTIES)
+    for symbol, label in _ARYL_HALOGENS.items():
+        if any(values.get(symbol, 0) for values in descriptors):
+            fields[symbol] = (label, 0)
     rows = []
-    for key, (name, digits) in _PROPERTIES.items():
-        values = [properties.get(key, float("nan")) for properties in descriptors]
+    for key, (label, digits) in fields.items():
+        default = 0 if key in _ARYL_HALOGENS else float("nan")
+        values = [properties.get(key, default) for properties in descriptors]
         cells = "".join(f"<td>{value:.{digits}f}</td>" if isfinite(value) else "<td>—</td>" for value in values)
-        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
+        rows.append(f'<tr><th scope="row">{_text(label)}</th>{cells}</tr>')
     return f"""<details class="record">
-  <summary>Properties calculated from structure</summary>
+  <summary>Properties and structural features calculated for this report</summary>
   <div class="table-scroll" role="region" aria-label="Calculated molecular properties" tabindex="0">
   <table><thead><tr><th scope="col">Property</th>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table>
 </div></details>"""
@@ -227,7 +261,8 @@ def _evidence_groups(votes):
     groups = {}
     for vote in votes:
         if vote["parsed"]:
-            key = (vote["view"], vote["label"], json.dumps(vote["evidence"], sort_keys=True))
+            positions = tuple(row["position"] for row in vote.get("references", []))
+            key = (vote["view"], vote["label"], positions, json.dumps(vote["evidence"], sort_keys=True))
             groups.setdefault(key, []).append(vote)
     return list(groups.values())
 
@@ -271,61 +306,66 @@ def _linked_text(anchor, vote, field, rows):
     return "".join(fragments)
 
 
-def _decision_summary(result, selected):
+def _class_badge(label):
+    status = f"Predicted {label}" if label in CLASSES else "Inconclusive"
+    style = label if label in CLASSES else "inconclusive"
+    return f'<strong class="status {style}">{status}</strong>'
+
+
+def _initial_label(result):
+    return result.decision.get("initial_label") or result.decision.get("review", {}).get("initial_label")
+
+
+def _decision_summary(result):
     decision = result.decision
-    counts = decision.get("counts", {})
+    counts = decision.get("counts")
     method = decision.get("method")
     if not counts:
-        return result.reason or "This compound has no recorded judgments.", ""
-    planned = decision["planned"]
-    summary = [
-        ("active", "active"),
-        ("inactive", "inactive"),
-        ("uncertain", "abstained"),
-        ("failed", "failed"),
-    ]
-    tally = "".join(f"<li><strong>{counts[key]}</strong> {label}</li>" for key, label in summary)
-    tally_label = "Pairwise reference judgments" if result.selected_view == "pairwise" else "Main panel judgments"
-    tally = f'<ul class="evidence-counts" aria-label="{tally_label}">{tally}</ul>'
+        return result.reason or "This compound has no recorded judgments."
     review = decision.get("review")
     if review:
         initial = review["initial_label"]
-        opening = f"The reference panel favored {initial}. A similarity check prompted an independent review. "
+        opening = (f"The reference panel favored {initial}. A similarity check prompted an independent review. "
+                   "The similarity and panel assessments had favored different classes. The model examined "
+                   "the measured references again as a separate judgment. ")
         if review["status"] == "failed":
-            return opening + "The review request did not yield a usable reply. The panel call stands.", tally
+            return opening + "The review request failed to yield a usable reply. The panel decision stands."
         if review["status"] == "abstained":
-            return opening + "The review found insufficient evidence for either class.", tally
-        return opening + f"The review supported {result.label}. Its cited comparisons supply the final call.", tally
+            return opening + "The review found insufficient evidence for either class."
+        return opening + f"The review supported {result.label} and supplied the final decision."
+    if result.selected_view in _FOCUSED_COMPARISONS:
+        initial = _initial_label(result)
+        opening = f"The reference panel initially favored {initial}. " if initial in CLASSES else ""
+        view = _view_name(result.selected_view).lower()
+        return (opening + _FOCUSED_COMPARISONS[result.selected_view]
+                + f" The {view} supplied the final call.")
+    if method == "insufficient_votes":
+        source = "pair comparisons" if result.selected_view == "pairwise" else "reference panel"
+        text = (f"The {source} supplied {decision['decisive']} usable class judgments out of {decision['planned']}. "
+                f"This run required {decision['required']}.")
+        if any(call.get("status") == "authentication_error" for call in result.calls):
+            text += " The AI service returned an authentication or permission error."
+        elif result.calls and all(call.get("error") for call in result.calls):
+            text += " The AI service failed to return a response. Check the API and response log."
+        return text
+    if method == "tie":
+        if result.selected_view == "pairwise":
+            return "The two classes received equal confidence-weighted support from the pair comparisons."
+        if counts["active"] == counts["inactive"]:
+            return "The two classes tied on both vote count and total model score."
+        return "The total model scores tied under the panel's decision rule."
     if result.label not in CLASSES:
-        if method == "insufficient_votes":
-            source = "pair comparisons" if result.selected_view == "pairwise" else "main panel"
-            text = (f"The {source} supplied {decision['decisive']} usable class judgments out of {planned}. "
-                    f"This run required {decision['required']}.")
-            if any(call.get("status") == "authentication_error" for call in result.calls):
-                text += " The AI service returned an authentication or permission error."
-            elif result.calls and all(call.get("error") for call in result.calls):
-                text += " The AI service failed to return a response. Check the API and response log."
-        elif method == "tie":
-            if result.selected_view == "pairwise":
-                text = "The active and inactive pair judgments had equal confidence-weighted support."
-            elif "active_vote_minimum" in decision and counts["active"] != counts["inactive"]:
-                text = "The active and inactive judgments had equal total model scores."
-            else:
-                text = "The active and inactive judgments tied on both vote count and total model score."
-        else:
-            text = result.reason or "The evidence left the decision unresolved."
-    elif result.selected_view != "panel":
-        same_label = sum(vote["parsed"] and vote["label"] == result.label for vote in selected)
-        text = (f"The {_view_name(result.selected_view).lower()} supplied the final call. "
-                f"{same_label} of {len(selected)} judgments in that comparison supported {result.label}.")
-    elif method == "active_vote_threshold":
-        text = f"{counts['active']} of {planned} planned main-panel judgments supported active."
-    elif method == "score_tiebreak":
-        text = "The usable votes tied by count. Their total model scores resolved the tie."
-    else:
-        text = f"{counts[result.label]} of {planned} planned main-panel judgments supported {result.label}."
-    return text, tally
-
+        return "The recorded judgments left the activity class unresolved."
+    if result.selected_view == "pairwise":
+        return "The pairwise reference comparisons supplied the final call through confidence-weighted voting."
+    if method == "active_vote_threshold":
+        minimum = decision.get("active_vote_minimum")
+        return (f"The reference panel recorded {counts['active']} active votes. "
+                f"This met the minimum of {minimum} active votes for assigning activity.")
+    if method == "score_tiebreak":
+        return "The panel vote counts tied. Their total model scores resolved the tie."
+    return (f"{counts[result.label]} of {decision['planned']} planned reference-panel judgments "
+            f"favored {result.label}.")
 
 def _run_reading(result, *, demonstration=False):
     if demonstration:
@@ -391,49 +431,145 @@ def _batch_row(anchor, result, name, *, demonstration=False):
         }[review["status"]]
     if not counts:
         state = _text(result.reason)
-    label = "Predicted " + result.label if result.label in CLASSES else "Inconclusive"
-    class_name = result.label if result.label in CLASSES else "inconclusive"
     return f"""<tr><th scope="row"><a href="#{anchor}">{_compound_name(result.identifier, name)}</a></th>
-<td><strong class="status {class_name}">{_text(label)}</strong><small>{state}</small></td>
+<td>{_class_badge(result.label)}<small>{state}</small></td>
 <td><strong>{independent} distinct structures</strong><small>{" · ".join(links)}</small></td>
 <td>{evidence or _text(_run_reading(result, demonstration=demonstration))}</td>
 <td>{limitation or "No chemical limitation recorded."}</td></tr>"""
 
 
-def _reference_cards(anchor, result, name, references, names, selected):
-    cited = set()
-    for vote in selected:
-        if vote["parsed"]:
-            cited.update(vote["evidence"].get("reference_ids", []))
-            cited.update(vote["evidence"].get("counter_reference_ids", []))
-    displayed = []
-    for label in CLASSES:
-        candidates = [row for row in references if row["label"] == label]
-        if candidates:
-            displayed.append(max(candidates, key=lambda row: (row["position"] in cited, row["similarity"])))
+def _reference_records(result, notes):
+    """Use the panel, recorded comparisons and citations to identify evidence."""
+    rows = {row["position"]: row for row in result.evidence_references}
+    uses = {}
 
+    def register(position, view):
+        roles = uses.setdefault(position, [])
+        if view not in roles:
+            roles.append(view)
+
+    main = "Selected pair comparison" if result.selected_view == "pairwise" else "Reference panel"
+    for row in result.references:
+        position = row["position"]
+        rows[position] = row
+        register(position, main)
+    for vote in result.judgments:
+        view = _view_name(vote["view"])
+        for row in vote.get("references", []):
+            position = row["position"]
+            rows[position] = row
+            register(position, view)
+        if vote["parsed"]:
+            evidence = vote["evidence"]
+            for position in evidence.get("reference_ids", []) + evidence.get("counter_reference_ids", []):
+                if position in rows:
+                    register(position, "Cited in a model judgment")
+
+    for position, row in rows.items():
+        annotation = notes.get(position, {})
+        rows[position] = {
+            **row,
+            **{key: annotation[key] for key in ("measurement", "source_url") if annotation.get(key)},
+        }
+    return rows, uses
+
+
+def _render_comparison(anchor, result, name, names, references, rows, uses, vote):
     marks = {}
     query_site = None
-    matched = []
-    for row in sorted(displayed, key=lambda row: row["similarity"], reverse=True):
+    for row in sorted(references, key=lambda row: row["similarity"], reverse=True):
         ends = _matched_ends(result.smiles, row["smiles"])
         if ends and (query_site is None or ends[0] == query_site):
             query_site, marks[row["position"]] = ends
-            matched.append(f'<a href="{_reference_url(anchor, row["position"])}">{_text(row["reference"])}</a>'
-                           f' ({_text(ends[1][2])})')
-    comparison = ""
-    if matched:
-        comparison = (f'<p class="bond-note"><strong>One structural change.</strong> Compare the marked '
-                      f'{_text(query_site[2])} bond in {_text(name or result.identifier)} with the same '
-                      f'position in {" and ".join(matched)}. Each comparison has the same remaining structure.</p>')
-    cards = [_molecule(result.smiles, result.identifier, name, "Candidate · activity to assess", "query",
+
+    query_style = "query candidate-with-pair" if len(references) == 2 else "query"
+    cards = [_molecule(result.smiles, result.identifier, name, "Candidate · activity to assess", query_style,
                        site=query_site)]
-    for row in displayed:
-        role = f'{row["label"].capitalize()} reference'
-        cards.append(_molecule(row["smiles"], row["reference"], names.get(row["position"]), role, row["label"],
-                               row=row, row_url=_reference_url(anchor, row["position"]),
-                               site=marks.get(row["position"])))
-    return f'<div class="structures">{"".join(cards)}</div>{comparison}', displayed
+    for row in references:
+        position = row["position"]
+        role = row["label"].capitalize() + " reference"
+        cards.append(_molecule(row["smiles"], row["reference"], names.get(position), role, row["label"], row=row,
+                               row_url=_reference_url(anchor, position), site=marks.get(position)))
+    local_change = ""
+    if query_site:
+        bonds = " and ".join(_text(mark[2]) for mark in marks.values())
+        local_change = (f'<p class="bond-note"><strong>Marked substitution</strong> · '
+                        f'{_text(query_site[2])} in the candidate and {bonds} in the comparison. '
+                        'The matched structures differ at that site.</p>')
+    metrics = []
+    for row in references:
+        position = row["position"]
+        role = " · ".join(uses[position])
+        metrics.append(f'<li>{_compound_name(row["reference"], names.get(position))} · '
+                       f'Fingerprint similarity {row["similarity"]:.3f}<br><span class="scale-note">{_text(role)}</span></li>')
+    interpretation = ""
+    if vote:
+        label = _judgment_status(vote)
+        judgment_rows = _shown_rows(vote, rows)
+        rationale = _linked_text(anchor, vote, "rationale", judgment_rows)
+        counter = _linked_text(anchor, vote, "counter_evidence", judgment_rows)
+        interpretation = (f'<p><strong>Recorded judgment</strong> · {label} · {_source(anchor, vote)}</p>'
+                          f'<p class="judgment-summary">{rationale}</p>')
+        if counter:
+            interpretation += f'<p class="judgment-summary"><strong>Opposing evidence</strong> · {counter}</p>'
+    columns = len(cards)
+    return f"""<div class="structures" style="--columns:{columns}">{"".join(cards)}</div>
+{local_change}
+<ul class="evidence-counts">{"".join(metrics)}</ul>
+{interpretation}
+{_property_table(result, name, references, names)}"""
+
+
+def _comparison_explorer(anchor, result, name, names, rows, uses, selected):
+    pairs = []
+    for vote in result.judgments:
+        references = vote.get("references", [])
+        if vote["view"] in _PAIR_VIEWS and len(references) == 2:
+            pair = [rows[row["position"]] for row in references]
+            labels = " / ".join(names.get(row["position"]) or row["reference"] for row in pair)
+            title = f"{_view_name(vote['view'])} · {vote['repeat'] + 1} · {labels}"
+            pairs.append((title, pair, vote))
+    pairs.sort(key=lambda item: (
+        item[2]["view"] != result.selected_view, not item[2]["parsed"], item[2]["label"] != result.label,
+    ))
+
+    preferred = [vote for vote in selected if vote["parsed"] and vote["label"] == result.label]
+    cited = {position for vote in preferred or selected for position in vote["evidence"].get("reference_ids", [])}
+    references = sorted(
+        (rows[position] for position in uses),
+        key=lambda row: (row["position"] not in cited, -row["similarity"]),
+    )
+    single = [(f'{names.get(row["position"]) or row["reference"]} · {row["label"].capitalize()}', [row], None)
+              for row in references]
+    if not (pairs or single):
+        return ""
+    groups = [("Measured references", single), ("Recorded pair comparisons", pairs)]
+    if result.selected_view in _PAIR_VIEWS and pairs:
+        groups.reverse()
+    options = []
+    views = []
+    choices_id = f"{anchor}-comparisons"
+    for group, items in groups:
+        if not items:
+            continue
+        group_options = []
+        for title, compared, vote in items:
+            view_id = f"{choices_id}-{len(views) + 1}"
+            hidden = " hidden" if views else ""
+            content = _render_comparison(anchor, result, name, names, compared, rows, uses, vote)
+            views.append(f'<div id="{view_id}"{hidden}>{content}</div>')
+            group_options.append(f'<option value="{view_id}">{_text(title)}</option>')
+        options.append(f'<optgroup label="{group}">{"".join(group_options)}</optgroup>')
+    return f"""<section class="panel" id="{anchor}-comparison" aria-label="Comparison explorer">
+  <div class="strip">Comparison explorer</div>
+  <div class="control">
+    <label for="{anchor}-which-comparison">Inspect a comparison</label>
+    <select id="{anchor}-which-comparison" aria-controls="{choices_id}" data-comparison-select>
+      {"".join(options)}
+    </select>
+  </div>
+  <div id="{choices_id}">{"".join(views)}</div>
+</section>"""
 
 
 def _judgment_id(anchor, vote):
@@ -457,52 +593,89 @@ def _interpretation(anchor, group, panel, names, title):
     caveat = _linked_text(anchor, vote, "counter_evidence", rows)
     if not reasoning:
         reasoning = "This response supplied no written rationale."
-    if not caveat:
-        caveat = "This response supplied no written limitation."
-    return f"""<section class="argument"><h4>{_text(title)}</h4><div class="interpretation">
+    opposing = (f'<aside class="counter"><h4>Opposing evidence and limitations</h4><p>{caveat}</p>{counter}</aside>'
+                if caveat or counter else "")
+    view = _view_name(vote["view"])
+    layout = "interpretation" if opposing else "recorded-rationale"
+    return f"""<section class="argument"><h3>{_text(title)}</h3>
+<p class="scale-note">{_text(view)}</p><div class="{layout}">
   <div><p>{reasoning}</p>{supports}<p class="source">{_source(anchor, vote)}{same}</p></div>
-  <aside class="counter"><h5>What limits this interpretation?</h5><p>{caveat}</p>{counter}</aside>
+  {opposing}
 </div></section>"""
+
+def _recorded_class(vote):
+    if not vote["parsed"]:
+        return "Unusable response"
+    if vote["label"] == "Uncertain":
+        return "Abstained"
+    return vote["label"].capitalize()
+
+
+def _judgment_status(vote):
+    label = _text(_recorded_class(vote))
+    return f'{label} · model score {vote["confidence"]:.3f}' if vote["parsed"] else label
+
+
+def _judgment_table(anchor, judgments):
+    body = []
+    for vote in judgments:
+        judgment = f'{_view_name(vote["view"])} · {vote["repeat"] + 1}'
+        score = f'{vote["confidence"]:.3f}' if vote["parsed"] else "—"
+        body.append(f"""<tr><th scope="row"><a href="#{_judgment_id(anchor, vote)}">{_text(judgment)}</a></th>
+<td>{_text(_recorded_class(vote))}</td><td>{score}</td></tr>""")
+    return f"""<h3>Recorded LLM judgments</h3>
+<div class="table-scroll" role="region" aria-label="Recorded LLM judgments" tabindex="0">
+<table><thead><tr><th scope="col">Comparison and judgment</th><th scope="col">Recorded class</th>
+<th scope="col">Model score</th></tr></thead><tbody>{"".join(body)}</tbody></table>
+</div><p class="scale-note">The model’s scores are uncalibrated. Follow a judgment to read its reasoning and citations.</p>"""
 
 
 def _judgments(anchor, result, panel, names):
+    if not (result.judgments or result.calls):
+        return ""
     blocks = []
+    call_ids = {call.get("tag"): f"{anchor}-request-{number}"
+                for number, call in enumerate(result.calls, 1) if call.get("tag")}
     for vote in result.judgments:
         rows = _shown_rows(vote, panel)
         fields = "".join(
             f"<dt>{heading}</dt><dd>{_linked_text(anchor, vote, field, rows)}</dd>"
             for field, heading in _EVIDENCE_HEADINGS.items() if _evidence(vote, field)
         )
-        if vote["error"]:
+        if vote.get("error"):
             fields += f'<dt>Response error</dt><dd>{_text(vote["error"])}</dd>'
-        if not vote["parsed"]:
-            status = "Unusable response"
-        elif vote["label"] == "Uncertain":
-            status = "Abstained"
-        else:
-            status = f'{_text(vote["label"].capitalize())} · model score {vote["confidence"]:.2f}'
         evidence = vote["evidence"]
         citations = _citations(anchor, evidence.get("reference_ids", []), rows, names, "Cited references")
         citations += _citations(anchor, evidence.get("counter_reference_ids", []), rows, names, "Counter-evidence references")
+        citations += _citations(anchor, [row["position"] for row in vote.get("references", [])], rows, names,
+                                "References in this comparison")
+        call = call_ids.get(vote.get("call_tag"))
+        request = f'<p class="source"><a href="#{call}">View request outcome</a></p>' if call else ""
         blocks.append(f"""<details class="judgment">
-  <summary>{_text(_view_name(vote["view"]))} · judgment {vote["repeat"] + 1} · {status}</summary>
-  <dl class="evidence" id="{_judgment_id(anchor, vote)}">{fields}</dl>{citations}
+  <summary>{_text(_view_name(vote["view"]))} · judgment {vote["repeat"] + 1} · {_judgment_status(vote)}</summary>
+  <dl class="evidence" id="{_judgment_id(anchor, vote)}">{fields}</dl>{citations}{request}
 </details>""")
-    return f"""<details class="record" id="{anchor}-judgments">
+    judgments = ""
+    if blocks:
+        judgments = f"""<details class="record">
   <summary>Individual LLM judgments ({len(blocks)})</summary>
-  <p class="scale-note">Model scores are supplied by the LLM on a 0–1 scale. They have no probability calibration.</p>
+  <p class="scale-note">Expand a judgment to inspect the model’s recorded chemical reasoning.</p>
   {"".join(blocks)}
 </details>"""
+    return f"""<section class="panel" id="{anchor}-judgments" aria-label="Judgment and request records">
+  <div class="strip">Judgment and request records</div>
+  {judgments}{_call_log(anchor, result.calls)}
+</section>"""
 
 
-def _call_log(calls):
+def _call_log(anchor, calls):
     if not calls:
         return ""
     counts = Counter(call.get("status") for call in calls)
     summary = ", ".join(f"{count} {state.lower()}" for key, state in _CALL_STATES.items()
                         if (count := counts[key]))
     entries = []
-    for call in calls:
+    for number, call in enumerate(calls, 1):
         state = _CALL_STATES.get(call.get("status"), "Recorded response")
         code = call.get("detail") or call.get("error")
         details = f" · {_text(code)}" if code else ""
@@ -517,45 +690,99 @@ def _call_log(calls):
             attempted += f" · Request errors {_text(failed_attempts)}"
         backend = call.get("response_model")
         reported = f" · Reported model {_text(backend)}" if backend else ""
-        entries.append(f"<li><strong>{state}</strong>{details}{attempted}{reported}</li>")
+        entries.append(f'<li id="{anchor}-request-{number}"><strong>{state}</strong>{details}{attempted}{reported}</li>')
     return f"""<details class="record">
   <summary>API and response log ({len(calls)})</summary>
   <p>{_text(summary.capitalize())}</p><ol>{"".join(entries)}</ol>
 </details>"""
 
 
-def _compound_report(anchor, result, name, names, notes, *, demonstration=False):
-    selected = [vote for vote in result.judgments if vote["view"] == result.selected_view]
-    decided = result.label in CLASSES
-    summary, tally = _decision_summary(result, selected)
-    panel = result.evidence_references or result.references
-    panel_rows = {row["position"]: row for row in panel}
-    rows = dict(panel_rows)
-    for vote in result.judgments:
-        rows.update({row["position"]: row for row in vote.get("references", [])})
-    rows = {pos: {**row, **{key: notes.get(pos, {}).get(key, "") for key in ("measurement", "source_url")}}
-            for pos, row in rows.items()}
+def _overview(anchor, result, name, rows, uses, assay, single, observed, demonstration):
+    selected = {row["position"] for row in result.references}
+    decisive = sum(vote["parsed"] and vote["label"] in CLASSES for vote in result.judgments)
+    stats = [
+        (len(rows), "reference structures in the record"),
+        (len(selected), "selected for pair comparisons" if result.selected_view == "pairwise"
+         else "selected for the reference panel"),
+        (decisive, "class judgments across all comparisons"),
+    ]
+    stats_html = "".join(
+        f'<div class="stat"><strong>{number}</strong><span>{label}</span></div>'
+        for number, label in stats
+    )
+    initial = _initial_label(result)
+    score = ""
+    if result.label in CLASSES:
+        score = (f'<h3>Decision score</h3><span class="score">{result.confidence:.3f}</span>'
+                 '<p class="scale-note">Recorded evidence score on a 0–1 scale. Uncalibrated.</p>')
+    if initial in CLASSES and initial != result.label:
+        if not score:
+            score = '<h3>Activity assignment</h3>'
+        score += (f'<p class="path">Panel {initial} → final {result.label.lower()}</p>'
+                  f'<p class="scale-note">{_text(_view_name(result.selected_view))}</p>')
+    if not score:
+        score = f'<h3>Activity class unresolved</h3><p>{_text(_run_reading(result, demonstration=demonstration))}</p>'
+    heading = "h1" if single else "h2"
+    png, _, note = _structure(result.smiles)
+    structure = _image(png, f"2D structure of {name or result.identifier}", note, lazy=False)
+    held_out = ""
+    if observed:
+        held_out = f"""<aside class="observed">
+          <strong>Held-out measurement</strong> · {_text(observed)}
+          <p class="scale-note">The candidate’s measurement was withheld during prediction and used afterward to check the result.</p>
+        </aside>"""
+    destinations = [
+        ("interpretations", "Read supporting and opposing evidence", True),
+        ("comparison", "Explore a comparison", bool(uses)),
+        ("aggregation", "Inspect the final decision", True),
+        ("judgments", "Open judgment records", bool(result.judgments or result.calls)),
+        ("references", "Browse reference compounds", bool(rows)),
+    ]
+    links = "".join(f'<a href="#{anchor}-{target}">{text}</a>' for target, text, show in destinations if show)
+    return f"""<header class="panel">
+  <div class="strip">Prediction overview</div>
+  <div class="overview-grid">
+    <div>
+      <{heading} id="{anchor}-title">{_compound_name(result.identifier, name)}</{heading}>
+      {_class_badge(result.label)}
+      <div class="stats">{stats_html}</div>
+      {assay}{held_out}
+    </div>
+    <aside class="score-box">{score}<div class="overview-structure">{structure}
+      <details><summary>SMILES</summary><code>{_text(result.smiles)}</code></details></div></aside>
+  </div>
+  <nav class="overview-nav" aria-label="Prediction evidence">{links}</nav>
+</header>"""
 
-    # A focused view can use compounds outside the original panel.
-    comparison = {row["position"] for vote in selected for row in vote.get("references", [])}
-    compared = [rows[pos] for pos in sorted(comparison)] if comparison else [rows[r["position"]] for r in panel]
-    structures, displayed = _reference_cards(anchor, result, name, compared, names, selected)
+
+def _interpretations(anchor, result, rows, names):
     groups = _evidence_groups(result.judgments)
-    preferred = result.label if decided else "Uncertain"
-    groups.sort(key=lambda g: (g[0]["view"] != result.selected_view, g[0]["label"] != preferred))
+    preferred = result.label if result.label in CLASSES else "Uncertain"
+    initial = _initial_label(result)
+    revised = result.selected_view != "panel" and initial in CLASSES and initial != result.label
+    groups.sort(key=lambda g: (
+        not (revised and g[0]["view"] == "panel" and g[0]["label"] == initial),
+        g[0]["view"] != result.selected_view,
+        g[0]["label"] != preferred,
+    ))
     readings = []
     seen = set()
     other_readings = []
     for group in groups:
-        label = group[0]["label"]
+        vote = group[0]
+        label = vote["label"]
         if label == "Uncertain":
             title = "Why the model abstained"
-        elif decided and label != result.label:
+        elif revised and vote["view"] == "panel" and label == initial:
+            title = f"Evidence for the initial {label} assignment"
+        elif revised and vote["view"] == result.selected_view and label == result.label:
+            title = f"Evidence for the final {label} assignment"
+        elif result.label in CLASSES and label != result.label:
             title = f"Another judgment favored {label}"
         else:
             title = f"Evidence considered for {label}"
-        argument = _interpretation(anchor, group, panel_rows, names, title)
-        standpoint = (group[0]["view"], label)
+        argument = _interpretation(anchor, group, rows, names, title)
+        standpoint = (vote["view"], label)
         if standpoint in seen:
             other_readings.append(argument)
         else:
@@ -564,234 +791,127 @@ def _compound_report(anchor, result, name, names, notes, *, demonstration=False)
     if other_readings:
         readings.append(f'<details class="record"><summary>Other recorded interpretations ({len(other_readings)})'
                         f'</summary>{"".join(other_readings)}</details>')
-    if not readings:
-        readings.append('<p>No usable chemical interpretation was recorded for this candidate.</p>')
+    introduction = ("These explanations come from the recorded model judgments and can guide a chemical comparison."
+                    if readings else "No usable chemical interpretation was recorded for this candidate.")
+    return f"""<section class="panel" id="{anchor}-interpretations" aria-labelledby="{anchor}-evidence-title">
+  <div class="strip">Interpretation of the final prediction</div>
+  <h2 id="{anchor}-evidence-title">Supporting and opposing evidence</h2>
+  <p class="scale-note">{introduction}</p>
+  {"".join(readings)}
+</section>"""
 
-    first_vote = groups[0][0] if groups else None
-    lead = _linked_text(anchor, first_vote, "test_position", _shown_rows(first_vote, panel_rows))
-    lead_html = f'<p class="lead"><strong>Model interpretation.</strong> {lead}</p>' if lead and decided else ""
-    selected_positions = {row["position"] for row in result.references}
-    selected_label = "Selected pair comparison" if result.selected_view == "pairwise" else "Retrieved panel"
-    reference_details = f"""<details class="record"><summary>All references shown to the LLM ({len(rows)})</summary>
-  <p>Reference labels are the activity classes supplied with the input. Supplied pChEMBL values are model inputs. Original measurement text and source links are provided for human review. Fingerprint similarity is calculated from the structures.</p>
-  {_reference_table(anchor, rows.values(), names, selected_positions, selected_label)}
-</details>""" if rows else ""
-    status = f"Predicted {result.label}" if decided else "Inconclusive"
-    style = result.label if decided else "inconclusive"
-    meaning = _run_reading(result, demonstration=demonstration)
-    comparison_note = ("The closest cited reference in each available class is shown. Where a class has no citation, "
-                       "its closest available comparison is shown.") if displayed else ""
-    repeats_note = ""
-    if result.decision.get("planned", 0) > 1:
+
+def _weighted_support(weights):
+    if not weights or max(weights.values()) <= 0:
+        return ""
+    ceiling = max(weights.values())
+    lines = "".join(
+        f'<div class="weights"><strong>{label.capitalize()}</strong>'
+        f'<meter class="{label}" aria-label="{label.capitalize()} total weight" '
+        f'min="0" max="{ceiling:.17g}" value="{weights[label]:.17g}">{weights[label]:.3f}</meter>'
+        f'<span>{weights[label]:.3f}</span></div>'
+        for label in CLASSES
+    )
+    return f"""<h3>Weighted class support</h3>
+{lines}<p class="scale-note">Total model vote weight for each class.</p>"""
+
+
+def _aggregation(anchor, result):
+    counts = result.decision.get("counts")
+    tally = ""
+    if counts:
+        outcomes = [("active", "active"), ("inactive", "inactive"), ("uncertain", "abstained"), ("failed", "failed")]
+        terms = "".join(f"<li><strong>{counts[key]}</strong> {label}</li>" for key, label in outcomes)
+        title = "Pair judgments" if result.selected_view == "pairwise" else "Initial reference-panel judgments"
+        description = ("Each judgment compares a selected active/inactive reference pair."
+                       if result.selected_view == "pairwise"
+                       else "Each initial judgment assesses the candidate against the reference panel.")
+        tally = f"""<h3>{title}</h3><p class="scale-note">{description}</p>
+<ul class="evidence-counts" aria-label="Judgment counts">{terms}</ul>"""
         if result.selected_view == "pairwise":
-            message = "Each judgment compares a selected active/inactive reference pair. "
+            tally += _weighted_support(result.decision.get("weights"))
+    follow_up = []
+    for item in result.decision.get("focused", []):
+        view = item["view"]
+        if view == result.selected_view:
+            continue
+        if item["applied"]:
+            role = "Updated the initial class ahead of the final comparison."
         else:
-            message = "Repeated requests examine the same main-panel compounds. "
-        repeats_note = f'<p class="scale-note">{message}Identical written interpretations are shown together.</p>'
-    return f"""<article id="{anchor}" aria-labelledby="{anchor}-title">
-  <header class="decision">
-    <div><h2 id="{anchor}-title">{_compound_name(result.identifier, name)}</h2>
-      <p>{_text(meaning)}</p>{lead_html}</div>
-    <strong class="status {style}">{_text(status)}</strong>
-  </header>
-  <section class="reading" id="{anchor}-comparison">
-    <h3>Which compounds can you compare?</h3>
-    {structures}<p class="scale-note">{comparison_note}</p>
-    {_property_table(result, displayed, names) if displayed else ""}
-  </section>
-  <section class="reading" id="{anchor}-interpretations">
-    <h3>What supports the call, and what is still open?</h3>{"".join(readings)}
-    <details class="record"><summary>How the final call was reached</summary><p>{_text(summary)}</p>{tally}{repeats_note}</details>
-  </section>
-  <div class="records">
-    {reference_details}
-    {_judgments(anchor, result, panel_rows, names) if result.judgments else ""}{_call_log(result.calls)}
+            role = "The final activity class came from another set of judgments."
+        follow_up.append(f'<li><strong>{_text(_view_name(view))}</strong> · {role}</li>')
+    more = '<ul class="follow-up">' + "".join(follow_up) + '</ul>' if follow_up else ""
+    records = _judgment_table(anchor, result.judgments) if result.judgments else ""
+    return f"""<section class="panel" id="{anchor}-aggregation" aria-labelledby="{anchor}-aggregation-title">
+  <h2 class="strip" id="{anchor}-aggregation-title">Evidence aggregation</h2>
+  <div class="aggregation-grid">
+    <div>{tally}<p>{_text(_decision_summary(result))}</p>{more}</div>
+    <aside class="score-box"><h3>Final activity class</h3>{_class_badge(result.label)}</aside>
   </div>
+  {records}
+</section>"""
+
+
+def _references(anchor, rows, uses, names):
+    if not rows:
+        return ""
+    used = [row for position, row in rows.items() if position in uses]
+    other = [row for position, row in rows.items() if position not in uses]
+    remainder = ""
+    if other:
+        remainder = f"""<details class="record"><summary>Other available references ({len(other)})</summary>
+  {_reference_table(anchor, other, names, uses, diagrams=False)}
+</details>"""
+    selected = _reference_table(anchor, used, names, uses) if used else ""
+    return f"""<section class="panel" id="{anchor}-references" aria-labelledby="{anchor}-references-title">
+  <div class="strip">Measured reference compounds</div>
+  <h2 id="{anchor}-references-title">Reference records</h2>
+  <p class="scale-note">Labels and measurements come from the reference input. Fingerprint similarity describes structural resemblance to the candidate.</p>
+  {selected}{remainder}
+</section>"""
+
+
+def _compound_report(anchor, result, name, names, notes, assay, *, single, observed, demonstration):
+    selected = [vote for vote in result.judgments if vote["view"] == result.selected_view]
+    rows, uses = _reference_records(result, notes)
+    overview = _overview(anchor, result, name, rows, uses, assay, single, observed, demonstration)
+    evidence = _interpretations(anchor, result, rows, names)
+    explorer = _comparison_explorer(anchor, result, name, names, rows, uses, selected)
+    aggregation = _aggregation(anchor, result)
+    refs = _references(anchor, rows, uses, names)
+    audit = _judgments(anchor, result, rows, names)
+    return f"""<article class="compound" id="{anchor}" aria-labelledby="{anchor}-title">
+  {overview}{evidence}{explorer}{aggregation}{audit}{refs}
 </article>"""
 
 
-_STYLE = """
-:root {
-  color-scheme: light;
-  --ink: #163228;
-  --quiet: #4a6068;
-  --line: #b7c7ca;
-  --blue-wash: #e9f0f5;
-  --active-wash: #e9f2e7;
-  --active-ink: #2c5233;
-  --inactive-wash: #f8eee7;
-  --inactive-ink: #713e2b;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #f6f7f2;
-  color: var(--ink);
-  font: 1rem/1.55 system-ui, sans-serif;
-}
-main { max-width: 69rem; margin: auto; padding: 1.5rem clamp(.75rem, 3.6vw, 3rem) 3.5rem; }
-.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem;
-  padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
-.masthead b { letter-spacing: .015em; }
-.masthead span, small, .source, .structure-meta { color: var(--quiet); }
-h1, h2, h3, h4 { line-height: 1.2; }
-h1 { margin: 1.25rem 0 1rem; font-size: 2.35rem; letter-spacing: -.035em; }
-h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.025em; }
-h2 small { font-size: .9rem; letter-spacing: 0; white-space: normal; }
-h3 { margin: 0 0 .6rem; font-size: 1.2rem; }
-h4 { margin: 0 0 .5rem; font-size: 1.02rem; }
-p { margin: 0; }
-p + p { margin-top: .6em; }
-code { overflow-wrap: anywhere; font-size: .88em; }
-a { color: #22516d; text-underline-offset: .2em; }
-a:hover { color: #123344; }
-:focus-visible { outline: 2px solid #22516d; outline-offset: 3px; }
-::selection { background: #d3e7ef; }
-.assay { display: grid; grid-template-columns: 12rem 1fr; gap: .45rem 1rem;
-  padding: .8rem 1rem; background: var(--blue-wash); border-block: 1px solid var(--line); }
-.assay p { max-width: 74ch; white-space: pre-line; }
-.batch { margin: 1.7rem 0; }
-.batch h2 { font-size: 1.35rem; margin-bottom: .35rem; }
-.batch-index { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0; margin: .55rem 0 .85rem; list-style: none; }
-.batch-index li { border-left: .2rem solid currentColor; padding: .25rem .6rem; }
-.batch-index a { white-space: nowrap; }
-.assay-plan { margin-top: 1rem; padding: .8rem 1rem; background: var(--active-wash);
-  border-inline-start: .2rem solid var(--active-ink); }
-.batch table { min-width: 48rem; }
-.batch .status { display: inline-block; white-space: nowrap; }
-.batch th, .batch td { vertical-align: top; padding: .75rem .6rem; }
-.batch td small { display: block; color: var(--quiet); margin-top: .45rem; }
-.batch tbody tr:nth-child(even) { background: #f8faf9; }
-.batch td:nth-last-child(-n+2) { width: 26%; }
-@media (max-width: 42rem) {
-  .batch table, .batch tbody, .batch tr, .batch td, .batch th { display: block; min-width: 0; }
-  .batch thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .batch tbody tr { border-block-start: 1px solid var(--line); padding: .75rem 0; }
-  .batch th, .batch td { padding: .15rem .4rem; border: 0; }
-  .batch td:nth-last-child(-n+2) { width: auto; }
-  .batch td:nth-last-child(2)::before { content: "Model evidence · "; font-weight: 650; }
-  .batch td:last-child::before { content: "Limitation · "; font-weight: 650; }
-}
-.contents { margin: 1rem 0; }
-.contents ul { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; padding-left: 1.2rem; }
-article { background: #fff; border: 1px solid var(--line); margin-top: 1.6rem; overflow-wrap: anywhere; }
-.decision, .reading, .records { padding: 1.3rem clamp(.85rem, 2.7vw, 1.8rem); }
-.decision { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap;
-  gap: .65rem 1rem; border-bottom: 1px solid var(--line); }
-.decision p { margin-top: .45rem; color: var(--quiet); max-width: 73ch; }
-.status { font-size: .94rem; padding: .32rem .65rem; border: 1px solid currentColor;
-  border-radius: .2rem; }
-.active { color: var(--active-ink); background: var(--active-wash); }
-.inactive { color: var(--inactive-ink); background: var(--inactive-wash); }
-.status.inconclusive, .query { background: var(--blue-wash); }
-.lead { font-size: 1.08rem; max-width: 72ch; }
-.structure-meta .feature { color: var(--ink); font-weight: 650; margin-bottom: .3rem; }
-.evidence-counts { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; margin: .65rem 0 0; font-size: .89rem; }
-.evidence-counts strong { font-variant-numeric: tabular-nums; }
-.ref-links { font-size: .9rem; margin: .45rem 0; }
-.scale-note { color: var(--quiet); font-size: .9rem; }
-[id]:target { scroll-margin-top: 2rem; }
-tr:target, dl:target { background: #e6f0ea; }
-.run code { overflow-wrap: anywhere; }
-.structures { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
-  margin: 1rem 0 1.2rem; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.structures:has(.active) .active { grid-column: 1; grid-row: 1; }
-.structures:has(.active) .query { grid-column: 2; grid-row: 1; }
-.structure { min-width: 0; margin: 0; padding: .7rem .8rem .65rem; }
-.structure .role, .structure-meta, .structure strong small { display: block; font-size: .82rem; }
-.structure .role { font-weight: 650; }
-.structure figcaption strong { color: var(--ink); }
-.structure strong small { display: inline; margin-left: .25rem; font-weight: 400; }
-.structure img { display: block; width: 100%; height: auto; margin: .45rem 0;
-  background: #fff; border: 1px solid var(--line); }
-.structure:only-child img { max-width: 22rem; }
-.structure-meta span { display: block; }
-.diagram-missing { display: block; padding: .65rem 0; color: var(--quiet); }
-.evidence { margin: 0; max-width: 76ch; }
-.evidence dt { font-weight: 670; }
-.evidence dd { margin: .22rem 0 .85rem; white-space: pre-line; }
-.counter { margin-top: .95rem; padding: .8rem 1rem; background: #f5f3ee; border-block: 1px solid #d7cdb9; }
-.counter p { max-width: 76ch; white-space: pre-line; }
-.interpretation { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(15rem, 1fr);
-  gap: 1rem 1.5rem; align-items: start; }
-.interpretation .counter { margin-top: 0; }
-.source { font-size: .88rem; margin-top: .55rem; }
-.records { padding-top: 0; }
-.record, .judgment { border-top: 1px solid var(--line); padding: .7rem 0; }
-.record:last-child { border-bottom: 1px solid var(--line); }
-.record p, .judgment { margin-top: .65rem; }
-.record p { font-size: .92rem; }
-summary { cursor: pointer; font-weight: 650; }
-summary:hover { color: #22516d; }
-.judgment .evidence { margin-top: .5rem; }
-.table-scroll { overflow: auto; margin-top: .6rem; }
-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem;
-  font-variant-numeric: tabular-nums; }
-th, td { border-bottom: 1px solid var(--line); padding: .45rem .55rem; }
-thead th { background: #edf2f3; }
-th small { display: block; font-weight: 400; }
-.table-structure { min-width: 6rem; }
-.table-structure img { display: block; width: 7rem; max-width: 100%; height: auto; }
-.run { margin-top: 1.4rem; color: var(--quiet); font-size: .9rem; }
-.argument { border-top: 1px solid var(--line); padding: .9rem 0 .7rem; }
-.argument h4 { font-size: 1.1rem; margin-bottom: .45rem; }
-.argument h5 { font-size: 1rem; margin: 0; }
-.bond-note { color: #503814; background: #fff7e2; padding: .65rem .9rem; }
-.structure-meta details { margin-top: .35rem; }
-.structure-meta summary { font-weight: 500; }
-.structure-meta code { overflow-wrap: anywhere; }
-.reading .lead { max-width: 72ch; }
-@media (max-width: 46rem) {
-  .interpretation { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 36rem) {
-  h1 { font-size: 1.9rem; }
-  .assay { display: block; }
-  .assay p { margin-top: .25rem; }
-  .structures { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
-  .structures .query, .structures:has(.active) .query { grid-column: 1 / -1; grid-row: 1; }
-  .structures:has(.active) .active { grid-row: 2; }
-  .structure.query img { max-width: 17rem; }
-  th, td { padding-inline: .32rem; }
-}
-@media print {
-  body { background: white; }
-  main { max-width: none; padding: 0; }
-  .structures, .counter, h2, h3 { break-inside: avoid; }
-}
-"""
-
-
-_OPEN_REFERENCES = """
-<script>
-function revealCitation() {
-  const id = location.hash.slice(1);
-  const target = document.getElementById(id);
-  if (!target) return;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
-    if (parent.tagName === "DETAILS") parent.open = true;
-  }
-  target.scrollIntoView({block: "nearest"});
-}
-addEventListener("hashchange", revealCitation);
-revealCitation();
-</script>
-"""
-
-
 def render_molecular_report(results, *, endpoint, run, series="", reference_names=None, query_names=(),
-                            reference_notes=None):
+                            reference_notes=None, held_out_measurements=None):
+    """Render results offline. Optional held-out observations are display text keyed by query position."""
+    results = list(results)
     names = reference_names or {}
+    notes = reference_notes or {}
+    observations = held_out_measurements or {}
     demonstration = run.get("demonstration", False)
+    cutoff = run.get("pchembl_threshold")
+    rule = " · Active at or above this value" if run.get("labels_from_pchembl") else ""
+    cutoff_html = f'<p>Assay pChEMBL cutoff · {_text(cutoff)}{rule}</p>' if cutoff is not None else ""
+    series_html = f'<p>Compound series · {_text(series)}</p>' if series else ""
+    assay = f'<div class="assay"><strong>Assay and label definition</strong><p>{_text(endpoint)}</p>{cutoff_html}{series_html}</div>'
     sections = []
     contents = []
     class_links = {label: [] for label in (*CLASSES, "Inconclusive")}
     for index, result in enumerate(results):
         anchor = f"compound-{index + 1}"
         name = query_names[index] if index < len(query_names) else ""
-        sections.append(_compound_report(anchor, result, name, names, reference_notes or {}, demonstration=demonstration))
-        contents.append(_batch_row(anchor, result, name, demonstration=demonstration))
-        class_links[result.label].append(f'<a href="#{anchor}">{_text(result.identifier)}</a>')
+        sections.append(_compound_report(
+            anchor, result, name, names, notes, assay, single=len(results) == 1,
+            observed=observations.get(index), demonstration=demonstration,
+        ))
+        if len(results) > 1:
+            contents.append(_batch_row(anchor, result, name, demonstration=demonstration))
+            label = result.label if result.label in CLASSES else "Inconclusive"
+            class_links[label].append(f'<a href="#{anchor}">{_text(name or result.identifier)}</a>')
     navigation = ""
     judgment_heading = (
         "Decision and pair comparisons"
@@ -817,7 +937,7 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
             if demonstration else
             "Select a candidate to check the measured comparisons and their limitations before allocating an assay slot."
         )
-        navigation = f"""<section class="batch"><h2>{title}</h2>
+        navigation = f"""<section class="panel batch"><div class="strip">Batch overview</div><h1>{title}</h1>
 <ul class="batch-index" aria-label="Batch predictions">{"".join(groups)}</ul>
 {next_assay}
 <p>{instruction}</p>
@@ -825,16 +945,12 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
 <table><thead><tr><th scope="col">Candidate</th><th scope="col">{_text(judgment_heading)}</th>
 <th scope="col">References shown and cited analogs</th><th scope="col">Model evidence</th>
 <th scope="col">Limit of the comparison</th></tr></thead><tbody>{"".join(contents)}</tbody></table></div></section>"""
-    cutoff = run.get("pchembl_threshold")
-    rule = " · Active at or above this value" if run.get("labels_from_pchembl") else ""
-    cutoff_html = f'<p>Assay pChEMBL cutoff · {_text(cutoff)}{rule}</p>' if cutoff is not None else ""
-    series_html = f'<p>Compound series · {_text(series)}</p>' if series else ""
-    mode = "From saved model responses" if run["mode"] == "replay" else "Live model assessment"
+    mode = "From saved model responses" if run.get("mode") == "replay" else "Live model assessment"
     if demonstration:
         mode = "Software demonstration"
     report_title = "Molecular activity report · demonstration" if demonstration else "Molecular activity report"
     versions = run.get("versions", {})
-    build = (f'<p>MolActAgent {_text(versions["molactagent"])} · RDKit {_text(versions["rdkit"])}</p>'
+    build = (f'<p>MolActAgent {_text(versions.get("molactagent"))} · RDKit {_text(versions.get("rdkit"))}</p>'
              if versions else "")
     measurements_credit = ""
     for row in (reference_notes or {}).values():
@@ -846,18 +962,16 @@ def render_molecular_report(results, *, endpoint, run, series="", reference_name
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{report_title} | MolActAgent</title>
-<style>{_STYLE}</style></head><body><main>
-<header class="masthead"><b>MolActAgent</b><span>{mode}</span></header>
-<h1>{report_title}</h1>
-<div class="assay"><strong>Assay and label definition</strong><div><p>{_text(endpoint)}</p>{cutoff_html}{series_html}</div></div>
+<style>{STYLE}</style></head><body><main>
+<header class="masthead"><span>MolActAgent / Molecular activity assessment</span><span>{mode}</span></header>
 {navigation}
-{"".join(sections)}
+{"".join(sections) if sections else "<p>No candidates in this run.</p>"}
 <details class="run">
   <summary>Run settings</summary>
-  <p>Requested model <code>{_text(run["model"])}</code> · Comparison method {_text(run.get("profile"))}
-    · Temperature {_text(run["temperature"])} · Maximum output tokens {_text(run["max_tokens"])}</p>
+  <p>Requested model <code>{_text(run.get("model"))}</code> · Comparison method {_text(run.get("profile"))}
+    · Temperature {_text(run.get("temperature"))} · Maximum output tokens {_text(run.get("max_tokens"))}</p>
   {build}
 </details>
 {measurements_credit}
-</main>{_OPEN_REFERENCES}</body></html>
+</main>{NAVIGATION}</body></html>
 """

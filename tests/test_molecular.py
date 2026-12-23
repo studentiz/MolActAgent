@@ -8,6 +8,7 @@ import pytest
 pytest.importorskip("rdkit")
 
 from molactagent._molecular_evidence import ReferenceJudge, _one_to_one_fragment_similarity
+from molactagent._molecular_profiles import MOLECULAR_PROFILES
 from molactagent._molecular_recording import ReplayClient, ReplayError
 from molactagent._molecular_report import _matched_ends, render_molecular_report
 from molactagent._molecules import make_record, specified_stereoisomers
@@ -143,6 +144,25 @@ def test_v081_recordings_replay_with_082(molecules, profile, tmp_path):
     assert reproduced.predict(query, id_column="id") == [result]
 
 
+@pytest.mark.parametrize("profile", MOLECULAR_PROFILES)
+def test_v0112_recordings_replay_after_report_update(molecules, profile, tmp_path):
+    reference, query = molecules
+    choice = "B" if profile == "pairwise" else "active"
+    client = Replies([(evidence_reply(choice), False)])
+    options = {"pair_count": 1} if profile == "pairwise" else {"repeats": 1}
+    classifier = MolecularClassifier(client, profile=profile, workers=1, **options).fit(reference, id_column="id")
+    result, = classifier.predict(query, id_column="id", record=True)
+    assert result.label == "active"
+    recording = classifier.recording
+    recording["versions"]["molactagent"] = "0.11.2"
+    path = tmp_path / "recording.json"
+    path.write_text(json.dumps(recording), encoding="utf-8")
+
+    replay = ReplayClient(path)
+    classifier = MolecularClassifier(replay, **replay.settings).fit(reference, id_column="id")
+    assert classifier.predict(query, id_column="id") == [result]
+
+
 def test_fragment_similarity_matches_each_substituent_at_most_once():
     score = _one_to_one_fragment_similarity([[1.0, 0.0], [1.0, 0.0]])
     assert score == pytest.approx(0.5)
@@ -226,7 +246,7 @@ def test_report_shows_both_interpretations_when_votes_disagree(molecules, confid
     ])
     result = MolecularClassifier(client, repeats=2, workers=1).fit(reference).predict(query)[0]
     assert result.label == label
-    reading, _ = report_for(result).split('<div class="records">', 1)
+    reading, _ = report_for(result).split('id="compound-1-judgments"', 1)
     assert description in reading
     assert "Supports &lt;active&gt;." in reading and "Supports &lt;inactive&gt;." in reading
 

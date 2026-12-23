@@ -110,7 +110,7 @@ def verify_default_docs():
 
 
 if __name__ == "__main__":
-    check("molecular", "molecular-example.html", 0, 9)
-    check("cdk2", "cdk2-report.html", 4, 7)
-    check("cell-assay", "cell-assay.html", 0, 40)
+    check("molecular", "molecular-example.html", 0, 19)
+    check("cdk2", "cdk2-report.html", 4, 13)
+    check("cell-assay", "cell-assay.html", 0, 88)
     verify_default_docs()

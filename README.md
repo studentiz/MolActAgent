@@ -4,7 +4,7 @@
 
 **MolActAgent helps chemists decide which compounds to test next when only a few biological activity measurements are available. A biological activity test (often called an assay) measures how a compound behaves in a biological system. MolActAgent uses results from one test to compare candidate structures and returns an active or inactive assessment with the measured comparisons shown, so chemists can review the evidence before planning the next experiment.**
 
-[![Version](https://img.shields.io/badge/version-0.11.2-20553d)](CHANGELOG.md#0112--2026-12-09)
+[![Version](https://img.shields.io/badge/version-0.11.3-20553d)](CHANGELOG.md#0113--2026-12-23)
 [![License: MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
@@ -67,7 +67,7 @@ molactagent molecular \
   --record assay-responses.json --output-dir assay-output
 ```
 
-Open `assay-output/report.html` to review each prediction, the measured reference compounds and the model's explanation. Keep your input files and response recording so you can replay the same assessment later. New predictions require access to the configured AI service.
+Open `assay-output/report.html` in a browser. For each prediction, read the supporting and opposing evidence, compare measured references with your candidate, and inspect the judgments that led to the final class. Keep your input files and response recording so you can replay the same assessment later. New predictions require access to the configured AI service. [Open a complete example report](https://studentiz.github.io/MolActAgent/cell-assay.html).
 
 ## 📓 Follow a compound from experiment to assessment
 

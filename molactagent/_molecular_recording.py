@@ -82,6 +82,7 @@ class ReplayClient:
             "0.9.0": MOLECULAR_PROFILES,
             "0.9.1": MOLECULAR_PROFILES,
             "0.10.0": MOLECULAR_PROFILES,
+            "0.11.2": MOLECULAR_PROFILES,
         }
         compatible_profile = self.settings.get("profile") in compatible_profiles.get(recorded_version, set())
         for field in ("molactagent", "rdkit"):

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.3 — 2026-12-23
+
+- Reworked molecular HTML reports around the predicted class, supporting and opposing chemical evidence, comparisons with measured references, and the recorded decision. Reports render from the completed assessment and make zero additional model calls.
+- Improved 2D drawings of crowded molecular structures by checking alternative coordinates against the input stereochemistry.
+- Updated the report guide, tutorial and generated examples. Response recordings made with 0.11.2 remain compatible with exact replay.
+
 ## 0.11.2 — 2026-12-09
 
 - Reworked the Jupyter example into a guided bioactivity walkthrough that starts with measured compounds and explains a candidate assessment and its chemical evidence.

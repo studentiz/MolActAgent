@@ -53,7 +53,10 @@ Replay uses the supplied inputs and scripted replies without connecting to a mod
 
 ### Read a molecular prediction
 
-Open `molecular-replay/report.html` to see the classifications and how the report presents the selected references and judgments. The JSON file records the decisions and the effective settings.
+Open `molecular-replay/report.html` and select a candidate. Start at **Prediction overview**,
+inspect the reasons and counter-evidence, then use **Comparison explorer** to compare
+structures. **Evidence aggregation** explains how the individual judgments led to
+the displayed class. The JSON file records the decisions and effective settings.
 
 To replay the same inputs and recorded policy from Python, use the example below from the repository root.
 
@@ -179,8 +182,8 @@ molactagent molecular \
   --record pairwise-responses.json --output-dir pairwise-output
 ```
 
-The report shows the structures and measured classes in each selected pair,
-the AI model's choice and the evidence it cites. It records uncertain or failed
+In **Comparison explorer**, select a recorded pair to see both reference structures
+and classes, the model’s choice and its supporting and opposing evidence. It records uncertain or failed
 calls separately. The result is `Inconclusive` if too few judgments supply a
 class or the weighted class totals tie. References must come from the same
 assay and conditions. [How pairwise decisions work](design.md#pairwise-reference-comparisons)
@@ -189,7 +192,7 @@ assay and conditions. [How pairwise decisions work](design.md#pairwise-reference
 
 To replay a live run, pass its original CSVs and the response file created with `--record` to `--replay`. The recording supplies the assay description, column names and settings. Replay checks the original files, the RDKit version and the rebuilt model requests. Use a fresh output path.
 
-The current release supports compatible schema 2 recordings from the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles and from the documented earlier releases. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
+Version 0.11.3 supports recordings made with 0.11.2 and compatible schema 2 recordings from earlier releases, including the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 

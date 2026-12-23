@@ -29,44 +29,36 @@ The **Run settings** section lists the comparison method. The result shows the f
 
 ### Inspect the molecular evidence
 
-Read the assay definition and the candidate's verdict at the top of the
-report. `Inconclusive` leaves the activity class unresolved.
+Open the standalone `report.html` in a browser. A single candidate opens
+at **Prediction overview**, where you can read the predicted class and the
+assay definition. For a batch, select a candidate in the opening table.
 
-- In **Which compounds can you compare?**, open a cited reference record
-  to inspect the supplied structure and input class. The report's 2D
-  drawings, fingerprint similarities and descriptors are calculated from
-  the submitted structures. Reference measurements come from the input.
-  Follow the measurement source to check its endpoint and units.
-- In **What supports the call, and what is still open?**, read the visible
-  arguments and their limitations. The report shows the first recorded
-  argument for each comparison view and outcome, including opposing
-  judgments and abstentions when present. It groups identical recorded
-  evidence within each view and outcome. Open **Other recorded
-  interpretations** for additional distinct arguments from the same
-  views and outcomes.
-- Expand **How the final call was reached** to see the decision rule and
-  the judgment counts for active, inactive, abstained and failed
-  judgments when recorded. An inconclusive result can reflect a missing
-  reference class, too few decisive judgments or a tied result. If a
-  focused comparison supplied the final decision, review it alongside
-  the original panel counts. [Molecular decision rules](design.md#from-comparisons-to-a-recommendation)
-- Open **Individual LLM judgments** for each judgment's evidence,
-  citations and any model score. Open **API and response log** for
-  failed requests, truncated or invalid replies and retries. An abstention is a valid
-  `Uncertain` reply with an explanation. A corrected reply belongs to
-  the original judgment. Model scores are uncalibrated self-reports on
-  a 0–1 scale.
+1. **Supporting and opposing evidence** presents the model’s recorded
+   chemical interpretation with links to the cited compounds. If an
+   additional comparison changes the class, read the initial interpretation
+   and the final rationale together. **Other recorded interpretations**
+   expands further judgments on the same outcome.
+2. **Comparison explorer** lets you select a measured reference and put its
+   structure next to the candidate. Follow the reference record for the input
+   class, supplied measurement and source. Expand **Properties and structural
+   features calculated for this report** to inspect values derived from the
+   SMILES. Recorded pair comparisons also show both references and the local
+   model judgment.
+3. **Evidence aggregation** explains how the class was reached, shows the
+   judgment counts and identifies any separate comparison that supplied the
+   final class. Pairwise runs show the confidence-weighted class totals.
+   `Inconclusive` leaves the activity class unresolved. Model scores are
+   uncalibrated on a 0–1 scale.
+4. Follow a judgment in the aggregation table to read its complete recorded
+   evidence. **API and response log** shows available call outcomes,
+   including failures, truncation and retries. **Reference records** links
+   the comparisons back to structures, labels and supplied measurements.
 
-With the `pairwise` profile, the individual judgments are one active/inactive
-reference comparison each. The report identifies both compounds and records
-which side the model chose. It shows the required usable-pair majority when a
-candidate is inconclusive. [Pairwise comparison design](design.md#pairwise-reference-comparisons)
-
-Read the model's text as an interpretation of the class evidence for
-your candidate. The report's measured values belong to the references. Keep
-`predictions.json` with the HTML for reference rows, individual judgments
-and call metadata. Rendering uses the saved results and makes no
-additional model call. [SMILES tutorial](tutorial.md#predict-from-smiles)
+The HTML works as a single local file. Keep `predictions.json` for the
+structured predictions and `--record` output if you need to replay the run.
+Rendering the molecular report uses the decision already in memory and
+requires zero additional model calls.
+[Molecular decision rules](design.md#from-comparisons-to-a-recommendation) · [SMILES tutorial](tutorial.md#predict-from-smiles)
 
 ### Understand the reference fields
 
@@ -90,25 +82,25 @@ to consider first if the next assay is looking for actives. Open a
 candidate to check the measured analogs, the structure change and any
 comparison you could add to the next experiment.
 
-For the adaptive profile, **How the final call was reached** reports the
-initial panel decision and explains whether a fresh LLM judgment supplied
-the final call. If a review abstained, read its missing comparison under
-the individual judgments. If its response was unusable, the report
-identifies the retained panel decision and the call log records the error.
+For the adaptive profile, **Evidence aggregation** explains why the
+initial reference-panel judgment led to an independent review and shows
+which judgment supplied the final class. If the review abstained, read
+the missing comparison in the judgment record. If its request failed,
+the report identifies the retained panel decision and links to the call log.
 
 ### Replay a report or open an example
 
 Replay a molecular recording with `--replay`, the matching RDKit version
 and the original reference and query files. With `--output-dir`, the CLI
 writes both `report.html` and `predictions.json`. An inconclusive
-prediction exits with status 4 and still writes both outputs. v0.7.0
-also accepts compatible v0.5.0, v0.5.1 and v0.6.0 schema 2 recordings. File and request
-checks still apply, so preserve the original files and headers.
+prediction exits with status 4 and writes both outputs. Version 0.11.3
+can replay runs saved with 0.11.2. Preserve the original files and headers
+for the input and request checks.
 [Offline replay tutorial](tutorial.md#replay-a-complete-prediction) · [How replay checks a recording](design.md#replay-molecular-decisions)
 
 - **Published assay example.** The CDK2 report shows an inconclusive
-  result. Expand **How the final call was reached** to see one active,
-  zero inactive, four abstained and zero failed judgments.
+  result. **Evidence aggregation** shows one active, zero inactive,
+  four abstained and zero failed judgments.
   [CDK2 case report](https://studentiz.github.io/MolActAgent/cdk2-report.html) · [Case files](../examples/cdk2/)
 - **Synthetic teaching example.** Compare the hydroxyl
   attachment in 4-fluorophenol and p-cresol with the side-chain hydroxyl
