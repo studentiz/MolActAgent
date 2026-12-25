@@ -93,8 +93,8 @@ the report identifies the retained panel decision and links to the call log.
 Replay a molecular recording with `--replay`, the matching RDKit version
 and the original reference and query files. With `--output-dir`, the CLI
 writes both `report.html` and `predictions.json`. An inconclusive
-prediction exits with status 4 and writes both outputs. Version 0.11.3
-can replay runs saved with 0.11.2. Preserve the original files and headers
+prediction exits with status 4 and writes both outputs. Version 0.11.4
+can replay runs saved with 0.11.2 and 0.11.3. Preserve the original files and headers
 for the input and request checks.
 [Offline replay tutorial](tutorial.md#replay-a-complete-prediction) · [How replay checks a recording](design.md#replay-molecular-decisions)
 

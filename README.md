@@ -4,7 +4,7 @@
 
 **MolActAgent helps chemists decide which compounds to test next when only a few biological activity measurements are available. A biological activity test (often called an assay) measures how a compound behaves in a biological system. MolActAgent uses results from one test to compare candidate structures and returns an active or inactive assessment with the measured comparisons shown, so chemists can review the evidence before planning the next experiment.**
 
-[![Version](https://img.shields.io/badge/version-0.11.3-20553d)](CHANGELOG.md#0113--2026-12-23)
+[![Version](https://img.shields.io/badge/version-0.11.4-20553d)](CHANGELOG.md#0114--2026-12-25)
 [![License: MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 

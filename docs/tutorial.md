@@ -192,7 +192,7 @@ assay and conditions. [How pairwise decisions work](design.md#pairwise-reference
 
 To replay a live run, pass its original CSVs and the response file created with `--record` to `--replay`. The recording supplies the assay description, column names and settings. Replay checks the original files, the RDKit version and the rebuilt model requests. Use a fresh output path.
 
-Version 0.11.3 supports recordings made with 0.11.2 and compatible schema 2 recordings from earlier releases, including the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
+Version 0.11.4 supports recordings made with 0.11.2 and 0.11.3 and compatible schema 2 recordings from earlier releases, including the v0.8.1 and v0.8.2 panel, focused, adaptive and pairwise profiles. Earlier recordings retain their original reference-selection policy. [Replay design](design.md#replay-molecular-decisions)
 
 The historical phenol example uses synthetic labels to illustrate a structure comparison. v0.7.0 accepts its v0.5.0 schema 2 recording in the pinned environment.
 

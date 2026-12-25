@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.4 — 2026-12-25
+
+- Updated the Remotion tooling lockfile to `cross-spawn` 7.1.2 for [CVE-2026-137199](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and the related [CVE-2026-137197](https://github.com/advisories/GHSA-w3gc-668g-rf8f).
+- Kept request-verified replay compatible with molecular response recordings saved in 0.11.3.
+
 ## 0.11.3 — 2026-12-23
 
 - Reworked molecular HTML reports around the predicted class, supporting and opposing chemical evidence, comparisons with measured references, and the recorded decision. Reports render from the completed assessment and make zero additional model calls.

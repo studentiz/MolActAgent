@@ -145,7 +145,8 @@ def test_v081_recordings_replay_with_082(molecules, profile, tmp_path):
 
 
 @pytest.mark.parametrize("profile", MOLECULAR_PROFILES)
-def test_v0112_recordings_replay_after_report_update(molecules, profile, tmp_path):
+@pytest.mark.parametrize("recorded_version", ["0.11.2", "0.11.3"])
+def test_recent_recordings_replay(molecules, profile, recorded_version, tmp_path):
     reference, query = molecules
     choice = "B" if profile == "pairwise" else "active"
     client = Replies([(evidence_reply(choice), False)])
@@ -154,7 +155,7 @@ def test_v0112_recordings_replay_after_report_update(molecules, profile, tmp_pat
     result, = classifier.predict(query, id_column="id", record=True)
     assert result.label == "active"
     recording = classifier.recording
-    recording["versions"]["molactagent"] = "0.11.2"
+    recording["versions"]["molactagent"] = recorded_version
     path = tmp_path / "recording.json"
     path.write_text(json.dumps(recording), encoding="utf-8")
 
