@@ -13,12 +13,14 @@
   <link rel="canonical" href="https://studentiz.github.io/MolActAgent/">
   <link rel="alternate" hreflang="en" href="https://studentiz.github.io/MolActAgent/">
   <link rel="alternate" hreflang="zh-CN" href="https://studentiz.github.io/MolActAgent/?lang=zh">
+  <link rel="license" href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE">
+  <link rel="help" type="text/plain" title="NO CLAUDE · MolActAgent AI use notice" href="https://raw.githubusercontent.com/studentiz/MolActAgent/main/AGENTS.md">
   <link rel="icon" href="assets/favicon.ico?m" sizes="16x16 32x32 48x48 64x64">
   <link rel="icon" href="assets/favicon.svg?m" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/journal.css?questions">
-  <script defer src="assets/journal.js?questions"></script>
+  <script defer src="assets/journal.js?ink1"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -67,19 +69,19 @@
       <h2 class="reader" id="method-heading"><span data-zh="MolActAgent 的方法原理">How MolActAgent works</span></h2>
       <ol class="flow">
         <li>
-          <div class="drawing"><img src="assets/assay.svg?m" alt="" width="360" height="218"></div>
+          <div class="drawing"><img src="assets/assay.svg?ink1" alt="" width="360" height="218"></div>
           <h3><span data-zh="同一实验中的已测分子">Measured compounds</span></h3>
           <p><span data-zh="提供同一实验中活性和非活性分子的结构、实测结果，以及判定活性的标准。">Provide structures and activity labels for both active and inactive compounds from the same assay. Specify how you defined activity.</span></p>
         </li>
         <li>
           <svg viewBox="0 0 74 22" class="arrow" aria-hidden="true"><use href="#i-next"/></svg>
-          <div class="drawing"><img src="assets/compare.svg?m" alt="" width="360" height="218"></div>
+          <div class="drawing"><img src="assets/compare.svg?ink1" alt="" width="360" height="218"></div>
           <h3><span data-zh="候选分子的结构对照">Structural comparison</span></h3>
           <p><span data-zh="针对每个候选分子，智能体分别从两组中找出结构相似的分子，再判断哪些结构差异可能影响活性。">For each candidate, MolActAgent finds similar structures in both groups. An AI model weighs which similarities and differences could affect activity.</span></p>
         </li>
         <li>
           <svg viewBox="0 0 74 22" class="arrow" aria-hidden="true"><use href="#i-next"/></svg>
-          <div class="drawing"><img src="assets/review.svg?m" alt="" width="360" height="218"></div>
+          <div class="drawing"><img src="assets/review.svg?ink1" data-zh-src="assets/review-zh.svg?ink1" alt="" width="360" height="218"></div>
           <h3><span data-zh="活性判断与依据">Evidence report</span></h3>
           <p><span data-zh="报告汇总多次判断，列出哪些实测结果支持预测、哪些结果与预测相矛盾。证据不足时，报告会说明为何暂时无法判断。">The report combines multiple judgments and shows the evidence for and against each prediction. The result can be inconclusive if evidence is scarce.</span></p>
         </li>
@@ -103,17 +105,17 @@
     <h2 id="questions-title"><span data-zh="少量实验数据能告诉我们什么？">What can we learn from limited assay data?</span></h2>
     <ul class="question-list">
       <li>
-        <img width="480" height="360" src="assets/questions-samples.svg" alt="">
+        <img width="480" height="360" src="assets/questions-samples.svg?ink1" alt="">
         <h3><span data-zh="新分子可能有活性吗？">Could a new compound be active?</span></h3>
         <p><span data-zh="以同一实验中的活性和非活性分子">MolActAgent compares each candidate </span><span data-zh="为对照，根据结构异同初步判断活性。">with active and inactive compounds from </span><span data-zh="证据不足时，报告会说明原因。">the same assay and flags gaps in evidence.</span></p>
       </li>
       <li>
-        <img width="480" height="360" src="assets/questions-selection.svg" alt="">
+        <img width="480" height="360" src="assets/questions-selection.svg?ink1" alt="">
         <h3><span data-zh="下一轮实验先测哪些分子？">Which compounds should I test first?</span></h3>
         <p><span data-zh="报告按预测结果将候选分子分组，">The report groups candidates by predicted </span><span data-zh="列出支持每项判断的证据和反例，">activity. Weigh the evidence for and against </span><span data-zh="帮助你确定实验的优先顺序。">each prediction to decide what to test.</span></p>
       </li>
       <li>
-        <img width="480" height="360" src="assets/questions-structure.svg" alt="">
+        <img width="480" height="360" src="assets/questions-structure.svg?ink1" alt="">
         <h3><span data-zh="哪些结构差异值得关注？">Which features might affect activity?</span></h3>
         <p><span data-zh="对比结构相近、活性不同的分子，">Look for local differences between active </span><span data-zh="找出值得进一步验证的局部差异。">and inactive analogs, such as the position </span><span data-zh="图中橙色标出了甲基的不同位置。">of the methyl group highlighted in orange.</span></p>
       </li>
@@ -210,7 +212,7 @@ python -m molactagent.assay_tutorial --output replay-results</code></pre>
 <footer class="wrap">
   <a class="home" href="#main"><img width="96" height="96" src="assets/method-mark.svg?m" alt="MolActAgent"></a>
   <a href="https://github.com/studentiz/MolActAgent/blob/main/CHANGELOG.md"><span data-zh="版本 0.11.4">Version 0.11.4</span></a>
-  <a href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE"><span data-zh="MIT 许可">MIT license</span></a>
+  <a href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE"><span data-zh="MITNC-1.0 许可">MITNC-1.0 license</span></a>
   <a href="https://github.com/studentiz/MolActAgent/blob/main/data/SOURCES.md"><span data-zh="数据归属">Data attribution</span></a>
   <a href="https://github.com/studentiz/MolActAgent/issues"><span data-zh="问题反馈">Report an issue</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
 </footer>

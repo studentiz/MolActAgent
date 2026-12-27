@@ -4,7 +4,7 @@ message: "If MolActAgent contributes to your work, please cite this project."
 type: software
 version: "0.11.4"
 date-released: "2026-12-25"
-license: MIT
+license-url: "https://github.com/studentiz/MolActAgent/blob/main/LICENSE"
 repository-code: https://github.com/studentiz/MolActAgent
 authors:
   - name: "MolActAgent contributors"

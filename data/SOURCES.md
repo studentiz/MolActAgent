@@ -41,7 +41,7 @@ Source links are [assay](https://www.ebi.ac.uk/chembl/explore/assay/CHEMBL763850
 `examples/molecular/` contains hand-authored SMILES for common molecules
 and synthetic labels for the presence of a phenolic hydroxyl. The bundled
 responses were recorded from live model requests on this teaching example.
-The example files are distributed with the project under its MIT license.
+The project-authored files in this example are distributed under [MITNC-1.0](../LICENSE).
 
 ## ChEMBL benchmark tables
 

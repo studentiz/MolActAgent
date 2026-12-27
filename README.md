@@ -5,7 +5,7 @@
 **MolActAgent helps chemists decide which compounds to test next when only a few biological activity measurements are available. A biological activity test (often called an assay) measures how a compound behaves in a biological system. MolActAgent uses results from one test to compare candidate structures and returns an active or inactive assessment with the measured comparisons shown, so chemists can review the evidence before planning the next experiment.**
 
 [![Version](https://img.shields.io/badge/version-0.11.4-20553d)](CHANGELOG.md#0114--2026-12-25)
-[![License: MIT](https://img.shields.io/badge/license-MIT-37483f)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-37483f)](LICENSE)
 [![Tests](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/studentiz/MolActAgent/actions/workflows/tests.yml)
 
 [Project site](https://studentiz.github.io/MolActAgent/) · [Start with your assay](#run-molactagent-on-your-assay) · [Tutorial](docs/tutorial.md) · [Design rationale](docs/design.md) · [Worked bioactivity example](examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb)
@@ -88,4 +88,4 @@ The included results describe only the listed experiments. They do not establish
 
 ## 📄 License and citation
 
-The software is available under the MIT license. Data and source records retain their own attribution and terms. See [license](LICENSE), [data sources](data/SOURCES.md) and [citation information](CITATION.cff).
+The software and original project materials are available under [MITNC-1.0](LICENSE). Section 2 explains the exclusions and the rights of independent users. Third-party [data](data/SOURCES.md) and [fonts](docs/assets/fonts) retain their own terms. See [citation information](CITATION.cff).

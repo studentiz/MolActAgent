@@ -11,6 +11,7 @@
   const zh = () => html.lang === 'zh-CN';
   const properties = all('[data-zh]').map(node => [node, node.textContent]);
   const labels = all('[data-zh-label]').map(node => [node, node.getAttribute('aria-label')]);
+  const figures = all('img[data-zh-src]').map(img => [img, img.getAttribute('src')]);
   const title = document.title;
   const sections = all('main > .paper > header, main section');
   html.classList.add('js');
@@ -27,6 +28,7 @@
     document.title = isZh ? 'MolActAgent · 基于有限实验数据的分子生物活性评估' : title;
     for (const [node, en] of properties) node.textContent = isZh ? node.dataset.zh : en;
     for (const [node, en] of labels) node.setAttribute('aria-label', isZh ? node.dataset.zhLabel : en);
+    for (const [img, en] of figures) img.src = isZh ? img.dataset.zhSrc : en;
     language.lang = language.hreflang = isZh ? 'en' : 'zh-CN';
     language.querySelector('span').textContent = isZh ? 'EN' : '中文';
     status.textContent = '';
