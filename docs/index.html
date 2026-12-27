@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MolActAgent · Molecular bioactivity assessment from limited experimental data</title>
-  <meta name="description" content="MolActAgent compares candidate structures with active and inactive compounds from the same assay. Explore the method, the evidence behind its predictions, and results from eight assays.">
+  <meta name="description" content="MolActAgent compares candidate structures with active and inactive compounds from the same assay. See how it assesses activity, helps prioritize compounds for testing and highlights structural differences.">
   <meta name="theme-color" content="#faf9f6">
   <meta property="og:title" content="MolActAgent · Molecular bioactivity assessment from limited experimental data">
   <meta property="og:type" content="website">
@@ -17,14 +17,13 @@
   <link rel="icon" href="assets/favicon.svg?m" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/journal.css">
-  <script defer src="assets/journal.js"></script>
+  <link rel="stylesheet" href="assets/journal.css?questions">
+  <script defer src="assets/journal.js?questions"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.34 23.31c.58.1.79-.25.79-.56v-2.17c-3.22.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11.04 11.04 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .32.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path d="M5.5 18.5 18.5 5.5m-11 0h11v11"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12H21M14 5l7 7-7 7"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle r="9.5" cx="12" cy="12"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M2.5 12h19"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
@@ -41,7 +40,7 @@
     <a href="#main" class="brand"><img width="1020" height="148" src="assets/molactagent.svg?m" alt="MolActAgent"></a>
     <nav id="chapters" aria-label="Sections" data-zh-label="页面目录">
       <a href="#how-it-works"><span data-zh="方法">Method</span></a>
-      <a href="#reproducible-evaluation"><span data-zh="评估结果">Evaluation</span></a>
+      <a href="#research-questions"><span data-zh="科学问题">Research questions</span></a>
       <a href="#use-your-data"><span data-zh="使用指南">Usage</span></a>
       <a href="#citation"><span data-zh="引用">Citation</span></a>
     </nav>
@@ -100,89 +99,25 @@
     </section>
   </div>
 
-  <section class="wrap section evaluation" id="reproducible-evaluation" aria-labelledby="evaluation-title">
-    <div class="section-intro">
-      <h2 id="evaluation-title"><span data-zh="八项实验的评估结果">Evaluation across eight assays</span></h2>
-      <p><span data-zh="我们在八项实验中逐一隐藏每个分子的实测活性，用同一实验中的其余分子作参照，再将预测与实测结果核对。下表汇总了仓库中保存的 154 次预测。">We hid the measured activity of one compound at a time. MolActAgent used the remaining compounds from the same assay to predict its activity. We then compared all 154 predictions with the hidden measurements.</span></p>
-    </div>
-    <div class="table-area">
-      <table aria-labelledby="evaluation-title" aria-describedby="reading counts">
-        <thead>
-          <tr>
-            <th scope="col"><span data-zh="实验项目">Assay</span></th>
-            <th scope="col"><span data-zh="分子数">Total</span></th>
-            <th scope="col"><span data-zh="活性组">Active group</span></th>
-            <th scope="col"><span data-zh="非活性组">Inactive group</span></th>
-            <th scope="col"><span data-zh="平衡准确率">Balanced accuracy</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL5727467.csv" title="ChEMBL · CHEMBL5734737"><span data-zh="多巴胺 D₂ 受体功能活性">Dopamine D₂ receptor activity</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>7</td>
-            <td>3<span class="slash">/</span>3</td>
-            <td>2<span class="slash">/</span>4</td>
-            <td><div class="rate"><meter min="0" max="100" value="75.0" aria-hidden="true"></meter><b>75.0%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL1137856.csv" title="ChEMBL · CHEMBL827807"><span data-zh="快速延迟整流钾电流抑制">Rapid delayed rectifier K⁺ current inhibition</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>49</td>
-            <td>6<span class="slash">/</span>11</td>
-            <td>28<span class="slash">/</span>38</td>
-            <td><div class="rate"><meter min="0" max="100" value="64.1" aria-hidden="true"></meter><b>64.1%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL1136294.csv" title="ChEMBL · CHEMBL759453"><span data-zh="PPARγ 结合活性（实验一）">PPARγ binding · assay 1</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>20</td>
-            <td>8<span class="slash">/</span>8</td>
-            <td>11<span class="slash">/</span>12</td>
-            <td><div class="rate"><meter min="0" max="100" value="95.8" aria-hidden="true"></meter><b>95.8%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL1136170.csv" title="ChEMBL · CHEMBL759452"><span data-zh="PPARγ 结合活性（实验二）">PPARγ binding · assay 2</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>17</td>
-            <td>7<span class="slash">/</span>8</td>
-            <td>9<span class="slash">/</span>9</td>
-            <td><div class="rate"><meter min="0" max="100" value="93.8" aria-hidden="true"></meter><b>93.8%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL1134689.csv" title="ChEMBL · CHEMBL757823"><span data-zh="μ 阿片受体结合活性">μ-opioid receptor binding</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>24</td>
-            <td>15<span class="slash">/</span>17</td>
-            <td>4<span class="slash">/</span>7</td>
-            <td><div class="rate"><meter min="0" max="100" value="72.7" aria-hidden="true"></meter><b>72.7%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL3393026.csv" title="ChEMBL · CHEMBL3395052"><span data-zh="μ 阿片受体配体置换">μ-opioid receptor ligand displacement</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>15</td>
-            <td>8<span class="slash">/</span>8</td>
-            <td>7<span class="slash">/</span>7</td>
-            <td><div class="rate"><meter min="0" max="100" value="100.0" aria-hidden="true"></meter><b>100.0%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/CHEMBL1131001.csv" title="ChEMBL · CHEMBL644099"><span data-zh="乙酰胆碱酯酶抑制">Acetylcholinesterase inhibition</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>6</td>
-            <td>4<span class="slash">/</span>4</td>
-            <td>2<span class="slash">/</span>2</td>
-            <td><div class="rate"><meter min="0" max="100" value="100.0" aria-hidden="true"></meter><b>100.0%</b></div></td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/data/BSLT16.csv" title="Brine shrimp · BSLT16"><span data-zh="丰年虫致死活性">Brine shrimp lethality</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a></th>
-            <td>16</td>
-            <td>6<span class="slash">/</span>6</td>
-            <td>10<span class="slash">/</span>10</td>
-            <td><div class="rate"><meter min="0" max="100" value="100.0" aria-hidden="true"></meter><b>100.0%</b></div></td>
-          </tr>
-        </tbody>
-      </table>
-      <p id="reading"><span data-zh="活性组和非活性组分别列出判对数量与该组总数。平衡准确率取两组正确率的平均值。">Each group shows the number of correct predictions divided by the number of compounds in that group. Balanced accuracy averages the two rates.</span></p>
-      <p id="counts"><span data-zh="两项 PPARγ 实验分别独立评估。表中结果来自一次保存的运行记录，各组样本量较小，不能直接外推到其他实验。">The two PPARγ assays were evaluated separately. These results describe a single recorded run on small datasets and may differ on other assays.</span></p>
-    </div>
-    <div class="row-links">
-      <a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/docs/data.md"><span data-zh="数据来源与活性标准">Data sources and activity criteria</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
-      <a href="https://github.com/studentiz/MolActAgent/tree/main/examples/bioactivity-tutorial/reproduction/results/assay_assessment"><span data-zh="完整结果表">Full results</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
-      <a href="#reproduce"><span data-zh="复现评估结果">Reproduce these results</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></a>
-    </div>
+  <section class="wrap section questions" id="research-questions" aria-labelledby="questions-title">
+    <h2 id="questions-title"><span data-zh="少量实验数据能告诉我们什么？">What can we learn from limited assay data?</span></h2>
+    <ul class="question-list">
+      <li>
+        <img width="480" height="360" src="assets/questions-samples.svg" alt="">
+        <h3><span data-zh="新分子可能有活性吗？">Could a new compound be active?</span></h3>
+        <p><span data-zh="以同一实验中的活性和非活性分子">MolActAgent compares each candidate </span><span data-zh="为对照，根据结构异同初步判断活性。">with active and inactive compounds from </span><span data-zh="证据不足时，报告会说明原因。">the same assay and flags gaps in evidence.</span></p>
+      </li>
+      <li>
+        <img width="480" height="360" src="assets/questions-selection.svg" alt="">
+        <h3><span data-zh="下一轮实验先测哪些分子？">Which compounds should I test first?</span></h3>
+        <p><span data-zh="报告按预测结果将候选分子分组，">The report groups candidates by predicted </span><span data-zh="列出支持每项判断的证据和反例，">activity. Weigh the evidence for and against </span><span data-zh="帮助你确定实验的优先顺序。">each prediction to decide what to test.</span></p>
+      </li>
+      <li>
+        <img width="480" height="360" src="assets/questions-structure.svg" alt="">
+        <h3><span data-zh="哪些结构差异值得关注？">Which features might affect activity?</span></h3>
+        <p><span data-zh="对比结构相近、活性不同的分子，">Look for local differences between active </span><span data-zh="找出值得进一步验证的局部差异。">and inactive analogs, such as the position </span><span data-zh="图中橙色标出了甲基的不同位置。">of the methyl group highlighted in orange.</span></p>
+      </li>
+    </ul>
   </section>
 
   <section class="usage" id="use-your-data" aria-labelledby="usage-title">
@@ -233,6 +168,8 @@ molactagent --version</code></pre>
           <div class="row-links">
             <a href="https://github.com/studentiz/MolActAgent/tree/main/examples/bioactivity-tutorial/reproduction"><span data-zh="复现说明">Reproduction guide</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
             <a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb"><span data-zh="打开笔记本">Open notebook</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
+            <a href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/reproduction/docs/data.md"><span data-zh="数据来源与活性标准">Data sources and activity criteria</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
+            <a href="https://github.com/studentiz/MolActAgent/tree/main/examples/bioactivity-tutorial/reproduction/results/assay_assessment"><span data-zh="完整结果表">Full results</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg></a>
           </div>
         </div>
         <div>

@@ -93,6 +93,11 @@
     }
   }
   function route() {
+    // Old bookmarks for the replaced table should still land on this section.
+    if (location.hash === '#reproducible-evaluation') {
+      history.replaceState(null, '', '#research-questions');
+      $('#research-questions').scrollIntoView();
+    }
     const fragment = location.hash;
     if (['#reproduce', '#own-data', '#use-your-data'].includes(fragment)) {
       choose(fragment === '#reproduce' ? 'reproduce' : 'own-data');

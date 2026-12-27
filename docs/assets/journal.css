@@ -76,33 +76,29 @@ h1 span{display:block}
 .symbol.candidate{background:var(--accent)}
 .fig-links a,.cite-links a,.row-links a{font-weight:590;gap:6px}
 .fig-links a:hover,.row-links a:hover,.cite-links a:hover,footer a:hover{text-decoration:underline}
-/* Assay results */
+/* Research questions */
 .section{padding-block:clamp(68px,6vw,96px)}
 h2{font-size:clamp(34px,3.1vw,46px);font-weight:635;letter-spacing:-.045em;line-height:1.16;text-wrap:balance}
-.section-intro p,.instructions p,.citation p{color:var(--body);font-size:17px;letter-spacing:-.008em;line-height:1.65;margin-top:18px;text-wrap:pretty}
-.section-intro p{max-width:865px}
-:root:lang(zh) .section-intro p{max-width:885px}
-.table-area{margin-top:34px}
-table{width:100%;border-spacing:0;border-collapse:collapse;table-layout:fixed;line-height:1.35;font-size:15.5px;font-variant-numeric:tabular-nums}
-th,td{border-bottom:1px solid #e1e6ea;text-align:center;padding:14px 8px}
-th:first-child{text-align:left;width:36%;padding-left:2px}
-th:last-child,td:last-child{width:25%;text-align:right;padding-right:2px}
-th:nth-child(2){width:11%}
-thead th{border-bottom:1px solid #64788a;font-size:14px;color:#455870;font-weight:585;padding:0 8px 13px}
-tbody th{font-weight:550;letter-spacing:-.012em}
-tbody th a{display:inline;text-decoration:none}
-tbody th a:hover{text-decoration:underline}
-tbody th .icon{width:.9em;height:.9em;margin-left:.4em;color:#667c91;vertical-align:-.1em}
-tbody tr:hover{background:#f5f8fa}
-.slash{color:#78889b;margin-inline:5px}
-.rate{display:flex;align-items:center;justify-content:flex-end;gap:15px}
-.rate b{font-weight:590;min-width:60px}
-meter{appearance:none;border:none;width:min(12vw,178px);height:7px;background:#e6ebf0;border-radius:1px;overflow:hidden}
-meter::-webkit-meter-bar{border:0;background:#e6ebf0;border-radius:1px}
-meter::-webkit-meter-optimum-value{background:#345779;border-radius:1px}
-meter::-moz-meter-bar{background:#345779}
-.table-area p{color:var(--muted);font-size:14.5px;line-height:1.55;text-wrap:pretty;margin-top:4px}
-#reading{margin-top:18px}
+.instructions p,.citation p{color:var(--body);font-size:17px;letter-spacing:-.008em;line-height:1.65;margin-top:18px;text-wrap:pretty}
+.questions h2{border-bottom:1px solid #cad5df;padding-bottom:30px}
+.question-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.5%;text-align:center;margin:32px 0 0;padding:0;list-style:none}
+.question-list img{width:86%;max-width:314px;margin-inline:auto}
+.question-list h3{margin-top:28px;font-weight:680;font-size:clamp(18px,1.51vw,20.5px);line-height:1.3;letter-spacing:-.022em;text-wrap:balance}
+.question-list p{max-width:350px;color:var(--body);font-size:16px;line-height:1.62;margin:14px auto 0;letter-spacing:-.008em;text-wrap:balance}
+.question-list h3:lang(zh){font-size:clamp(18px,1.99vw,24px)}
+.question-list p:lang(zh){font-size:clamp(16px,1.39vw,18px)}
+.question-list li{container-type:inline-size}
+@container (min-width:260px){
+  .question-list p:lang(zh) span{display:block;font-size:min(1em,5.75cqw)}
+}
+@media (min-width:781px){
+  .question-list li{display:grid;grid-row:span 3;grid-template-rows:subgrid}
+  .question-list h3{align-self:center}
+  .question-list p{align-self:start}
+}
+@media (min-width:781px) and (max-width:1170px){
+  .question-list h3:lang(en){max-width:14em;margin-inline:auto}
+}
 .row-links{gap:14px 28px;flex-wrap:wrap;margin-top:25px;color:var(--blue);font-size:15px}
 /* Two reproducible workflows */
 .usage{background:#f4f6f8;border-block:1px solid #dfe5ea}
@@ -146,7 +142,7 @@ footer a:last-child{margin-left:auto}
 :root:lang(zh) h1{font-size:clamp(43px,4.12vw,60px);line-height:1.23;letter-spacing:.012em;font-weight:670}
 :root:lang(zh) h2,:root:lang(zh) h3,:root:lang(zh) p{letter-spacing:0}
 :root:lang(zh) .headline p{max-width:775px;line-height:1.85}
-:root:lang(zh) .flow p,:root:lang(zh) .instructions p,:root:lang(zh) .section-intro p{line-height:1.8}
+:root:lang(zh) .flow p,:root:lang(zh) .instructions p,:root:lang(zh) .question-list p{line-height:1.8}
 @media (max-width:1110px){
   :root{--nav-height:74px;--pad:4.5vw}
   .nav-bar{gap:34px}
@@ -157,8 +153,8 @@ footer a:last-child{margin-left:auto}
   .flow p{font-size:15.5px}
   .arrow{left:-7.42%;width:19%}
   .instructions{gap:4%;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
-  .table-area table{font-size:15px}
-  th:first-child{width:33%}
+  .question-list{column-gap:3%}
+  .question-list p{font-size:15.5px}
   .instructions .row-links{gap:10px 15px}
 }
 @media (max-width:940px){
@@ -173,12 +169,9 @@ footer a:last-child{margin-left:auto}
   .flow p{font-size:15px}
   .arrow{left:-5.65%;width:16%}
   .section{padding-block:54px}
-  table{table-layout:auto}
-  th,td{padding:13px 7px}
-  th:first-child{width:33%}
-  th:last-child,td:last-child{width:20%}
-  .rate{gap:7px}
-  meter{width:7.1vw}
+  .question-list h3{margin-top:18px}
+  .question-list img{width:92%}
+  .question-list p{font-size:15px}
   .instructions{grid-template-columns:minmax(0,1fr);gap:27px}
   .instructions>div:first-child{max-width:680px}
   .usage-top{gap:20px}
@@ -214,13 +207,15 @@ footer a:last-child{margin-left:auto}
   .flow p{max-width:none;font-size:15.5px;margin:0;align-self:start}
   .arrow{display:none}
   .fig-caption{margin-top:0;flex-direction:column;gap:15px}
-  .section-intro p,.instructions p,.citation p{font-size:16px}
-  .table-area table{font-size:14px}
-  thead th{font-size:13px}
-  th:first-child{width:39%}
-  th:last-child,td:last-child{width:17%}
-  .rate meter{display:none}
-  #reproducible-evaluation .row-links{font-size:14px;gap:12px 18px}
+  .instructions p,.citation p{font-size:16px}
+  .questions h2{padding-bottom:23px}
+  .question-list{grid-template-columns:1fr;margin:0;text-align:left}
+  .question-list li{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:8px 6%;padding-block:26px}
+  .question-list li+li{border-top:1px solid var(--line)}
+  .question-list li:last-child{padding-bottom:0}
+  .question-list img{grid-row:1/3;width:100%;align-self:center}
+  .question-list h3,.question-list h3:lang(zh){margin-top:0;align-self:end;font-size:20px}
+  .question-list p,.question-list p:lang(zh){align-self:start;margin:0;max-width:none;font-size:15.5px;text-wrap:pretty}
   .usage-top{align-items:flex-start;flex-direction:column;padding-bottom:0;border:0}
   .instructions{margin-top:26px}
   .instructions h3{font-size:21px}
@@ -261,25 +256,11 @@ footer a:last-child{margin-left:auto}
   .legend strong{flex:1 0 100%;text-align:center}
   h2,.citation h2{font-size:29px;line-height:1.15;letter-spacing:-.035em}
   .section{padding-block:44px}
-  .table-area{margin-top:26px}
-  table,thead,tbody{display:block}
-  thead{position:sticky;top:var(--nav-height);background:white;z-index:1}
-  table tr{display:grid;grid-template-columns:.95fr 1fr 1fr 1.1fr;text-align:center}
-  table th,table td{border:none}
-  thead tr{padding:10px 0;border-bottom:1px solid #8397ab;border-top:1px solid var(--line);align-items:center}
-  thead th{font-size:12px;padding:0 2px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
-  thead th:lang(zh){font-size:12.5px}
-  thead th:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  table th:nth-child(2),table th:last-child,table th:first-child,table td:last-child{width:auto}
-  table th:last-child,table td:last-child{text-align:center}
-  tbody tr{border-bottom:1px solid var(--line);padding:12px 0}
-  tbody th:first-child{grid-column:1/-1;padding:0 0 9px 0;font-size:15px;font-weight:600}
-  tbody td,.rate{padding:0;font-size:14px;color:var(--body)}
-  .rate{justify-content:center;color:var(--blue)}
-  .rate b{min-width:0}
-  .slash{margin-inline:4px}
-  .table-area p{font-size:14px}
-  #counts{margin-top:10px}
+  .questions h2{line-height:1.25;text-align:center}
+  .question-list li{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding-block:31px}
+  .question-list img{width:74%;max-width:265px}
+  .question-list h3,.question-list h3:lang(zh){margin-top:18px;align-self:center;font-size:21px}
+  .question-list p,.question-list p:lang(zh){align-self:center;margin-top:10px;max-width:355px;text-wrap:balance}
   .switches{width:100%;font-size:14px}
   .switches button{padding:10px 6px;flex:auto}
   .instructions .row-links{font-size:13.5px}
@@ -303,8 +284,6 @@ footer a:last-child{margin-left:auto}
   .resources a+a::before{margin-right:3px}
   .resources .icon:not(.out){width:15px;height:15px}
   .legend,.fig-links{gap:12px}
-  thead th{font-size:11px;padding:0 1px}
-  thead th:lang(zh){font-size:12px}
   .terminal .copy span{display:none}
   .terminal .copy{width:36px;justify-content:center}
   .terminal .copy .icon{width:19px;height:19px}
@@ -326,7 +305,7 @@ footer a:last-child{margin-left:auto}
   .js .menu,.nav-tools,nav,.resources,.copy,.switches,.notice{display:none!important}
   .paper,.site-header,.usage{background:white}
   .headline,.section,.method,.citation{padding-block:22px}
-  .method,.evaluation,.instructions,table tr{break-inside:avoid}
+  .method,.questions,.instructions{break-inside:avoid}
   .terminal{background:white;color:var(--ink);border:1px solid var(--line)}
   pre{white-space:pre-wrap;overflow-wrap:anywhere}
   .wrap{width:100%}
