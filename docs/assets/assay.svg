@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 144">
+<title>Measured activities in a multiwell assay plate</title>
+<defs>
+<ellipse id="well" rx="6.1" ry="3" stroke="#486374" stroke-width="1.05" fill="#fff"/>
+<ellipse id="hit" rx="6.1" ry="3" stroke-width="1.1" stroke="#00796c" fill="#069b84"/>
+</defs>
+<g stroke="#274754" stroke-width="1.65" stroke-linejoin="round">
+<path d="M23 68v10q0 3 6 6l72 39q6 3 14 0l100-37q8-3 8-7V68" fill="#E5F2EF"/>
+<path d="M108 114v10" stroke="#6E858A"/>
+<path d="M29 64l99-37q8-3 14 0l74 39q13 6 0 11l-101 37q-7 3-14 0L29 75q-13-6 0-11Z" fill="#fff"/>
+</g>
+<use href="#well" x="47.00" y="68.00"/><use href="#well" x="60.46" y="62.97"/><use href="#well" x="73.92" y="57.94"/><use href="#well" x="87.38" y="52.91"/><use href="#hit" x="100.84" y="47.88"/><use href="#well" x="114.30" y="42.85"/><use href="#hit" x="127.76" y="37.82"/><use href="#well" x="141.22" y="32.79"/><use href="#well" x="59.35" y="74.65"/><use href="#well" x="72.81" y="69.62"/><use href="#hit" x="86.27" y="64.59"/><use href="#well" x="99.73" y="59.56"/><use href="#well" x="113.19" y="54.53"/><use href="#well" x="126.65" y="49.50"/><use href="#well" x="140.11" y="44.47"/><use href="#well" x="153.57" y="39.44"/><use href="#well" x="71.70" y="81.30"/><use href="#hit" x="85.16" y="76.27"/><use href="#well" x="98.62" y="71.24"/><use href="#hit" x="112.08" y="66.21"/><use href="#well" x="125.54" y="61.18"/><use href="#hit" x="139.00" y="56.15"/><use href="#well" x="152.46" y="51.12"/><use href="#well" x="165.92" y="46.09"/><use href="#well" x="84.05" y="87.95"/><use href="#well" x="97.51" y="82.92"/><use href="#hit" x="110.97" y="77.89"/><use href="#hit" x="124.43" y="72.86"/><use href="#well" x="137.89" y="67.83"/><use href="#well" x="151.35" y="62.80"/><use href="#hit" x="164.81" y="57.77"/><use href="#well" x="178.27" y="52.74"/><use href="#well" x="96.40" y="94.60"/><use href="#well" x="109.86" y="89.57"/><use href="#well" x="123.32" y="84.54"/><use href="#well" x="136.78" y="79.51"/><use href="#well" x="150.24" y="74.48"/><use href="#hit" x="163.70" y="69.45"/><use href="#well" x="177.16" y="64.42"/><use href="#hit" x="190.62" y="59.39"/><use href="#well" x="108.75" y="101.25"/><use href="#well" x="122.21" y="96.22"/><use href="#well" x="135.67" y="91.19"/><use href="#hit" x="149.13" y="86.16"/><use href="#well" x="162.59" y="81.13"/><use href="#well" x="176.05" y="76.10"/><use href="#well" x="189.51" y="71.07"/><use href="#well" x="202.97" y="66.04"/>
+</svg>

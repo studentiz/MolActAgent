@@ -3,69 +3,262 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MolActAgent helps you choose which compounds to test next when you have limited experimental data. Review the assay evidence behind each recommendation.">
-  <title>MolActAgent · Decide which compounds to test next</title>
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css">
+  <title>MolActAgent · Molecular bioactivity assessment with limited data</title>
+  <meta name="description" content="Which compounds should you test next? MolActAgent compares candidates with active and inactive compounds from your assay and shows the evidence behind each prediction.">
+  <meta property="og:title" content="MolActAgent · Which compounds should you test next?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://studentiz.github.io/MolActAgent/">
+  <meta property="og:description" content="Explore how an AI agent compares compounds and reports evidence for molecular bioactivity when experimental data are limited.">
+  <meta name="theme-color" content="#f6faf8">
+  <link rel="canonical" href="https://studentiz.github.io/MolActAgent/">
+  <link rel="alternate" hreflang="zh-CN" href="https://studentiz.github.io/MolActAgent/?lang=zh">
+  <link rel="alternate" hreflang="en" href="https://studentiz.github.io/MolActAgent/">
+  <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/research.css">
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/molecule.js"></script>
+  <script defer src="assets/overview.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="mast wrap">
-  <a class="brand" href="./"><img src="assets/logo-mono.svg" alt="" width="38" height="38">MolActAgent</a>
-  <nav aria-label="Project">
-    <a href="#how-it-works">How it works</a>
-    <a href="#use-your-data">Get started</a>
-    <a href="#reproducible-evaluation">Worked example</a>
-    <a href="https://github.com/studentiz/MolActAgent#readme">GitHub</a>
-  </nav>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5.5 18.5 18.5 5.5m-12 0h12v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.7Q6.5 3.5 7.7 4.2l12 7.1q1.1.7 0 1.4l-12 7.1q-1.2.7-1.2-.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a8.4 8.4 0 1 1 .7 8M4 3v6h6"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4.5 7.8C.1 10.5 1 16 12 16c12.6 0 13.5-10 .2-10H9.5m3.2-3.1L9.5 6l3.2 3.2M11.5 12v9"/></symbol>
+  <symbol id="i-language" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4" ry="9.3"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6.5h18M3 12h18m-18 5.5h18"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.34 23.31c.58.1.79-.25.79-.56v-2.17c-3.22.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11.04 11.04 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .32.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#main"><span data-zh="跳到正文">Skip to content</span></a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="#main"><img src="assets/molactagent.svg" width="571" height="100" alt="MolActAgent"></a>
+    <nav id="nav" aria-label="Project" data-zh-label="项目导航">
+      <a href="#how-it-works"><span data-zh="方法原理">How it works</span></a>
+      <a href="#reproducible-evaluation"><span data-zh="研究案例">Case study</span></a>
+      <a href="#use-your-data"><span data-zh="使用指南">Get started</span></a>
+      <a href="#citation"><span data-zh="引用">Cite</span></a>
+    </nav>
+    <div class="tools">
+      <a class="switch js-only" href="?lang=zh" lang="zh-CN" hreflang="zh-CN"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-language"/></svg><span>中文</span></a>
+      <a class="github" href="https://github.com/studentiz/MolActAgent" aria-label="MolActAgent on GitHub" data-zh-label="在 GitHub 查看 MolActAgent"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg><span>GitHub</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+      <button class="menu" type="button" aria-label="Navigation" data-zh-label="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
 </header>
 <main id="main">
-  <header class="hero wrap">
-    <h1>An AI agent for deciding which compounds to test next</h1>
-    <p>MolActAgent helps chemists decide what to test next when only a few biological activity measurements are available. A biological activity test, often called an assay, measures how a compound behaves under stated conditions. MolActAgent compares each candidate with compounds measured in that same test and shows the evidence behind its classification. Active and inactive mean only whether a compound met that test’s rule; they are not permanent labels or a promise of benefit.</p>
-    <div class="actions">
-      <a class="action" href="#use-your-data">Use it with your assay data</a>
-      <a class="action secondary" href="#how-it-works">See how it works</a>
-    </div>
-  </header>
-
-  <section class="section wrap" aria-labelledby="why-title">
-    <h2 id="why-title">Why the shortlist matters</h2>
-    <div class="section-copy">
-      <p>Early measurements can guide the next round of testing while much of the chemistry is still unexplored. In drug discovery, natural-product research and studies of newly synthesized compounds, that can help you make better use of limited samples and assay time.</p>
-      <p>Testing a candidate that does not meet the activity rule uses time and sample. Leaving a genuinely active candidate off the shortlist can mean it never gets tested. You can review the comparisons behind the shortlist before committing samples and time.</p>
-    </div>
-  </section>
-
-  <section class="section wrap" id="how-it-works" aria-labelledby="method-title">
-    <h2 id="method-title">How MolActAgent works</h2>
-    <div class="section-copy">
-      <p>Start with compounds already measured in one biological test and the structures of compounds you may test next. MolActAgent finds chemically similar measured compounds from that same test, including results on both sides of its active/inactive rule.</p>
-      <p>An AI model weighs the structural similarities and differences in the test’s context. MolActAgent combines its judgments into a classification and shows the measured compounds behind that decision. Because activity depends on what was measured and under which conditions, measurements from different tests are kept separate.</p>
-      <a href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md">Read the design rationale</a>
-    </div>
-  </section>
-
-  <section class="section start wrap" id="use-your-data" aria-labelledby="start-title">
-    <h2 id="start-title">Start with the data you already have</h2>
-    <div class="section-copy">
-      <p>Prepare a list of measured compounds, a list of candidates and a short description of how your assay defines activity. The tutorial explains the inputs, walks through a worked example and shows how to read the report.</p>
-      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#run-a-live-molecular-prediction">Read the tutorial</a>
+  <section class="hero" aria-labelledby="question">
+    <div class="wrap intro">
+      <div class="opening">
+        <p class="kicker"><span data-zh="分子生物活性评估">Molecular bioactivity assessment</span></p>
+        <h1 id="question"><span data-zh="下一轮实验，">Which compounds</span><br><span data-zh="哪些分子">should you</span> <em><span data-zh="值得先测？">test next?</span></em></h1>
+        <p class="lead"><span data-zh="MolActAgent 是一个利用少量实验数据评估分子活性的 AI 智能体。它把候选分子与同一实验中已测过的活性和非活性化合物进行对照，帮你判断哪些分子值得优先验证，依据是否充分。">MolActAgent is an AI agent for assessing bioactivity with limited experimental data. It compares candidates with active and inactive compounds from the same assay and shows the evidence behind each prediction.</span></p>
+        <div class="actions">
+          <a class="primary" href="#use-your-data"><span data-zh="开始使用">Get started</span> <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></a>
+          <button class="watch js-only" aria-controls="overview" type="button" aria-haspopup="dialog"><span class="play"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></span><span data-zh="观看动画">Watch overview</span> <span class="duration">0:42</span></button>
+          <noscript><a class="link" href="#reproducible-evaluation">See the example <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></a></noscript>
+        </div>
+      </div>
+      <figure class="viewer">
+        <div class="model">
+          <img src="assets/quercetin.webp" width="1080" height="794" alt="Quercetin, a reference compound from the CDK2 assay" fetchpriority="high">
+          <canvas width="1000" height="735" tabindex="0" id="structure" role="img" aria-label="Illustrative quercetin model. Carbon is navy, oxygen is teal and hydrogen is white. Drag or use arrow keys to rotate. Press Home to reset." data-zh-label="槲皮素结构示意。深蓝色为碳，青绿色为氧，白色为氢。拖动或用方向键旋转，按 Home 键复位。"></canvas>
+        </div>
+        <figcaption>
+          <span class="compound"><span data-zh="槲皮素">Quercetin</span> <span class="formula">C₁₅H₁₀O₇</span></span>
+          <span class="rotate"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-rotate"/></svg> <span data-zh="拖动旋转">Drag to rotate</span></span>
+          <button type="button" data-reset aria-label="Reset orientation" data-zh-label="重置方向" title="Reset orientation"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-reset"/></svg></button>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="section wrap" id="reproducible-evaluation" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title">See the evidence behind a decision</h2>
-    <div class="section-copy">
-      <p>Start with compounds measured in a biological test. Follow a candidate as MolActAgent compares its structure with measured compounds from the same test, forms an activity classification and shows the chemical evidence behind it. The walkthrough explains the result in plain language and includes the complete measurements for its worked examples.</p>
-      <a class="action" href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb">Explore a worked compound assessment</a>
+  <section class="method band wrap" id="how-it-works" aria-labelledby="method-title">
+    <div class="section-heading">
+      <h2 id="method-title"><span data-zh="方法原理">How it works</span></h2>
+      <a class="link" href="https://github.com/studentiz/MolActAgent/blob/main/docs/design.md"><span data-zh="阅读方法说明">Read the method</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+    </div>
+    <ol class="steps">
+      <li>
+        <img width="250" height="144" src="assets/assay.svg" alt="">
+        <h3><span class="number">01</span><span data-zh="从同一实验出发">Start with one assay</span></h3>
+        <p><span data-zh="提供已测分子的结构、活性与非活性标签，以及划分两类的实验标准。">Provide the structures you’ve tested, their active or inactive labels and the rule you used to define activity.</span></p>
+      </li>
+      <li>
+        <img width="250" height="144" src="assets/compare.svg" alt="">
+        <h3><span class="number">02</span><span data-zh="对照两类已测分子">Compare both groups</span></h3>
+        <p><span data-zh="智能体从两类分子中分别找出与候选结构相似的化合物，再由 AI 模型判断哪些结构差异可能影响该实验中的活性。">For each new structure, the agent finds similar compounds in both groups. An AI model weighs which chemical differences could matter in this assay.</span></p>
+      </li>
+      <li>
+        <img width="250" height="144" src="assets/review.svg" alt="">
+        <h3><span class="number">03</span><span data-zh="查看判断依据">Review the evidence</span></h3>
+        <p><span data-zh="报告汇总多次判断，列出每次判断参考的实测化合物。你可以看到哪些分子可能有活性、哪些可能没有，以及哪些还无法判断。">The report combines several judgments and links them to the measured compounds. You can see which candidates look active, which look inactive and where the evidence is inconclusive.</span></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="example" id="reproducible-evaluation" aria-labelledby="example-title">
+    <div class="band wrap split">
+      <div class="discussion">
+        <p class="kicker"><span data-zh="研究案例 · CDK2 抑制活性">Case study · CDK2 inhibition</span></p>
+        <h2 id="example-title"><span data-zh="把羟基换成溴，&#10;活性还能保留吗？">Does replacing OH with Br preserve activity?</span></h2>
+        <p><span data-zh="在一项已发表的 CDK2 抑制实验中，结构最接近的活性化合物的 IC₅₀ 为 87 nM，接近 100 nM 的活性阈值。候选分子只有一处取代基不同。回顾分析时，我们隐藏了它的实测值，只提供同一实验中另外四个化合物的数据。">We withheld one result from a published CDK2 inhibition assay and gave MolActAgent the other four measurements in our example. The closest active reference differs from the candidate at just one site. Its IC₅₀ of 87 nM is near the 100 nM cutoff for activity.</span></p>
+        <p><strong><span data-zh="结论是暂时无法判断。">The result was inconclusive.</span></strong> <span data-zh="四个参照分子都无法说明在这个位置引入溴会有什么影响。五次 AI 判断中，一次倾向有活性，四次保留意见。这个含溴分子仍值得保留在待测名单中。">None of the four showed what bromine would do at this position. One of five AI judgments favored activity and four were inconclusive. There was good reason to keep the compound on the list for testing.</span></p>
+        <details class="reveal">
+          <summary><span data-zh="实验结果如何？">What did the experiment show?</span></summary>
+          <p><strong><span data-zh="含溴化合物有活性。">The brominated compound was active.</span></strong> <span data-zh="它的实测 IC₅₀ 为 75 nM。评估时智能体没有看到这个数值。证据不足时就排除候选分子，可能会错过有活性的化合物。">Its measured IC₅₀ was 75 nM. That value was withheld from the agent. An inconclusive assessment can still be worth following up.</span></p>
+          <a class="link" href="https://github.com/studentiz/MolActAgent/blob/main/data/benchmarks/CDK2_CHEMBL301/CDK2_CHEMBL301_raw_evidence_table.csv#L172"><span data-zh="查看原始测量值">Original measurement</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+          <a class="link muted" href="https://doi.org/10.1016/j.bmcl.2006.12.011"><span data-zh="原始文献">Source paper</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+        </details>
+        <div class="links">
+          <a class="link" href="cdk2-report.html"><span data-zh="查看完整报告">Explore the report</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></a>
+          <a class="link muted" href="https://github.com/studentiz/MolActAgent/tree/main/examples/cdk2"><span data-zh="数据与实验说明">Data and protocol</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+        </div>
+      </div>
+      <figure class="comparison">
+        <div class="choices js-only" role="group" aria-label="Compare structures" data-zh-label="切换分子结构">
+          <button type="button" aria-pressed="true" data-sub="OH"><span data-zh="实测参照">Measured</span> · OH</button>
+          <button type="button" aria-pressed="false" data-sub="Br"><span data-zh="候选分子">Candidate</span> · Br</button>
+        </div>
+        <noscript>Measured reference · OH</noscript>
+        <svg class="structure-2d" viewBox="62 -17 430 289" role="img" aria-label="The highlighted position on the phenyl ring carries a hydroxyl in the reference and bromine in the candidate." data-zh-label="苯环上高亮的位置，在参照分子中是羟基，在候选分子中是溴。">
+  <g id="common-structure" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M100 205l38-22v-44l38-22 38 22v44l-38 22-38-22m8-5 30 17m-30-52 30-17m30 18v34"/>
+    <path d="M176 117V86m-12-22-13-9m-7-20 10-30h44l14 42-26 19"/>
+    <path d="M129 41 103 33m24 14-26-8m29 15-21 25m26-21-20 25" stroke-width="2.3"/>
+    <path d="M214 139 241 123m22 0 27 16v44l-38 22-38-22m68-39v34m-34 26v32m8-32v32m34-53 27 16"/>
+    <path d="M290 139l38-22V73l38-22 38 22v44l-38 22-38-22m8-5V78m30-18 30 17m0 36-30 17m38-57 27-16m-27 60 26 15"/>
+  </g>
+  <g text-anchor="middle" class="atoms">
+    <text x="176" y="81">N</text><text x="140" y="55">S</text>
+    <text x="90" y="40">O</text><text x="102" y="98">O</text>
+    <text x="252" y="125">O</text><text x="252" y="257">O</text>
+    <text x="337" y="213">OH</text><text x="451" y="59">OH</text>
+    <g id="site-oh"><circle cx="450" cy="142" r="27" fill="#d3f1e8"/><text x="450" y="150" fill="#006e60">OH</text></g>
+    <g id="site-br"><circle cx="450" cy="142" r="27" fill="#f9e5d3"/><text x="450" y="150" fill="#9b4a1d">Br</text></g>
+  </g>
+</svg>
+        <figcaption aria-live="polite">
+          <span data-state="OH"><span data-zh="活性参照">Active reference</span> <span>IC₅₀ = 87 nM</span></span>
+          <span data-state="Br" hidden><span data-zh="候选分子">Candidate</span> <span><span data-zh="对模型隐藏实测值">Result withheld</span></span></span>
+        </figcaption>
+        <p class="source"><span data-zh="结构与数据改编自">Adapted from</span> <a href="https://github.com/studentiz/MolActAgent/tree/main/examples/cdk2#where-the-measurements-came-from">ChEMBL 36</a> · EMBL-EBI · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap band start" id="use-your-data" aria-labelledby="start-title">
+    <div class="split">
+      <div>
+        <h2 id="start-title"><span data-zh="开始使用">Get started</span></h2>
+        <p><span data-zh="安装后可以先离线运行示例。示例使用预设回复，无需 API 密钥就能查看完整报告。这个过程不会生成新预测。">Install MolActAgent, then try the offline example. It uses scripted responses so you can explore a complete report without an API key. It doesn’t generate new predictions.</span></p>
+        <div class="links">
+          <a class="link" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md"><span data-zh="完整教程">Step-by-step tutorial</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+          <a class="link muted" href="https://github.com/studentiz/MolActAgent/blob/main/examples/bioactivity-tutorial/compound_bioactivity_tutorial.ipynb"><span data-zh="示例笔记本">Example notebook</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-top">
+          <div class="code-options js-only" role="group" aria-label="Instructions" data-zh-label="操作步骤">
+            <button type="button" data-code="install" aria-pressed="true"><span data-zh="1. 安装">1. Install</span></button>
+            <button type="button" data-code="replay" aria-pressed="false"><span data-zh="2. 离线示例">2. Offline example</span></button>
+          </div>
+          <button type="button" class="copy js-only" aria-label="Copy commands" data-zh-label="复制命令" data-copy="install"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> <span data-zh="复制">Copy</span></button>
+        </div>
+        <div class="snippet" data-pane="install">
+          <noscript>1. Install</noscript>
+          <pre tabindex="0"><code id="install">git clone https://github.com/studentiz/MolActAgent.git
+cd MolActAgent
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[chem]" -c examples/molecular/constraints.txt
+molactagent --version</code></pre>
+          <p><span data-zh="适用于已安装 Git 和 Python 3.12 的 macOS 或 Linux。">For macOS or Linux with Git and Python 3.12.</span></p>
+        </div>
+        <div class="snippet" data-pane="replay">
+          <noscript>2. Offline example</noscript>
+          <pre tabindex="0"><code id="replay">molactagent molecular \
+  --reference examples/offline-molecular/reference.csv \
+  --test examples/offline-molecular/query.csv \
+  --id-column id \
+  --replay examples/offline-molecular/responses.json \
+  --output-dir molecular-replay</code></pre>
+          <p><span data-zh="打开">Open</span> <code>molecular-replay/report.html</code><span data-zh="。每次运行请使用新的输出目录。">. Use a fresh output folder for each run.</span></p>
+        </div>
+      </div>
+    </div>
+    <details id="inputs">
+      <summary><span data-zh="评估自己的化合物需要准备什么？">What do I need for my own compounds?</span></summary>
+      <div class="inputs-body">
+        <dl>
+          <dt>reference.csv</dt>
+          <dd><span data-zh="已测的化合物，需包含活性和非活性两类。">Measured compounds, including both active and inactive examples.</span> <code>id,smiles,label</code></dd>
+          <dt>query.csv</dt>
+          <dd><span data-zh="待评估的结构，不含实测活性。">Structures to assess, without activity measurements.</span> <code>id,smiles</code></dd>
+          <dt>assay.txt</dt>
+          <dd><span data-zh="实验终点、实验条件、单位和活性判定阈值。">Your assay endpoint, conditions, units and activity thresholds.</span></dd>
+        </dl>
+        <div>
+          <p><span data-zh="SMILES 用一串字符表示分子结构。运行新预测时，程序会把实验描述和选出的化学结构对照信息发送至你配置的 AI 服务。">SMILES represents a chemical structure as text. For new predictions, the program sends your assay description and selected chemical comparisons to the AI service you configure.</span></p>
+          <a class="link" href="https://github.com/studentiz/MolActAgent/blob/main/docs/tutorial.md#run-a-live-molecular-prediction"><span data-zh="运行新预测">Run a prediction</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+        </div>
+      </div>
+    </details>
+  </section>
+  <section id="citation" aria-labelledby="cite-title">
+    <div class="wrap cite-row">
+      <div>
+        <h2 id="cite-title"><span data-zh="引用 MolActAgent">Cite MolActAgent</span></h2>
+        <p>MolActAgent contributors. <i>MolActAgent</i> <span data-zh="（0.11.4 版）。科研软件，2026 年。">(version 0.11.4). Research software, 2026.</span></p>
+      </div>
+      <div class="links">
+        <button type="button" data-copy="bib" class="copy js-only"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg> <span data-zh="复制 BibTeX">Copy BibTeX</span></button>
+        <a class="link muted" href="https://github.com/studentiz/MolActAgent/blob/main/CITATION.cff">CITATION.cff<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+      </div>
+      <pre id="bib" hidden>@software{molactagent,
+  author  = {{MolActAgent contributors}},
+  title   = {{MolActAgent}},
+  year    = {2026},
+  version = {0.11.4},
+  url     = {https://github.com/studentiz/MolActAgent}
+}</pre>
     </div>
   </section>
 </main>
-<footer class="foot wrap">
-  <a class="brand" href="./"><img src="assets/logo-mono.svg" width="24" height="24" alt="">MolActAgent</a>
-  <a href="https://github.com/studentiz/MolActAgent">Source code</a>
-  <a href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE">MIT software license</a>
+<footer>
+  <div class="wrap footer">
+    <a class="brand" href="#main"><img src="assets/molactagent.svg" width="571" height="100" alt="MolActAgent"></a>
+    <a href="cell-assay.html"><span data-zh="细胞实验示例">Cell assay example</span></a>
+    <a href="https://github.com/studentiz/MolActAgent/blob/main/docs/reports.md"><span data-zh="报告解读">Report guide</span></a>
+    <a href="https://github.com/studentiz/MolActAgent/blob/main/LICENSE"><span data-zh="MIT 许可">MIT license</span></a>
+    <a href="https://github.com/studentiz/MolActAgent"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-github"/></svg> GitHub</a>
+  </div>
 </footer>
+<div class="notice" role="status" aria-live="polite"></div>
+
+<dialog class="film" id="overview" aria-labelledby="film-title">
+  <div class="film-top">
+    <img src="assets/molactagent.svg" width="571" height="100" alt="MolActAgent">
+    <span id="film-title"><span data-zh="方法动画">Overview</span></span>
+    <button type="button" class="close" aria-label="Close" data-zh-label="关闭" autofocus><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="animation">
+    <svg id="stage" viewBox="0 0 760 290" aria-hidden="true"></svg>
+  </div>
+  <div class="narrative" aria-live="polite" aria-atomic="true"><h2></h2><p></p></div>
+  <div class="transport">
+    <button type="button" class="playback" aria-label="Play"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-reset"/></svg></button>
+    <input id="playhead" type="range" min="0" max="42" step="0.05" value="0" aria-label="Playback position" data-zh-label="播放进度">
+    <time>0:00</time><span>/</span><span>0:42</span>
+  </div>
+</dialog>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<svg role="img" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><title>MolActAgent</title><desc>An open ring frames a comparison between inactive and active reference compounds in the same assay.</desc>
+
+<style>@media (prefers-color-scheme: dark) { .ink {stroke:#fff} .arc {stroke:#64D9C2} .solid {fill:#64D9C2} }</style><path d="M2.5 7.25V4.75L8 1.55 10.18 2.82M13.5 8.75V11.25L8 14.45 5.82 13.18" fill="none" class="ink" stroke="#142F3D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M4.17 11.25 C9.35 11.25 6.65 4.75 11.83 4.75" fill="none" class="arc" stroke="#008273" stroke-width="1.58" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="2.5" cy="11.25" r="1.57" fill="none" class="ink" stroke="#142F3D" stroke-width="1.26" />
+<circle class="solid" fill="#008273" cx="13.5" cy="4.75" r="2.2"/>
+</svg>

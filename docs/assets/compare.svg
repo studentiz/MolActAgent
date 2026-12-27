@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 144">
+<title>Comparing a candidate with active and inactive references</title>
+<g fill="none" stroke="#64838a" stroke-width="1.6" stroke-dasharray="4 4"><path d="M60 72H202"/></g>
+<g stroke-width="1.5">
+<circle cx="37" cy="72" r="30" fill="#fff" stroke="#68828b"/>
+<circle cx="213" cy="72" r="30" fill="#E1F5ED" stroke="#008273"/>
+<circle cx="125" cy="72" r="43" stroke="#143442" fill="#fff"/>
+</g>
+<g fill="none" stroke="#1E4050" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 66l10-6 11 6v12l-11 6-10-6zM41 66l10-6 6 4M24 68l6-3m7 4v7m-13 0 6 3"/>
+<path d="M194 66l11-6 11 6v12l-11 6-11-6zm22 0 10-6 7 4m-17 14 10 6M199 68l6-3m7 4v7m-13 0 6 3" stroke="#007b6c"/>
+<path d="M98 63l15-9 16 9v18l-16 9-15-9zM104 66l9-5m10 5v12m-19-1 9 6m16-20 16-9 10 6m-26 21 15 9" stroke-width="2.3"/>
+<circle cx="145" cy="91" r="7" stroke="#008273" fill="#ddf5ed"/>
+<circle cx="16" cy="51" r="6.5" fill="white"/>
+<circle cx="234" cy="51" r="6.5" stroke="#008273" fill="#008273"/>
+</g></svg>

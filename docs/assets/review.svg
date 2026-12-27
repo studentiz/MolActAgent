@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 144">
+<title>Reviewing the evidence in a prediction report</title>
+<g fill="#fff" stroke="#214350" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="59" y="28" width="122" height="96" rx="5" fill="#e4f3ee" stroke="#96b9b5"/>
+<path d="M73 20h98l20 20v71q0 5-5 5H73q-5 0-5-5V25q0-5 5-5Z"/>
+<path d="M171 20v16q0 4 4 4h16" fill="#e4f3ee"/>
+<path d="M83 38h44m-44 8h28" stroke-width="2.5"/>
+<path d="M98 65h57m-57 17h52m-52 16h37" stroke="#809399"/>
+<circle cx="87" cy="65" r="4" fill="#008273" stroke="#008273"/>
+<circle cx="87" cy="82" r="4"/>
+<circle cx="87" cy="98" r="4" fill="#008273" stroke="#008273"/>
+<path d="M192 101l19 18" stroke-width="6"/>
+<circle cx="175" cy="84" r="25" stroke-width="2.8" fill="#e1f5ef"/>
+<path d="M161 86c17 0 10-10 26-10" stroke="#008273" stroke-width="2.6"/>
+<circle cx="161" cy="86" r="3.8"/><circle cx="188" cy="76" r="4" fill="#008273" stroke="#008273"/>
+</g></svg>
