@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="381" viewBox="0 0 1080 381" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Figure 1. How MolActAgent assesses activity</title>
+<desc id="desc">In this schematic, the AI compares a candidate with active and inactive analogs from the same assay. The chemist inspects the evidence for and against the prediction before choosing what to test.</desc>
+<rect x="0" y="0" width="1080" height="381" rx="0" fill="#141f2d"/>
+<g transform="translate(16.72 23.34) scale(0.896)">
+
+<g transform="translate(180 109)">
+<path d="M-122 -68L-106 -84H114Q122 -84 122 -76V76Q122 84 114 84H-114Q-122 84 -122 76Z" fill="#111a27" stroke="#f0f5fc" stroke-width="2.5"/>
+<g>
+<text x="-83.5" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">1</text>
+<text x="-47.1" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">2</text>
+<text x="-10.7" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">3</text>
+<text x="25.7" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">4</text>
+<text x="62.1" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">5</text>
+<text x="98.5" y="-65.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">6</text>
+<text x="-104.5" y="-40.7" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">A</text>
+<text x="-104.5" y="-4.3" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">B</text>
+<text x="-104.5" y="32.1" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">C</text>
+<text x="-104.5" y="68.5" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="13.5" font-weight="500" text-anchor="middle">D</text>
+</g>
+<g>
+<circle cx="-83.5" cy="-45.5" r="12" fill="#f0f5fc"/>
+<circle cx="-47.1" cy="-45.5" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-10.7" cy="-45.5" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="25.7" cy="-45.5" r="12" fill="#f0f5fc"/>
+<circle cx="62.1" cy="-45.5" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="98.5" cy="-45.5" r="12" fill="#f0f5fc"/>
+<circle cx="-83.5" cy="-9.1" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-47.1" cy="-9.1" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-10.7" cy="-9.1" r="12" fill="#f0f5fc"/>
+<circle cx="25.7" cy="-9.1" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="62.1" cy="-9.1" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="98.5" cy="-9.1" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-83.5" cy="27.3" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-47.1" cy="27.3" r="12" fill="#f0f5fc"/>
+<circle cx="-10.7" cy="27.3" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="25.7" cy="27.3" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="62.1" cy="27.3" r="12" fill="#f0f5fc"/>
+<circle cx="98.5" cy="27.3" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-83.5" cy="63.7" r="12" fill="#f0f5fc"/>
+<circle cx="-47.1" cy="63.7" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="-10.7" cy="63.7" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="25.7" cy="63.7" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+<circle cx="62.1" cy="63.7" r="12" fill="#f0f5fc"/>
+<circle cx="98.5" cy="63.7" r="10.95" fill="#111a27" stroke="#f0f5fc" stroke-width="2.1"/>
+</g>
+</g>
+</g>
+<text x="178" y="248" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="26.2" text-anchor="middle" font-weight="700">Assay data</text>
+<text x="178" y="289" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20.6" text-anchor="middle" font-weight="400">Structures and activity labels</text>
+<path d="M315 121L369 121" fill="none" stroke="#8fa9c1" stroke-width="2.25"/>
+<path d="M359 112.9L369 121L359 129.1" fill="none" stroke="#8fa9c1" stroke-width="2.25"/>
+<g transform="translate(529 121) scale(0.878)">
+<path d="M11 0H31V-47H49 M31 0V47H49" fill="none" stroke="#8fa9c1" stroke-width="2.25"/>
+<g transform="translate(-64 0)">
+<path d="M0 -12.7L22 -25.4L43.99 -12.7L43.99 12.7L22 25.4L0 12.7L-22 25.4L-43.99 12.7L-43.99 -12.7L-22 -25.4ZM0 -12.7L0 12.7M6.09 -10.18L21.14 -18.86M38.76 -8.69L38.76 8.69M21.14 18.86L6.09 10.18M-22.86 18.86L-37.9 10.18M-37.9 -10.18L-22.86 -18.86" fill="none" stroke="#f0f5fc" stroke-width="2.95"/>
+<path d="M-43.99 12.7L-65.99 25.4" fill="none" stroke="#f0f5fc" stroke-width="2.95"/>
+</g>
+<circle cx="-142" cy="0" r="8.5" fill="#ff764d"/>
+<g transform="translate(127 -47)">
+<path d="M0 -9.25L16.02 -18.5L32.04 -9.25L32.04 9.25L16.02 18.5L0 9.25L-16.02 18.5L-32.04 9.25L-32.04 -9.25L-16.02 -18.5ZM0 -9.25L0 9.25M4.63 -7.07L15.59 -13.4M27.84 -6.33L27.84 6.33M15.59 13.4L4.63 7.07M-16.45 13.4L-27.41 7.07M-27.41 -7.07L-16.45 -13.4" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+<path d="M-32.04 9.25L-48.06 18.5" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+<path d="M16.02 -18.5L16.02 -37" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+</g>
+<circle cx="62" cy="-47" r="7.7" fill="#f0f5fc"/>
+<g transform="translate(127 47)">
+<path d="M0 -9.25L16.02 -18.5L32.04 -9.25L32.04 9.25L16.02 18.5L0 9.25L-16.02 18.5L-32.04 9.25L-32.04 -9.25L-16.02 -18.5ZM0 -9.25L0 9.25M4.63 -7.07L15.59 -13.4M27.84 -6.33L27.84 6.33M15.59 13.4L4.63 7.07M-16.45 13.4L-27.41 7.07M-27.41 -7.07L-16.45 -13.4" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+<path d="M-32.04 9.25L-48.06 18.5" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+<path d="M32.04 -9.25L48.06 -18.5" fill="none" stroke="#f0f5fc" stroke-width="2.36"/>
+</g>
+<circle cx="62" cy="47" r="6.7" fill="#111a27" stroke="#f0f5fc" stroke-width="2"/>
+</g>
+<text x="539" y="248" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="26.2" text-anchor="middle" font-weight="700">AI prediction</text>
+<text x="539" y="289" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20.6" text-anchor="middle" font-weight="400">Weigh evidence from both groups</text>
+<path d="M698 121L751 121" fill="none" stroke="#8fa9c1" stroke-width="2.25"/>
+<path d="M741 112.9L751 121L741 129.1" fill="none" stroke="#8fa9c1" stroke-width="2.25"/>
+<g transform="translate(735.3 21.27) scale(0.915)">
+
+<path d="M40 19H320 M40 199H320" fill="none" stroke="#f0f5fc" stroke-width="2.3" stroke-linecap="butt"/>
+<path d="M40 78H320" fill="none" stroke="#c1d3e5" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M40 139H320" fill="none" stroke="#4b667e" stroke-width="1.1" stroke-linecap="butt"/>
+<circle cx="55" cy="49" r="7.3" fill="#ff764d"/>
+<text x="75" y="55.3" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="20.5" font-weight="700" text-anchor="start">Active?</text>
+<g transform="translate(274 49)">
+<path d="M0 -7.55L13.08 -15.1L26.15 -7.55L26.15 7.55L13.08 15.1L0 7.55L-13.08 15.1L-26.15 7.55L-26.15 -7.55L-13.08 -15.1ZM0 -7.55L0 7.55M3.78 -5.77L12.72 -10.94M22.73 -5.16L22.73 5.16M12.72 10.94L3.78 5.77M-13.43 10.94L-22.37 5.77M-22.37 -5.77L-13.43 -10.94" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+<path d="M-26.15 7.55L-39.23 15.1" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+</g>
+<circle cx="55" cy="109" r="7.3" fill="#f0f5fc"/>
+<text x="75" y="115.3" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" text-anchor="start">Supports</text>
+<g transform="translate(274 116.5)">
+<path d="M0 -7.55L13.08 -15.1L26.15 -7.55L26.15 7.55L13.08 15.1L0 7.55L-13.08 15.1L-26.15 7.55L-26.15 -7.55L-13.08 -15.1ZM0 -7.55L0 7.55M3.78 -5.77L12.72 -10.94M22.73 -5.16L22.73 5.16M12.72 10.94L3.78 5.77M-13.43 10.94L-22.37 5.77M-22.37 -5.77L-13.43 -10.94" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+<path d="M-26.15 7.55L-39.23 15.1" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+<path d="M13.08 -15.1L13.08 -30.2" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+</g>
+<circle cx="55" cy="169" r="6.4" fill="#111a27" stroke="#f0f5fc" stroke-width="1.8"/>
+<text x="75" y="175.3" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="17.6" font-weight="400" text-anchor="start">Challenges</text>
+<g transform="translate(274 169)">
+<path d="M0 -7.55L13.08 -15.1L26.15 -7.55L26.15 7.55L13.08 15.1L0 7.55L-13.08 15.1L-26.15 7.55L-26.15 -7.55L-13.08 -15.1ZM0 -7.55L0 7.55M3.78 -5.77L12.72 -10.94M22.73 -5.16L22.73 5.16M12.72 10.94L3.78 5.77M-13.43 10.94L-22.37 5.77M-22.37 -5.77L-13.43 -10.94" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+<path d="M-26.15 7.55L-39.23 15.1" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+<path d="M26.15 -7.55L39.23 -15.1" fill="none" stroke="#f0f5fc" stroke-width="1.9"/>
+</g>
+</g>
+<text x="900" y="248" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="26.2" text-anchor="middle" font-weight="700">Chemist’s review</text>
+<text x="900" y="289" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20.6" text-anchor="middle" font-weight="400">Select compounds for testing</text>
+<path d="M34 317L1046 317" fill="none" stroke="#354b5d" stroke-width="1.55"/>
+<text x="34" y="357" fill="#c1d3e5" font-family="Arial, Liberation Sans, sans-serif" font-size="21.3" text-anchor="start" font-weight="700">Figure 1</text>
+<path d="M133 339.75L133 358.06" fill="none" stroke="#557189" stroke-width="1.7"/>
+<text x="149" y="357" fill="#f0f5fc" font-family="Arial, Liberation Sans, sans-serif" font-size="21.3" text-anchor="start" font-weight="700">How MolActAgent assesses activity</text>
+<circle cx="659" cy="350" r="7.3" fill="#f0f5fc"/>
+<text x="677" y="356.8" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Active</text>
+<circle cx="790" cy="350" r="6.1" fill="#111a27" stroke="#f0f5fc" stroke-width="2.4"/>
+<text x="808" y="356.8" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Inactive</text>
+<circle cx="938" cy="350" r="7.3" fill="#ff764d"/>
+<text x="956" y="356.8" fill="#b7cadd" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Candidate</text>
+</svg>

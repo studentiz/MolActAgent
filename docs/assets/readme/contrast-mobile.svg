@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="598" viewBox="0 0 460 598" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Figure 2. Interpreting a change in activity</title>
+<desc id="desc">Two independent pairs of hypothetical analogs differ in activity. Only one substituent changes in the first pair. In the second, changes at two sites make their effects difficult to separate.</desc>
+<rect x="0" y="0" width="460" height="598" rx="0" fill="#ffffff"/>
+<g transform="translate(230 8) scale(0.926)">
+<text x="0" y="31" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="24.8" text-anchor="middle" font-weight="700">One site differs</text>
+<circle cx="-167" cy="90" r="7.9" fill="#10233b"/>
+<text x="-148" y="97" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="21" text-anchor="start" font-weight="500">Active</text>
+<g transform="translate(64 90)">
+<path d="M32.5 0L16.25 28.15L-16.25 28.15L-32.5 0L-16.25 -28.15L16.25 -28.15Z" fill="none" stroke="#10233b" stroke-width="2.55"/>
+<path d="M23.86 1.46L13.2 19.93" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-13.19 19.93L-23.86 1.46" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-10.66 -21.39L10.66 -21.39" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-32.5 0L-63.05 0" fill="none" stroke="#10233b" stroke-width="2.45"/>
+<text x="-77.67" y="9.1" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">X</text>
+<path d="M32.5 0L63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">R</text>
+</g>
+<circle cx="-167" cy="173" r="6.7" fill="#ffffff" stroke="#10233b" stroke-width="2.4"/>
+<text x="-148" y="180" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="21" text-anchor="start" font-weight="500">Inactive</text>
+<g transform="translate(64 173)">
+<path d="M32.5 0L16.25 28.15L-16.25 28.15L-32.5 0L-16.25 -28.15L16.25 -28.15Z" fill="none" stroke="#10233b" stroke-width="2.55"/>
+<path d="M23.86 1.46L13.2 19.93" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-13.19 19.93L-23.86 1.46" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-10.66 -21.39L10.66 -21.39" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-32.5 0L-63.05 0" fill="none" stroke="#10233b" stroke-width="2.45"/>
+<text x="-77.67" y="9.1" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">X</text>
+<path d="M32.5 0L63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">R</text>
+<path d="M89.67 -12.2L92.17 -18.6" fill="none" stroke="#ce411d" stroke-width="2.55"/>
+</g>
+<text x="0" y="246" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20.4" text-anchor="middle" font-weight="400">The effect of one change can be assessed</text>
+</g>
+<g transform="translate(230 265) scale(0.926)">
+<text x="0" y="31" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="24.8" text-anchor="middle" font-weight="700">Two sites differ</text>
+<circle cx="-167" cy="90" r="7.9" fill="#10233b"/>
+<text x="-148" y="97" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="21" text-anchor="start" font-weight="500">Active</text>
+<g transform="translate(64 90)">
+<path d="M32.5 0L16.25 28.15L-16.25 28.15L-32.5 0L-16.25 -28.15L16.25 -28.15Z" fill="none" stroke="#10233b" stroke-width="2.55"/>
+<path d="M23.86 1.46L13.2 19.93" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-13.19 19.93L-23.86 1.46" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-10.66 -21.39L10.66 -21.39" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-32.5 0L-63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="-77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">X</text>
+<path d="M32.5 0L63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">R</text>
+</g>
+<circle cx="-167" cy="173" r="6.7" fill="#ffffff" stroke="#10233b" stroke-width="2.4"/>
+<text x="-148" y="180" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="21" text-anchor="start" font-weight="500">Inactive</text>
+<g transform="translate(64 173)">
+<path d="M32.5 0L16.25 28.15L-16.25 28.15L-32.5 0L-16.25 -28.15L16.25 -28.15Z" fill="none" stroke="#10233b" stroke-width="2.55"/>
+<path d="M23.86 1.46L13.2 19.93" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-13.19 19.93L-23.86 1.46" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-10.66 -21.39L10.66 -21.39" fill="none" stroke="#10233b" stroke-width="2.23"/>
+<path d="M-32.5 0L-63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="-77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">X</text>
+<path d="M-65.67 -12.2L-63.17 -18.6" fill="none" stroke="#ce411d" stroke-width="2.55"/>
+<path d="M32.5 0L63.05 0" fill="none" stroke="#ce411d" stroke-width="2.45"/>
+<text x="77.67" y="9.1" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="26.5" text-anchor="middle" font-weight="600">R</text>
+<path d="M89.67 -12.2L92.17 -18.6" fill="none" stroke="#ce411d" stroke-width="2.55"/>
+</g>
+<text x="0" y="246" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20.4" text-anchor="middle" font-weight="400">The individual effects remain unclear</text>
+</g>
+<path d="M20 259L440 259" fill="none" stroke="#ccd6df" stroke-width="1.6"/>
+<path d="M20 514L440 514" fill="none" stroke="#ccd6df" stroke-width="1.55"/>
+<text x="20" y="544" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" text-anchor="start" font-weight="700">Figure 2</text>
+<path d="M102 529.58L102 544.89" fill="none" stroke="#afc0cd" stroke-width="1.7"/>
+<text x="114" y="544" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" text-anchor="start" font-weight="700">Interpreting a change in activity</text>
+<text x="20" y="572" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" text-anchor="start" font-weight="400">X and R denote substituents. Changes are in orange.</text>
+</svg>

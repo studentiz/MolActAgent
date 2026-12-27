@@ -8,7 +8,7 @@
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --nav-height:80px;--pad:5.9vw;--content:1168px;
   color:var(--ink);background:white;
-  font:16px/1.6 "DM Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font:16px/1.6 "DM Sans",system-ui,sans-serif;
   text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;
   scroll-padding-top:var(--nav-height);scrollbar-gutter:stable;
 }
@@ -38,8 +38,6 @@ nav a{position:relative;display:flex;align-items:center;font-weight:545;font-siz
 nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--accent)}
 .nav-tools{gap:23px;font-weight:580;font-size:14.5px}
 .nav-tools a{gap:8px;min-height:40px}
-#language{font-size:14px}
-#language .icon{width:18px;height:18px}
 .github{border-radius:7px;border:1px solid #bbc3c9;padding:5px 14px;line-height:1.3}
 .github:hover{background:white;border-color:#8392a4;color:var(--ink)}
 .github .icon:first-child{width:20px;height:20px}
@@ -85,19 +83,13 @@ h2{font-size:clamp(34px,3.1vw,46px);font-weight:635;letter-spacing:-.045em;line-
 .question-list img{width:86%;max-width:314px;margin-inline:auto}
 .question-list h3{margin-top:28px;font-weight:680;font-size:clamp(18px,1.51vw,20.5px);line-height:1.3;letter-spacing:-.022em;text-wrap:balance}
 .question-list p{max-width:350px;color:var(--body);font-size:16px;line-height:1.62;margin:14px auto 0;letter-spacing:-.008em;text-wrap:balance}
-.question-list h3:lang(zh){font-size:clamp(18px,1.99vw,24px)}
-.question-list p:lang(zh){font-size:clamp(16px,1.39vw,18px)}
-.question-list li{container-type:inline-size}
-@container (min-width:260px){
-  .question-list p:lang(zh) span{display:block;font-size:min(1em,5.75cqw)}
-}
 @media (min-width:781px){
   .question-list li{display:grid;grid-row:span 3;grid-template-rows:subgrid}
   .question-list h3{align-self:center}
   .question-list p{align-self:start}
 }
 @media (min-width:781px) and (max-width:1170px){
-  .question-list h3:lang(en){max-width:14em;margin-inline:auto}
+  .question-list h3{max-width:14em;margin-inline:auto}
 }
 .row-links{gap:14px 28px;flex-wrap:wrap;margin-top:25px;color:var(--blue);font-size:15px}
 /* Two reproducible workflows */
@@ -138,11 +130,6 @@ footer a:last-child{margin-left:auto}
 .home img{width:39px}
 .notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:14;max-width:90%;width:max-content;color:white;background:var(--ink);border-radius:6px;padding:10px 18px;font-size:14px;pointer-events:none}
 .notice:empty{display:none}
-/* Chinese titles need different tracking and line length. */
-:root:lang(zh) h1{font-size:clamp(43px,4.12vw,60px);line-height:1.23;letter-spacing:.012em;font-weight:670}
-:root:lang(zh) h2,:root:lang(zh) h3,:root:lang(zh) p{letter-spacing:0}
-:root:lang(zh) .headline p{max-width:775px;line-height:1.85}
-:root:lang(zh) .flow p,:root:lang(zh) .instructions p,:root:lang(zh) .question-list p{line-height:1.8}
 @media (max-width:1110px){
   :root{--nav-height:74px;--pad:4.5vw}
   .nav-bar{gap:34px}
@@ -214,8 +201,8 @@ footer a:last-child{margin-left:auto}
   .question-list li+li{border-top:1px solid var(--line)}
   .question-list li:last-child{padding-bottom:0}
   .question-list img{grid-row:1/3;width:100%;align-self:center}
-  .question-list h3,.question-list h3:lang(zh){margin-top:0;align-self:end;font-size:20px}
-  .question-list p,.question-list p:lang(zh){align-self:start;margin:0;max-width:none;font-size:15.5px;text-wrap:pretty}
+  .question-list h3{margin-top:0;align-self:end;font-size:20px}
+  .question-list p{align-self:start;margin:0;max-width:none;font-size:15.5px;text-wrap:pretty}
   .usage-top{align-items:flex-start;flex-direction:column;padding-bottom:0;border:0}
   .instructions{margin-top:26px}
   .instructions h3{font-size:21px}
@@ -226,14 +213,10 @@ footer a:last-child{margin-left:auto}
   :root{--pad:max(5.7vw,18px);--nav-height:63px}
   .nav-tools{gap:14px}
   .brand img{width:157px}
-  #language{font-size:13px;gap:5px}
-  #language .icon{width:16px;height:16px}
   .github .icon:first-child{width:21px;height:21px}
   .headline{padding-top:38px}
   h1{font-size:clamp(24px,7.51vw,39px);line-height:1.095;text-wrap:balance;letter-spacing:-.05em}
   h1 span{display:inline}
-  :root:lang(zh) h1{font-size:8.2vw;line-height:1.33}
-  :root:lang(zh) h1 span{display:block}
   .headline p{font-size:16px;line-height:1.55;margin-top:17px;text-wrap:pretty}
   .resources{gap:13px;margin-top:19px;font-size:13.5px}
   .resources a{gap:6px}
@@ -247,7 +230,6 @@ footer a:last-child{margin-left:auto}
   .drawing img{width:70%;max-width:250px}
   .flow h3{font-size:22px}
   .flow p{margin-top:9px;font-size:15.5px;text-wrap:balance}
-  .flow p:lang(zh){text-wrap:pretty}
   .legend,.fig-links{gap:17px}
   .fig-caption{font-size:13.5px}
   .legend>span{gap:6px}
@@ -259,8 +241,8 @@ footer a:last-child{margin-left:auto}
   .questions h2{line-height:1.25;text-align:center}
   .question-list li{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding-block:31px}
   .question-list img{width:74%;max-width:265px}
-  .question-list h3,.question-list h3:lang(zh){margin-top:18px;align-self:center;font-size:21px}
-  .question-list p,.question-list p:lang(zh){align-self:center;margin-top:10px;max-width:355px;text-wrap:balance}
+  .question-list h3{margin-top:18px;align-self:center;font-size:21px}
+  .question-list p{align-self:center;margin-top:10px;max-width:355px;text-wrap:balance}
   .switches{width:100%;font-size:14px}
   .switches button{padding:10px 6px;flex:auto}
   .instructions .row-links{font-size:13.5px}
@@ -278,7 +260,6 @@ footer a:last-child{margin-left:auto}
 @media (max-width:370px){
   .brand img{width:143px}
   .nav-tools{gap:11px}
-  #language .icon{display:none}
   .resources{gap:8px;font-size:12.5px}
   .resources a{gap:5px}
   .resources a+a::before{margin-right:3px}

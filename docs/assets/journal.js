@@ -4,46 +4,17 @@
   const $ = s => document.querySelector(s);
   const all = s => Array.from(document.querySelectorAll(s));
   const html = document.documentElement;
-  const language = $('#language');
   const nav = $('#chapters');
   const menu = $('.menu');
   const status = $('.notice');
-  const zh = () => html.lang === 'zh-CN';
-  const properties = all('[data-zh]').map(node => [node, node.textContent]);
-  const labels = all('[data-zh-label]').map(node => [node, node.getAttribute('aria-label')]);
-  const figures = all('img[data-zh-src]').map(img => [img, img.getAttribute('src')]);
-  const title = document.title;
-  const sections = all('main > .paper > header, main section');
   html.classList.add('js');
 
-  function translationURL() {
-    const url = new URL(location.href);
-    if (zh()) url.searchParams.delete('lang');
-    else url.searchParams.set('lang', 'zh');
-    language.href = url.href;
+  // Keep bookmarks from the bilingual site, including their section anchors.
+  const url = new URL(location.href);
+  if (url.searchParams.has('lang')) {
+    url.searchParams.delete('lang');
+    history.replaceState(history.state, '', url.href);
   }
-  function localize() {
-    const isZh = new URL(location.href).searchParams.get('lang') === 'zh';
-    html.lang = isZh ? 'zh-CN' : 'en';
-    document.title = isZh ? 'MolActAgent · 基于有限实验数据的分子生物活性评估' : title;
-    for (const [node, en] of properties) node.textContent = isZh ? node.dataset.zh : en;
-    for (const [node, en] of labels) node.setAttribute('aria-label', isZh ? node.dataset.zhLabel : en);
-    for (const [img, en] of figures) img.src = isZh ? img.dataset.zhSrc : en;
-    language.lang = language.hreflang = isZh ? 'en' : 'zh-CN';
-    language.querySelector('span').textContent = isZh ? 'EN' : '中文';
-    status.textContent = '';
-    translationURL();
-  }
-  language.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const current = sections.filter(el => el.getBoundingClientRect().top < 120).pop();
-    const offset = current?.getBoundingClientRect().top;
-    history.replaceState(null, '', language.href);
-    localize();
-    if (current) window.scrollBy(0, current.getBoundingClientRect().top - offset);
-    highlight();
-  });
 
   function toggleMenu(open) {
     nav.classList.toggle('visible', open);
@@ -105,7 +76,6 @@
       choose(fragment === '#reproduce' ? 'reproduce' : 'own-data');
       usage.scrollIntoView();
     }
-    translationURL();
     highlight();
   }
   for (const choice of choices) {
@@ -113,16 +83,11 @@
       const start = usage.getBoundingClientRect().top;
       choose(choice.dataset.view);
       history.replaceState(null, '', '#' + choice.dataset.view);
-      translationURL();
       window.scrollBy(0, usage.getBoundingClientRect().top - start);
       highlight();
     });
   }
   window.addEventListener('hashchange', route);
-  window.addEventListener('popstate', () => {
-    if ((new URL(location.href).searchParams.get('lang') === 'zh') !== zh()) localize();
-  });
-  localize();
   choose(location.hash === '#reproduce' ? 'reproduce' : 'own-data');
   route();
   if (['#reproduce', '#own-data'].includes(location.hash)) {
@@ -139,8 +104,7 @@
       try {
         await navigator.clipboard.writeText(source.textContent);
         button.classList.add('copied');
-        status.textContent = bib ? (zh() ? '已复制 BibTeX' : 'BibTeX copied')
-                                 : (zh() ? '已复制命令' : 'Commands copied');
+        status.textContent = bib ? 'BibTeX copied' : 'Commands copied';
       } catch {
         source.hidden = false;
         const selection = window.getSelection();
@@ -148,7 +112,7 @@
         range.selectNodeContents(source);
         selection.removeAllRanges();
         selection.addRange(range);
-        status.textContent = zh() ? '请复制已选中的文本' : 'Copy the selected text manually';
+        status.textContent = 'Copy the selected text manually';
       }
       clearNotice = setTimeout(() => {
         status.textContent = '';

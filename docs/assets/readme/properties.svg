@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="373" viewBox="0 0 1080 373" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Figure 3. When properties disagree</title>
+<desc id="desc">A hypothetical candidate is closer to the active reference in molecular weight and to the inactive reference in polar surface area. The model explains its assessment and the software checks the values it cites.</desc>
+<rect x="0" y="0" width="1080" height="373" rx="0" fill="#faf9f6"/>
+<text x="209" y="47" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="400">Lower</text>
+<text x="597" y="47" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="19" text-anchor="middle" font-weight="400">Higher</text>
+<path d="M247 41L556 41" fill="none" stroke="#7992a7" stroke-width="1.4"/>
+<path d="M549.5 35.735L556 41L549.5 46.265" fill="none" stroke="#7992a7" stroke-width="1.4"/>
+<text x="39" y="94" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="22" text-anchor="start" font-weight="700">Molecular</text>
+<text x="39" y="119" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="22" text-anchor="start" font-weight="700">weight</text>
+<path d="M201 99L605 99" fill="none" stroke="#afc0cd" stroke-width="2"/>
+<path d="M247.8 99L317.64 99" fill="none" stroke="#2e4d68" stroke-width="2.65"/>
+<circle cx="247.8" cy="99" r="13" fill="#faf9f6"/>
+<circle cx="247.8" cy="99" r="10" fill="#10233b"/>
+<circle cx="317.64" cy="99" r="13" fill="#faf9f6"/>
+<circle cx="317.64" cy="99" r="10" fill="#f04b23"/>
+<circle cx="531.04" cy="99" r="13" fill="#faf9f6"/>
+<circle cx="531.04" cy="99" r="8.7" fill="#ffffff" stroke="#10233b" stroke-width="2.6"/>
+<path d="M247.8 116v7H317.64v-7" fill="none" stroke="#7992a7" stroke-width="1.75"/>
+<text x="294.72" y="154" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="middle" font-weight="500">Closer to active reference</text>
+<text x="39" y="205" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="22" text-anchor="start" font-weight="700">Polar surface</text>
+<text x="39" y="230" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="22" text-anchor="start" font-weight="700">area</text>
+<path d="M201 210L605 210" fill="none" stroke="#afc0cd" stroke-width="2"/>
+<path d="M546.56 210L492.24 210" fill="none" stroke="#2e4d68" stroke-width="2.65"/>
+<circle cx="263.32" cy="210" r="13" fill="#faf9f6"/>
+<circle cx="263.32" cy="210" r="10" fill="#10233b"/>
+<circle cx="492.24" cy="210" r="13" fill="#faf9f6"/>
+<circle cx="492.24" cy="210" r="10" fill="#f04b23"/>
+<circle cx="546.56" cy="210" r="13" fill="#faf9f6"/>
+<circle cx="546.56" cy="210" r="8.7" fill="#ffffff" stroke="#10233b" stroke-width="2.6"/>
+<path d="M546.56 227v7H492.24v-7" fill="none" stroke="#7992a7" stroke-width="1.75"/>
+<text x="473.4" y="265" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="middle" font-weight="500">Closer to inactive reference</text>
+<path d="M655 26L655 279" fill="none" stroke="#ccd6df" stroke-width="1.6"/>
+<text x="864" y="84" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="23.2" text-anchor="middle" font-weight="700">How the AI weighs the evidence</text>
+<text x="864" y="130" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20.5" text-anchor="middle" font-weight="400">The model explains which properties</text>
+<text x="864" y="164" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20.5" text-anchor="middle" font-weight="400">matter most for this assay and why.</text>
+<path d="M745 197L983 197" fill="none" stroke="#afc0cd" stroke-width="1.5"/>
+<text x="864" y="241" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="middle" font-weight="600">The software checks the cited values.</text>
+<path d="M34 309L1046 309" fill="none" stroke="#ccd6df" stroke-width="1.55"/>
+<text x="34" y="349" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="21.3" text-anchor="start" font-weight="700">Figure 3</text>
+<path d="M133 331.75L133 350.06" fill="none" stroke="#afc0cd" stroke-width="1.7"/>
+<text x="149" y="349" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="21.3" text-anchor="start" font-weight="700">When properties disagree</text>
+<circle cx="659" cy="342" r="7.3" fill="#10233b"/>
+<text x="677" y="348.8" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Active</text>
+<circle cx="790" cy="342" r="6.1" fill="#ffffff" stroke="#10233b" stroke-width="2.4"/>
+<text x="808" y="348.8" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Inactive</text>
+<circle cx="938" cy="342" r="7.3" fill="#f04b23"/>
+<text x="956" y="348.8" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="20" text-anchor="start" font-weight="400">Candidate</text>
+</svg>

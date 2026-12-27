@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="552" viewBox="0 0 460 552" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Figure 4. Leave-one-out evaluation</title>
+<desc id="desc">The model sees the candidate structure and the results for the other compounds in the assay. The measured outcome for the candidate is withheld until after the prediction has been recorded.</desc>
+<rect x="0" y="0" width="460" height="552" rx="0" fill="#ffffff"/>
+<g transform="translate(112 69) scale(0.9)">
+<g transform="translate(9 0)">
+<path d="M0 -11.75L20.35 -23.5L40.7 -11.75L40.7 11.75L20.35 23.5L0 11.75L-20.35 23.5L-40.7 11.75L-40.7 -11.75L-20.35 -23.5ZM0 -11.75L0 11.75M5.64 -9.41L19.56 -17.45M35.86 -8.04L35.86 8.04M19.56 17.45L5.64 9.41M-21.15 17.45L-35.07 9.41M-35.07 -9.41L-21.15 -17.45" fill="none" stroke="#10233b" stroke-width="2.75"/>
+<path d="M-40.7 11.75L-61.05 23.5" fill="none" stroke="#10233b" stroke-width="2.75"/>
+</g>
+<circle cx="-73" cy="0" r="8.05" fill="#f04b23"/>
+</g>
+<g transform="translate(331 69) scale(0.9)">
+<path d="M-73 -30L-63 -40H66Q73 -40 73 -33V33Q73 40 66 40H-66Q-73 40 -73 33Z" fill="#ffffff" stroke="#10233b" stroke-width="2.35"/>
+<circle cx="-56.5" cy="-22.5" r="7.05" fill="#10233b"/>
+<circle cx="-33.9" cy="-22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="-11.3" cy="-22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="11.3" cy="-22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="33.9" cy="-22.5" r="7.05" fill="#10233b"/>
+<circle cx="56.5" cy="-22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="-56.5" cy="0" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="-33.9" cy="0" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="-11.3" cy="0" r="7.05" fill="#10233b"/>
+<circle cx="11.3" cy="0" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="33.9" cy="0" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="56.5" cy="0" r="7.05" fill="#10233b"/>
+<circle cx="-56.5" cy="22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="-33.9" cy="22.5" r="7.05" fill="#10233b"/>
+<circle cx="-11.3" cy="22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="11.3" cy="22.5" r="7.05" fill="#10233b"/>
+<circle cx="33.9" cy="22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+<circle cx="56.5" cy="22.5" r="6.14" fill="#ffffff" stroke="#10233b" stroke-width="1.82"/>
+</g>
+<path d="M210 69L228 69" fill="none" stroke="#7690a5" stroke-width="2.2"/>
+<path d="M219 60L219 78" fill="none" stroke="#7690a5" stroke-width="2.2"/>
+<text x="115" y="137" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" text-anchor="middle" font-weight="600">Candidate structure</text>
+<text x="330" y="137" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" text-anchor="middle" font-weight="600">Other assay results</text>
+<path d="M232 156L232 192" fill="none" stroke="#7992a7" stroke-width="2.15"/>
+<path d="M225 184L232 192L239 184" fill="none" stroke="#7992a7" stroke-width="2.15"/>
+<text x="231" y="230" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="22.8" text-anchor="middle" font-weight="700">AI assessment</text>
+<text x="231" y="262" fill="#465d73" font-family="Arial, Liberation Sans, sans-serif" font-size="19.3" text-anchor="middle" font-weight="400">Record the prediction</text>
+<path d="M232 280L232 311" fill="none" stroke="#7992a7" stroke-width="2.15"/>
+<path d="M225 303L232 311L239 303" fill="none" stroke="#7992a7" stroke-width="2.15"/>
+<g transform="translate(232 383) scale(1.08)">
+<path d="M-81 -44L81 -44" fill="none" stroke="#10233b" stroke-width="2.25"/>
+<path d="M-81 0L81 0" fill="none" stroke="#bbccda" stroke-width="1.4"/>
+<path d="M-81 44L81 44" fill="none" stroke="#10233b" stroke-width="2.25"/>
+<text x="0" y="-14" fill="#ce411d" font-family="Arial, Liberation Sans, sans-serif" font-size="21.5" text-anchor="middle" font-weight="600">Predicted</text>
+<text x="0" y="29" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="21.5" text-anchor="middle" font-weight="600">Measured</text>
+</g>
+<path d="M14 86V363Q14 393 44 393H123" fill="none" stroke="#7992a7" stroke-width="1.9" stroke-dasharray="6 7"/>
+<path d="M115 386L123 393L115 400" fill="none" stroke="#7992a7" stroke-width="2.1"/>
+<text x="230" y="467" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="18.7" text-anchor="middle" font-weight="500">Keep the measured result hidden from the AI.</text>
+<path d="M20 489L440 489" fill="none" stroke="#ccd6df" stroke-width="1.55"/>
+<text x="20" y="519" fill="#2e4d68" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" text-anchor="start" font-weight="700">Figure 4</text>
+<path d="M102 504.58L102 519.89" fill="none" stroke="#afc0cd" stroke-width="1.7"/>
+<text x="114" y="519" fill="#10233b" font-family="Arial, Liberation Sans, sans-serif" font-size="17.8" text-anchor="start" font-weight="700">Leave-one-out evaluation</text>
+</svg>
